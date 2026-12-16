@@ -980,3 +980,257 @@ $('markok').onclick=()=>{
  new MutationObserver(()=>{if(sel.lastElementChild!==o)sel.appendChild(o);}).observe(sel,{childList:true});
 })();
 </script>
+<script>
+(function(){
+ $('quser').value=localStorage.getItem('qrzuser')||$('quser').value;
+ $('qpw').value=localStorage.getItem('qrzpw')||$('qpw').value;
+ $('quser').addEventListener('input',()=>{localStorage.setItem('qrzuser',$('quser').value.trim());QSK='';});
+ $('qpw').addEventListener('input',()=>{localStorage.setItem('qrzpw',$('qpw').value);QSK='';});
+ let timer=null,last='';
+ $('call').addEventListener('input',()=>{
+  clearTimeout(timer);
+  const c=$('call').value.trim().toUpperCase();
+  if(c.length<4||!/^[A-Z0-9]{1,3}[0-9][A-Z0-9\/]*[A-Z]$/.test(c)||c===last)return;
+  timer=setTimeout(()=>{last=c;lookup();},1000);
+ });
+ $('save').addEventListener('click',()=>{last='';});
+ $('look').style.display='none';
+})();
+</script>
+<script>
+(function(){
+ for(const id of ['cond','prop']){const o=$(id);if(o)o.remove();}
+ const box=document.createElement('div');box.className='wbx';box.id='prop';
+ const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
+ async function j(u){const r=await fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'});return r.json();}
+ const num=(v,dp)=>{const n=Number(v);return isNaN(n)?'?':String(Math.round(n*dp)/dp);};
+ function rows(d){
+  if(!d.length)return [];
+  if(Array.isArray(d[0])){const h=d[0].map(x=>String(x).toLowerCase());return d.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]);return o;});}
+  const o=d.map(r=>{const x={};for(const k in r)x[k.toLowerCase()]=r[k];return x;});
+  return o;
+ }
+ function newest(list){
+  let best=null,bt='';
+  for(const r of list){const t=String(r.time_tag||'');if(!best||t>=bt){best=r;bt=t;}}
+  return best;
+ }
+ function hhmm(t){return t?String(t).replace('T',' ').slice(5,16)+'Z':'';}
+ async function load(){
+  let sfi='?',a='?',k='?',when='',note='';
+  try{
+   const r=newest(rows(await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')));
+   k=num(r.kp,10);a=num(r.a_running,1);when=hhmm(r.time_tag);
+  }catch(e){}
+  try{
+   const r=newest(rows(await j('https://services.swpc.noaa.gov/json/f107_cm_flux.json')));
+   sfi=num(r.flux!==undefined?r.flux:r.f107,1);
+  }catch(e){}
+  try{
+   const s=(await j('https://services.swpc.noaa.gov/products/noaa-scales.json'))['0'];
+   if(s.G&&Number(s.G.Scale)>0)note+=' Geomagnetic storm G'+s.G.Scale+' in progress.';
+   if(s.R&&Number(s.R.Scale)>0)note+=' Radio blackout R'+s.R.Scale+'.';
+  }catch(e){}
+  if(sfi==='?'&&a==='?'&&k==='?'){
+   box.innerHTML='Solar conditions unavailable. <button id=pref>Try again</button>';
+  }else{
+   box.innerHTML='<b>Solar conditions: SFI '+esc(sfi)+' | A '+esc(a)+' | K '+esc(k)+'</b>'+(when?' <small>(K and A measured '+esc(when)+')</small>':'')+esc(note);
+  }
+  const rf=$('pref');if(rf)rf.onclick=load;
+ }
+ load();
+ setInterval(load,600000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+})();
+</script>
+<script>
+(function(){
+ function fmt(v){
+  const d=v.replace(/\D/g,'').slice(0,6);
+  return d.slice(0,2)+(d.length>2?':'+d.slice(2,4):'')+(d.length>4?':'+d.slice(4,6):'');
+ }
+ document.querySelector('main').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id!=='time'&&t.id!=='e_time')return;
+  t.value=fmt(t.value);
+  if(t.id==='time'&&t.value===''){e.stopPropagation();}
+ },true);
+ for(const id of ['time','e_time']){
+  const el=$(id);
+  el.setAttribute('inputmode','numeric');
+  el.addEventListener('focus',()=>{setTimeout(()=>{try{el.select();}catch(x){}},0);});
+ }
+ $('time').addEventListener('blur',()=>{
+  if($('time').value.replace(/\D/g,'').length<4)$('now').click();
+ });
+})();
+</script>
+<script>
+(function(){
+ const START=Date.now();
+ const _r=renderRecent;
+ renderRecent=function(){
+  const all=LOG;
+  LOG=all.filter(q=>q.id>START);
+  try{_r();}finally{LOG=all;}
+  const today=new Date().toISOString().slice(0,10);
+  $('rh').textContent='Recent contacts this session (today UTC: '+all.filter(q=>q.date===today).length+')';
+ };
+ renderRecent();
+ setInterval(renderRecent,60000);
+
+ const mb=$('n-map');
+ if(mb){
+  const mo=mb.onclick,md=$('mday').onchange;
+  const fresh=f=>function(){
+   const all=LOG;LOG=all.filter(q=>q.id>START);
+   try{f.apply(this,arguments);}finally{LOG=all;}
+   const m=$('mmsg');if(m)m.textContent=m.textContent.replace(/, \d+ without a grid square/,'');
+  };
+  mb.onclick=fresh(mo);$('mday').onchange=fresh(md);
+ }
+
+ const s0=$('save').onclick;
+ $('save').onclick=()=>{
+  const t=$('time').value.trim();
+  if(/^\d\d:\d\d$/.test(t))$('time').value=t+':'+new Date().toISOString().slice(17,19);
+  s0();
+ };
+
+ render=function(){
+  const words=($('q').value||'').toLowerCase().split(/\s+/).filter(Boolean);
+  const list=LOG.filter(q=>{const s=[q.call,q.name,q.qth,q.state,q.county,q.grid,q.band,q.mode,q.date,q.notes,q.loc].join(' ').toLowerCase();return words.every(w=>s.indexOf(w)>=0);});
+  $('qcount').textContent=list.length+' of '+LOG.length+' contacts. Tap a line to edit.';
+  let h='<div class=tw><table><tr><th>Date</th><th>UTC</th><th>Call</th><th>Band</th><th>Mode</th><th>MHz</th><th>RST</th><th>Name</th><th>QTH</th><th>St</th><th>Grid</th><th>From</th><th>LoTW</th><th>Notes</th></tr>';
+  for(const q of list){
+   h+='<tr data-id='+q.id+'><td>'+esc(q.date)+'</td><td>'+esc(q.time)+'</td><td><b>'+esc(q.call)+'</b></td><td>'+esc(q.band)+'</td><td>'+esc(q.mode)+'</td><td>'+esc(q.freq)+'</td><td>'+esc(q.rsts)+'/'+esc(q.rstr)+'</td><td>'+esc(q.name)+'</td><td>'+esc(q.qth)+'</td><td>'+esc(q.state)+'</td><td>'+esc(q.grid)+'</td><td>'+esc(q.loc)+'</td><td>'+(q.rcvd?'Conf':q.sent?'Sent':'')+'</td><td>'+esc(q.notes)+'</td></tr>';
+  }
+  $('list').innerHTML=h+'</table></div>';
+ };
+ $('q').oninput=render;
+
+ const st=document.createElement('style');
+ st.textContent='#entry{border:3px solid #12355b;border-radius:12px;background:#f2f7fd;padding:10px;margin:10px 0}';
+ document.head.appendChild(st);
+ const first=$('loc').previousElementSibling;
+ const entry=document.createElement('div');entry.id='entry';
+ first.parentNode.insertBefore(entry,first);
+ let n=first;
+ while(n){
+  const nx=n.nextSibling;
+  entry.appendChild(n);
+  if(n===$('savemsg'))break;
+  n=nx;
+ }
+
+ for(const b of document.querySelectorAll('button'))if(b.textContent==='Forget QRZ password')b.remove();
+
+ const pdb=$('pdb');
+ if(pdb){
+  const old=pdb.onclick;
+  pdb.onclick=()=>{
+   const name=$('pdel').value,used=LOG.some(q=>q.loc===name);
+   old();
+   if(name&&!used&&!LOCATIONS[name]){
+    for(const id of ['pn','pg','ps','py'])$(id).value='';
+    $('pc').value='WA2TMF';$('pq').value='5';$('pi').value='8';$('pd').value='291';
+   }
+  };
+ }
+
+ const bb=document.createElement('button');bb.textContent='Back up to Files (share sheet)';
+ $('export').after(bb);
+ bb.onclick=async()=>{
+  let o='LoTW Logger export<eoh>\n';
+  for(const q of LOG){
+   const L=LOCATIONS[q.loc]||{};
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+  }
+  const f=new File([o],'logbook-'+new Date().toISOString().slice(0,10)+'.adi',{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+   try{await navigator.share({files:[f]});}catch(e){}
+  }else{$('export').click();}
+ };
+})();
+</script>
+<script>
+(function(){
+ for(const b of document.querySelectorAll('button'))if(b.textContent==='Back up to Files (share sheet)')b.textContent='Back up to iPhone Files';
+})();
+</script>
+<script>
+(function(){
+ for(const b of document.querySelectorAll('button'))if(b.textContent==='Back up to Files (share sheet)')b.textContent='Back up to iPhone Files';
+ const _rr=renderRecent;
+ renderRecent=function(){_rr();$('rh').textContent='Recent contacts this session';};
+ renderRecent();
+})();
+</script>
+<script>
+(function(){
+ function dx(root){
+  const t=root.querySelector('table');if(!t)return;
+  t.querySelectorAll('tr').forEach((tr,i)=>{
+   const c=tr.children[2];if(!c)return;
+   const e=document.createElement(i===0?'th':'td');
+   if(i===0)e.textContent='DXCC';
+   else{const q=LOG.find(o=>String(o.id)===tr.getAttribute('data-id'));e.textContent=q?(q.dxcc||''):'';}
+   c.after(e);
+  });
+ }
+ const _rd=render;
+ render=function(){_rd();dx($('list'));};
+ $('q').oninput=render;
+ const _rc=renderRecent;
+ renderRecent=function(){_rc();dx($('recent'));};
+ renderRecent();
+
+ const card=document.createElement('div');card.className='card';
+ card.innerHTML='<b>Stations worked</b><div id=wlist class=nb></div>';
+ $('v-set').appendChild(card);
+ function fillWorked(){
+  const a=LOG.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+  $('wlist').textContent=a.length?a.map((q,i)=>(i+1)+'. '+q.call).join('    '):'No contacts yet.';
+ }
+ const _v=view;
+ view=function(v){_v(v);if(v==='set')fillWorked();};
+
+ const zr=$('pq')&&$('pq').closest('.row');
+ if(zr)zr.style.display='none';
+})();
+</script>
+<script>
+(function(){
+ const w=$('wlist');
+ if(w&&w.parentElement)w.parentElement.remove();
+})();
+</script>
+<script>
+(function(){
+ $('recent').style.display='none';
+ $('rh').style.display='none';
+ const bt=$('rclr');if(bt&&bt.parentElement)bt.parentElement.style.display='none';
+ const h=document.createElement('h3');h.id='wbh';
+ const w=document.createElement('div');w.className='tw';w.id='wbt';
+ $('recent').after(h);h.after(w);
+ const base=c=>String(c||'').toUpperCase().split('/').reduce((a,b)=>b.length>a.length?b:a,'');
+ function show(){
+  const c=$('call').value.trim().toUpperCase();
+  if(c.length<3){h.textContent='Worked before';w.innerHTML='<p class=nb>Type a callsign to check your log.</p>';return;}
+  const m=LOG.filter(q=>base(q.call)===base(c)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  h.textContent='Worked before: '+c+(m.length?' ('+m.length+')':'');
+  if(!m.length){w.innerHTML='<p class=ok><b>Not worked before.</b></p>';return;}
+  let t='<table><tr><th>Date</th><th>UTC</th><th>Call</th><th>DXCC</th><th>Name</th><th>QTH</th><th>Band</th><th>Mode</th><th>RST</th><th>LoTW</th><th>Notes</th></tr>';
+  for(const q of m){
+   t+='<tr data-id='+q.id+'><td>'+esc(q.date)+'</td><td>'+esc(q.time)+'</td><td><b>'+esc(q.call)+'</b></td><td>'+esc(q.dxcc)+'</td><td>'+esc(q.name)+'</td><td>'+esc(q.qth)+'</td><td>'+esc(q.band)+'</td><td>'+esc(q.mode)+'</td><td>'+esc(q.rsts)+'/'+esc(q.rstr)+'</td><td>'+(q.rcvd?'Conf':q.sent?'Sent':'')+'</td><td>'+esc(q.notes)+'</td></tr>';
+  }
+  w.innerHTML=t+'</table>';
+ }
+ renderRecent=show;
+ w.onclick=e=>{const r=e.target.closest('[data-id]');if(r)openEdit(r.getAttribute('data-id'));};
+ $('call').addEventListener('input',show);
+ $('call').addEventListener('change',show);
+ $('save').addEventListener('click',()=>setTimeout(show,0));
+ show();
+})();
+</script>
