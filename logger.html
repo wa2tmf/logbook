@@ -1234,3 +1234,40 @@ $('markok').onclick=()=>{
  show();
 })();
 </script>
+<script>
+(function(){
+ $('wb').style.display='none';
+ const call=$('call');
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center';
+ call.parentNode.insertBefore(row,call);row.appendChild(call);
+ const x=document.createElement('button');x.type='button';x.textContent='X';x.title='Clear callsign';
+ x.style.cssText='width:auto;padding:9px 16px;margin:4px 0';
+ row.appendChild(x);
+ x.onclick=()=>{
+  for(const f of ['call','name','qth','state','county','grid','dxcc','notes'])$(f).value='';
+  $('lookmsg').textContent='';
+  call.dispatchEvent(new Event('input'));
+  call.focus();
+ };
+ const base=c=>String(c||'').toUpperCase().split('/').reduce((a,b)=>b.length>a.length?b:a,'');
+ function fix(){
+  const h=$('wbh');if(!h)return;
+  const c=call.value.trim().toUpperCase();
+  if(c.length<3){h.textContent='Worked';return;}
+  const m=LOG.filter(q=>base(q.call)===base(c));
+  h.textContent=m.length?'Worked: '+c+' ('+m.length+')':'Not worked: '+c;
+  if(m.some(q=>q.band===$('band').value&&q.mode===$('mode').value)){
+   const s=document.createElement('span');s.className='bad';
+   s.textContent='  Already worked on '+$('band').value+' '+$('mode').value+'.';
+   h.appendChild(s);
+  }
+ }
+ const again=()=>{renderRecent();fix();};
+ call.addEventListener('input',()=>setTimeout(fix,0));
+ call.addEventListener('change',()=>setTimeout(fix,0));
+ $('freq').addEventListener('input',again);
+ $('mode').addEventListener('change',again);
+ $('save').addEventListener('click',()=>setTimeout(fix,10));
+ fix();
+})();
+</script>
