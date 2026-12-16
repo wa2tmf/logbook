@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>LoTW Logger</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:0;padding:0 0 70px}
+header{background:#12355b;color:#fff;padding:10px 12px}
+main{padding:10px 12px;max-width:760px;margin:auto}
+input,select,textarea,button{font-size:17px;padding:9px;margin:4px 0;width:100%;box-sizing:border-box}
+.row{display:flex;gap:8px}.row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#eee;border-top:1px solid #ccc}
+nav button{border:0;background:none;padding:14px 4px;margin:0}
+nav button.on{font-weight:bold;color:#12355b}
+.card{border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0}
+.bad{color:#b00020}.ok{color:#0a7d2c}.hide{display:none}
+label{font-size:13px;color:#555}
+#banner{background:#fff3cd;padding:8px;font-weight:bold;border-radius:6px}
+.wbx{background:#e8f1fb;padding:8px;border-radius:6px;margin:6px 0;font-size:14px}
+.nb{color:#555;font-size:14px;margin:6px 0}
+table{border-collapse:collapse;font-size:12px;width:100%}
+td,th{border-bottom:1px solid #ddd;padding:4px;text-align:left;white-space:nowrap}
+.tw{overflow-x:auto}
+a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;color:#12355b}
+</style></head><body>
+<header><b>LoTW Logger</b></header>
+<main>
+<section id='v-log'>
+<div id='banner'></div>
+<label>Station location</label><select id='loc'></select>
+<div class='row'><div><label>Date (UTC)</label><input id='date' type='date'></div><div><label>Time (UTC)</label><input id='time' type='time' step='1'></div></div>
+<button id='now'>Set to now (UTC)</button>
+<label>Callsign</label><input id='call' autocapitalize='characters' autocorrect='off' placeholder='Callsign'>
+<div id='wb'></div>
+<button id='look'>Look up on QRZ</button>
+<div id='lookmsg'></div>
+<div class='row'><div><label>Frequency MHz</label><input id='freq' inputmode='decimal'></div><div><label>Band</label><input id='band' readonly></div></div>
+<div class='row'><div><label>Mode</label><select id='mode'></select></div><div><label>Sent</label><input id='rsts'></div><div><label>Rcvd</label><input id='rstr'></div></div>
+<label>Name</label><input id='name'>
+<label>QTH</label><input id='qth'>
+<div class='row'><div><label>State</label><input id='state'></div><div><label>County</label><input id='county'></div><div><label>Grid</label><input id='grid'></div></div>
+<button id='moreb'>More</button>
+<div id='more' class='hide'>
+<label>DXCC entity</label><input id='dxcc'>
+<label>TX power (W)</label><input id='pwr' inputmode='numeric'>
+<label>Notes</label><textarea id='notes' rows='3'></textarea>
+</div>
+<button id='save'><b>Log contact</b></button>
+<div id='savemsg'></div>
+<h3 id='rh'>Recent contacts</h3>
+<div class='tw' id='recent'></div>
+</section>
+<section id='v-book' class='hide'>
+<input id='q' placeholder='Search call, name, QTH, band, notes'>
+<div id='qcount'></div><div id='list'></div></section>
+<section id='v-edit' class='hide'><h3>Edit contact</h3><div id='editform'></div></section>
+<section id='v-up' class='hide'>
+<div id='upinfo'></div>
+<button id='signall'><b>Sign unsent contacts and save .tq8</b></button>
+<div id='upmsg'></div>
+<a class='btn' href='https://lotw.arrl.org/lotw/upload' target='_blank'>Open the LoTW upload page</a>
+<button id='markok'>LoTW accepted them: mark as sent</button>
+</section>
+<section id='v-set' class='hide'>
+<h3>Certificates</h3>
+<input type='file' id='p12'>
+<input type='password' id='pw' placeholder='Certificate password (blank if none)'>
+<button id='unlock'>Unlock certificate</button>
+<div id='certmsg'></div>
+<h3>QRZ</h3>
+<label>QRZ username</label><input id='quser' autocapitalize='characters'>
+<label>QRZ password (kept only while this page is open)</label><input id='qpw' type='password'>
+<h3>Backup</h3>
+<div id='count'></div>
+<button id='export'>Export ADIF backup</button>
+</section>
+</main>
+<nav><button id='n-log' class='on'>Log</button><button id='n-book'>Logbook</button><button id='n-up'>Upload</button><button id='n-set'>Settings</button></nav>
+<script src='forge.min.js'></script>
+<script>
+const $=id=>document.getElementById(id);
+const LOCATIONS={
+ 'Bonita Springs, FL':{call:'WA2TMF/4',dxcc:'291',grid:'EL96DH',itu:'8',cq:'5',state:'FL',county:'Lee'},
+ 'Robbinsville':{call:'WA2TMF',dxcc:'291',grid:'FN20QF',itu:'8',cq:'5',state:'NJ',county:'Mercer'}
+};
+const MODES=['SSB','CW','FT8','FT4','FM','AM','RTTY','PSK31'];
+const BANDS=[['160M',1.8,2],['80M',3.5,4],['60M',5.3,5.5],['40M',7,7.3],['30M',10.1,10.15],['20M',14,14.35],['17M',18.068,18.168],['15M',21,21.45],['12M',24.89,24.99],['10M',28,29.7],['6M',50,54],['2M',144,148],['70CM',420,450]];
+function bandOf(f){f=parseFloat(f);for(const b of BANDS)if(f>=b[1]&&f<=b[2])return b[0];return '';}
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let LOG=[];
+try{LOG=JSON.parse(localStorage.getItem('lotwlog')||'[]');}catch(e){}
+function persist(){localStorage.setItem('lotwlog',JSON.stringify(LOG));}
+for(const n in LOCATIONS){const o=document.createElement('option');o.textContent=n;$('loc').appendChild(o);}
+for(const m of MODES){const o=document.createElement('option');o.textContent=m;$('mode').appendChild(o);}
+function banner(){const L=LOCATIONS[$('loc').value];$('banner').textContent='Logging from: '+$('loc').value+' ('+L.call+')';}
+$('loc').onchange=banner;
+function defRst(){const m=$('mode').value;const v=(m=='CW'||m=='RTTY')?'599':(m=='FT8'||m=='FT4')?'-10':'59';$('rsts').value=v;$('rstr').value=v;}
+function setNow(){const d=new Date().toISOString();$('date').value=d.slice(0,10);$('time').value=d.slice(11,19);}
+$('now').onclick=setNow;
+$('moreb').onclick=()=>$('more').classList.toggle('hide');
+$('quser').value=localStorage.getItem('qrzuser')||'';
+$('quser').onchange=()=>localStorage.setItem('qrzuser',$('quser').value.trim());
+
+let CUR='log',BACK='log',EDITING=null;
+const SECS=['log','book','up','set','edit'];
+function view(v){
+ CUR=v;
+ for(const k of SECS){$('v-'+k).classList.toggle('hide',k!==v);if($('n-'+k))$('n-'+k).classList.toggle('on',k===v);}
+ if(v==='log'){renderRecent();wb();}
+ if(v==='book')render();
+ if(v==='up')upInfo();
+ if(v==='set')$('count').textContent=LOG.length+' contacts stored on this device.';
+}
+for(const k of ['log','book','up','set'])$('n-'+k).onclick=()=>view(k);
+
+// ---- worked before ----
+function wb(){
+ const call=$('call').value.trim().toUpperCase(),el=$('wb');
+ if(call.length<3){el.innerHTML='';return;}
+ const m=LOG.filter(q=>q.call===call);
+ if(!m.length){el.innerHTML='<div class=nb>Not worked before.</div>';return;}
+ const same=m.some(q=>q.band===$('band').value&&q.mode===$('mode').value);
+ let h='<div class=wbx><b>Worked before: '+m.length+(m.length>1?' times':' time')+'</b>';
+ if(same)h+='<br><span class=bad>Already worked on '+esc($('band').value)+' '+esc($('mode').value)+'.</span>';
+ for(const q of m.slice(0,6)){
+  h+='<div>'+esc(q.date)+' '+esc(q.band)+' '+esc(q.mode)+' '+(q.rcvd?'LoTW confirmed':q.sent?'LoTW sent':'not uploaded')+(q.notes?'<br><i>'+esc(q.notes)+'</i>':'')+'</div>';
+ }
+ el.innerHTML=h+'</div>';
+}
+$('freq').oninput=()=>{$('band').value=bandOf($('freq').value);wb();};
+$('mode').onchange=()=>{defRst();wb();};
+$('call').oninput=wb;
+
+// ---- recent table and logbook ----
+function renderRecent(){
+ const today=new Date().toISOString().slice(0,10);
+ $('rh').textContent='Recent contacts (today UTC: '+LOG.filter(q=>q.date===today).length+')';
+ const r=LOG.slice(0,15);
+ if(!r.length){$('recent').innerHTML='<p>No contacts yet.</p>';return;}
+ let h='<table><tr><th>Date</th><th>UTC</th><th>Call</th><th>Name</th><th>QTH</th><th>RST</th><th>Band</th><th>Mode</th><th>Notes</th><th>LoTW</th></tr>';
+ for(const q of r){
+  h+='<tr data-id='+q.id+'><td>'+esc(q.date.slice(2))+'</td><td>'+esc(q.time.slice(0,5))+'</td><td><b>'+esc(q.call)+'</b></td><td>'+esc(q.name)+'</td><td>'+esc(q.qth)+'</td><td>'+esc(q.rsts)+'/'+esc(q.rstr)+'</td><td>'+esc(q.band)+'</td><td>'+esc(q.mode)+'</td><td>'+esc((q.notes||'').slice(0,25))+'</td><td>'+(q.rcvd?'Conf':q.sent?'Sent':'')+'</td></tr>';
+ }
+ $('recent').innerHTML=h+'</table>';
+}
+function render(){
+ const words=($('q').value||'').toLowerCase().split(/\s+/).filter(Boolean);
+ const list=LOG.filter(q=>{const s=[q.call,q.name,q.qth,q.state,q.county,q.grid,q.band,q.mode,q.date,q.notes,q.loc].join(' ').toLowerCase();return words.every(w=>s.indexOf(w)>=0);});
+ $('qcount').textContent=list.length+' of '+LOG.length+' contacts. Tap one to edit.';
+ let h='';
+ for(const q of list){
+  h+='<div class=card data-id='+q.id+'><b>'+esc(q.call)+'</b> '+esc(q.band)+' '+esc(q.mode)+' '+esc(q.freq)+' '+esc(q.date)+' '+esc(q.time.slice(0,5))+'Z<br>'+esc(q.name)+' '+esc(q.qth)+' '+esc(q.state)+'<br>'+(q.notes?'<i>'+esc(q.notes)+'</i><br>':'')+'<small>'+esc(q.loc)+' | LoTW sent: '+(q.sent?'yes':'no')+' | rcvd: '+(q.rcvd?'yes':'no')+'</small></div>';
+ }
+ $('list').innerHTML=h;
+}
+$('q').oninput=render;
+$('list').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openEdit(c.getAttribute('data-id'));};
+$('recent').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openEdit(c.getAttribute('data-id'));};
+
+// ---- save a new contact ----
+$('save').onclick=()=>{
+ const t=$('time').value.length===5?$('time').value+':00':$('time').value;
+ const q={id:Date.now(),loc:$('loc').value,date:$('date').value,time:t,call:$('call').value.trim().toUpperCase(),band:$('band').value,freq:$('freq').value.trim(),mode:$('mode').value,rsts:$('rsts').value,rstr:$('rstr').value,name:$('name').value,qth:$('qth').value,state:$('state').value,county:$('county').value,grid:$('grid').value.toUpperCase(),dxcc:$('dxcc').value,pwr:$('pwr').value,notes:$('notes').value,sent:false,rcvd:false};
+ const sm=$('savemsg');
+ if(!q.call||!q.freq||!q.band||!q.date||!q.time){sm.className='bad';sm.textContent='Callsign, frequency, date and time are needed.';return;}
+ if(LOG.some(o=>o.call===q.call&&o.band===q.band&&o.mode===q.mode&&o.date===q.date)){if(!confirm('You already logged '+q.call+' on '+q.band+' '+q.mode+' today. Log it again?'))return;}
+ LOG.unshift(q);persist();
+ sm.className='ok';sm.textContent='Logged '+q.call+' from '+q.loc+'.';
+ for(const f of ['call','name','qth','state','county','grid','dxcc','notes'])$(f).value='';
+ $('lookmsg').textContent='';setNow();defRst();wb();renderRecent();
+};
+
+// ---- edit a contact ----
+const FIELDS=[['date','Date (UTC)'],['time','Time (UTC)'],['call','Callsign'],['freq','Frequency MHz'],['mode','Mode'],['rsts','RST sent'],['rstr','RST rcvd'],['name','Name'],['qth','QTH'],['state','State'],['county','County'],['grid','Grid'],['dxcc','DXCC entity'],['pwr','TX power W'],['notes','Notes']];
+(function(){
+ let h='<label>Station location</label><select id=e_loc></select>';
+ for(const f of FIELDS){
+  const ty={date:' type=date',time:' type=time step=1'}[f[0]]||'';
+  h+='<label>'+f[1]+'</label>'+(f[0]==='mode'?'<select id=e_mode></select>':'<input id=e_'+f[0]+ty+'>');
+ }
+ h+='<button id=e_save><b>Save changes</b></button><button id=e_del>Delete contact</button><button id=e_cancel>Cancel</button><div id=e_msg></div>';
+ $('editform').innerHTML=h;
+ for(const n in LOCATIONS){const o=document.createElement('option');o.textContent=n;$('e_loc').appendChild(o);}
+ for(const m of MODES){const o=document.createElement('option');o.textContent=m;$('e_mode').appendChild(o);}
+})();
+function openEdit(id){
+ const q=LOG.find(o=>String(o.id)===String(id));
+ if(!q)return;
+ EDITING=q;BACK=(CUR==='edit')?BACK:CUR;
+ $('e_loc').value=q.loc;$('e_mode').value=q.mode;
+ for(const f of FIELDS)if(f[0]!=='mode')$('e_'+f[0]).value=q[f[0]]||'';
+ $('e_msg').textContent='';
+ view('edit');
+}
+function closeEdit(){EDITING=null;view(BACK);}
+$('e_cancel').onclick=closeEdit;
+$('e_del').onclick=()=>{
+ if(!EDITING||!confirm('Delete this contact?'))return;
+ LOG=LOG.filter(o=>o!==EDITING);persist();closeEdit();
+};
+$('e_save').onclick=()=>{
+ const q=EDITING;if(!q)return;
+ const v=k=>$('e_'+k).value.trim();
+ const t=v('time').length===5?v('time')+':00':v('time');
+ const n={loc:$('e_loc').value,date:v('date'),time:t,call:v('call').toUpperCase(),freq:v('freq'),mode:$('e_mode').value,rsts:v('rsts'),rstr:v('rstr'),name:v('name'),qth:v('qth'),state:v('state'),county:v('county'),grid:v('grid').toUpperCase(),dxcc:v('dxcc'),pwr:v('pwr'),notes:v('notes')};
+ n.band=bandOf(n.freq);
+ const m=$('e_msg');
+ if(!n.call||!n.freq||!n.band||!n.date||!n.time){m.className='bad';m.textContent='Callsign, a ham-band frequency, date and time are needed.';return;}
+ const changed=['loc','date','time','call','freq','mode','band'].some(k=>q[k]!==n[k]);
+ if(q.sent&&changed){
+  if(!confirm('This contact was already uploaded. Changing it marks it unsent so it can be signed again. Continue?'))return;
+  n.sent=false;
+ }
+ Object.assign(q,n);persist();closeEdit();
+};
+
+// ---- QRZ lookup ----
+let QSK='';
+async function qrzLogin(){
+ const u=($('quser').value||'').trim(),p=$('qpw').value;
+ if(!u||!p)throw new Error('Enter your QRZ username and password in Settings.');
+ const r=await fetch('https://xmldata.qrz.com/xml/current/?username='+encodeURIComponent(u)+';password='+encodeURIComponent(p)+';agent=LoTWLogger1');
+ const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+ const k=x.getElementsByTagName('Key')[0];
+ if(!k){const e=x.getElementsByTagName('Error')[0];throw new Error(e?e.textContent:'QRZ login failed');}
+ QSK=k.textContent;
+}
+async function qrzGet(call){
+ const r=await fetch('https://xmldata.qrz.com/xml/current/?s='+QSK+';callsign='+encodeURIComponent(call));
+ return new DOMParser().parseFromString(await r.text(),'text/xml');
+}
+async function lookup(){
+ const call=$('call').value.trim().toUpperCase();
+ if(!call)return;
+ const msg=$('lookmsg');msg.className='';msg.textContent='Looking up '+call+'...';
+ try{
+  if(!QSK)await qrzLogin();
+  let x=await qrzGet(call);
+  let er=x.getElementsByTagName('Error')[0];
+  if(er&&(er.textContent.indexOf('Session')>=0||er.textContent.indexOf('Invalid')>=0)){await qrzLogin();x=await qrzGet(call);er=x.getElementsByTagName('Error')[0];}
+  if(er)throw new Error(er.textContent);
+  const g=n=>{const e=x.getElementsByTagName(n)[0];return e?e.textContent:'';};
+  $('name').value=(g('fname')+' '+g('name')).trim();
+  $('qth').value=g('addr2');$('state').value=g('state');$('county').value=g('county');$('grid').value=g('grid');$('dxcc').value=g('country');
+  msg.className='ok';msg.textContent='Found '+call+'.';
+ }catch(e){
+  msg.className='bad';
+  msg.textContent=(e.name==='TypeError')?'The lookup was blocked or there is no network.':e.message;
+ }
+}
+$('look').onclick=lookup;$('call').onchange=lookup;
+
+// ---- ADIF export ----
+const fld=(n,v)=>v?'<'+n+':'+String(v).length+'>'+v:'';
+$('export').onclick=()=>{
+ let o='LoTW Logger export<eoh>\n';
+ for(const q of LOG){
+  const L=LOCATIONS[q.loc]||{};
+  o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+ }
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
+ a.download='logbook.adi';a.click();
+};
+
+setNow();defRst();banner();renderRecent();
+// ---- certificates and signing ----
+const CERTS={};
+$('unlock').onclick=async()=>{
+ const m=$('certmsg');
+ try{
+  const f=$('p12').files[0];
+  if(!f){m.className='bad';m.textContent='Choose a .p12 file first.';return;}
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
+  const p12=forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(bin),$('pw').value);
+  const O=forge.pki.oids;
+  let kb=p12.getBags({bagType:O.pkcs8ShroudedKeyBag})[O.pkcs8ShroudedKeyBag]||[];
+  if(!kb.length)kb=p12.getBags({bagType:O.keyBag})[O.keyBag]||[];
+  const cb=p12.getBags({bagType:O.certBag})[O.certBag]||[];
+  const key=kb[0].key;let cert=null;
+  for(const c of cb){if(c.cert.publicKey.n.equals(key.n)){cert=c.cert;break;}}
+  if(!cert)throw new Error('No certificate matches the key.');
+  const a=cert.subject.attributes.find(x=>x.type==='1.3.6.1.4.1.12348.1.1');
+  const call=a?a.value:'';
+  CERTS[call.toUpperCase()]={key:key,cert:cert};
+  $('pw').value='';
+  m.className='ok';m.textContent='Unlocked certificate for '+call+'. Unlocked now: '+Object.keys(CERTS).join(', ');
+ }catch(e){m.className='bad';m.textContent='Could not unlock: '+e.message;}
+};
+
+const fmtTime=t=>t.slice(0,8)+'Z';
+function modeOf(q){return {USB:'SSB',LSB:'SSB'}[q.mode.toUpperCase()]||q.mode.toUpperCase();}
+function signData(L,q){
+ return L.cq+L.grid+L.itu+L.county.toUpperCase()+L.state+q.band.toUpperCase()+q.call.toUpperCase()+q.freq+modeOf(q)+q.date+fmtTime(q.time);
+}
+const wrap64=s=>s.match(/.{1,64}/g).join('\n')+'\n';
+function sign(key,data){const md=forge.md.sha1.create();md.update(data,'utf8');return wrap64(forge.util.encode64(key.sign(md)));}
+function buildTq8(L,list,C){
+ const cert=wrap64(forge.util.encode64(forge.asn1.toDer(forge.pki.certificateToAsn1(C.cert)).getBytes()));
+ const ident='LoTW Logger Source: logbook';
+ let o='<TQSL_IDENT:'+ident.length+'>'+ident+'\n\n';
+ o+='<Rec_Type:5>tCERT\n'+fld('CERT_UID','1')+'<CERTIFICATE:'+cert.length+'>'+cert+'<eor>\n\n';
+ o+='<Rec_Type:8>tSTATION\n'+fld('STATION_UID','1')+fld('CERT_UID','1')+fld('CALL',L.call)+fld('DXCC',L.dxcc)+fld('GRIDSQUARE',L.grid)+fld('ITUZ',L.itu)+fld('CQZ',L.cq)+fld('US_STATE',L.state)+fld('US_COUNTY',L.county)+'<eor>\n\n';
+ for(const q of list){
+  const d=signData(L,q),s=sign(C.key,d);
+  o+='<Rec_Type:8>tCONTACT\n'+fld('STATION_UID','1')+fld('CALL',q.call.toUpperCase())+fld('BAND',q.band.toUpperCase())+fld('MODE',modeOf(q))+fld('FREQ',q.freq)+fld('QSO_DATE',q.date)+fld('QSO_TIME',fmtTime(q.time));
+  o+='<SIGN_LOTW_V2.0:'+s.length+':6>'+s+'<SIGNDATA:'+d.length+'>'+d+'\n<eor>\n\n';
+ }
+ return o;
+}
+async function gz(text){
+ const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();
+ w.write(new TextEncoder().encode(text));w.close();
+ return await new Response(cs.readable).blob();
+}
+function unsent(name){return LOG.filter(q=>q.loc===name&&!q.sent);}
+function upInfo(){
+ let h='';
+ for(const n in LOCATIONS){
+  const L=LOCATIONS[n],u=unsent(n);
+  h+='<div class=card><b>'+esc(n)+'</b> ('+esc(L.call)+')<br>'+u.length+' unsent contacts<br>'+(CERTS[L.call.toUpperCase()]?'<span class=ok>Certificate unlocked</span>':'<span class=bad>Certificate not unlocked (see Settings)</span>')+'</div>';
+ }
+ $('upinfo').innerHTML=h;
+}
+const SIGNED=new Set();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('signall').onclick=async()=>{
+ const m=$('upmsg');
+ try{
+  let made=0,notes=[];
+  for(const n in LOCATIONS){
+   const L=LOCATIONS[n],u=unsent(n);
+   if(!u.length)continue;
+   const C=CERTS[L.call.toUpperCase()];
+   if(!C){notes.push('No unlocked certificate for '+L.call+'.');continue;}
+   const bad=u.filter(q=>!q.call||!q.band||!q.freq||!q.date||!q.time);
+   if(bad.length){notes.push(n+' has contacts with missing details.');continue;}
+   const blob=await gz(buildTq8(L,u,C));
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);
+   a.download='signed-'+L.call.replace('/','-')+'-'+Date.now()+'.tq8';
+   a.click();
+   for(const q of u)SIGNED.add(q.id);
+   made++;notes.push('Signed '+u.length+' contacts for '+L.call+'.');
+   await sleep(900);
+  }
+  m.className=made?'ok':'bad';
+  m.textContent=(notes.join(' ')||'Nothing to sign.')+(made?' Upload the saved file on the LoTW page below.':'');
+ }catch(e){m.className='bad';m.textContent='Error: '+e.message;}
+};
+$('markok').onclick=()=>{
+ if(!SIGNED.size){$('upmsg').className='bad';$('upmsg').textContent='Sign something first.';return;}
+ if(!confirm('Only do this after LoTW says the file was processed. Mark '+SIGNED.size+' contacts as sent?'))return;
+ for(const q of LOG)if(SIGNED.has(q.id))q.sent=true;
+ SIGNED.clear();persist();upInfo();
+ $('upmsg').className='ok';$('upmsg').textContent='Marked as sent.';
+};
+</script></body></html>
+<script>
+(function(){
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML='<b>Check confirmations</b><label>LoTW website username</label><input id=lu autocapitalize=characters><label>LoTW website password</label><input id=lp type=password><button id=lchk>Check confirmations</button><div id=lmsg></div>';
+ $('v-up').appendChild(d);
+ $('lu').value=localStorage.getItem('lotwuser')||'';
+ $('lu').onchange=()=>localStorage.setItem('lotwuser',$('lu').value.trim());
+ function recs(text){
+  const body=text.split(/<eoh>/i).pop(),out=[];
+  for(const r of body.split(/<eor>/i)){
+   const rec={};const re=/<(\w+):(\d+)(?::\w+)?>/g;let m;
+   while((m=re.exec(r))){const len=parseInt(m[2]),st=re.lastIndex;rec[m[1].toUpperCase()]=r.substr(st,len);re.lastIndex=st+len;}
+   if(rec.CALL)out.push(rec);
+  }
+  return out;
+ }
+ function mins(t){t=(t||'').replace(/:/g,'');return parseInt(t.slice(0,2)||0)*60+parseInt(t.slice(2,4)||0);}
+ $('lchk').onclick=async()=>{
+  const m=$('lmsg'),u=$('lu').value.trim(),p=$('lp').value;
+  if(!u||!p){m.className='bad';m.textContent='Enter your LoTW username and password.';return;}
+  m.className='';m.textContent='Asking LoTW. This can take up to a minute...';
+  try{
+   const url='https://lotw.arrl.org/lotwuser/lotwreport.adi?login='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)+'&qso_query=1&qso_qsl=yes&qso_qsldetail=yes&qso_withown=yes';
+   const r=await fetch(url);
+   const text=await r.text();
+   $('lp').value='';
+   if(!/<eoh>/i.test(text)){m.className='bad';m.textContent='LoTW did not return a log. Check your username and password.';return;}
+   const list=recs(text);
+   let fresh=0;
+   for(const c of list){
+    const date=(c.QSO_DATE||'');
+    const t=mins(c.TIME_ON||c.QSO_TIME);
+    const md=(c.MODE||'').toUpperCase();
+    for(const q of LOG){
+     if(q.rcvd)continue;
+     if(q.call!==(c.CALL||'').toUpperCase())continue;
+     if(q.band!==(c.BAND||'').toUpperCase())continue;
+     if(q.date.split('-').join('')!==date)continue;
+     const mq=modeOf(q);
+     if(mq!==md&&!(mq==='SSB'&&(md==='USB'||md==='LSB')))continue;
+     if(Math.abs(mins(q.time)-t)>30)continue;
+     q.rcvd=true;fresh++;
+    }
+   }
+   persist();renderRecent();
+   m.className='ok';
+   m.textContent='LoTW lists '+list.length+' confirmed contacts. '+fresh+' newly marked as received in your log.';
+  }catch(e){
+   m.className='bad';
+   m.textContent=(e.name==='TypeError')?'The request was blocked or there is no network. This may need a relay.':'Error: '+e.message;
+  }
+ };
+})();
+</script>
+<script>
+(function(){
+ const old=document.getElementById('lchk');
+ if(old&&old.parentElement)old.parentElement.remove();
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML='<b>Import LoTW confirmations</b><input type=file id=lrep><button id=limp>Import report</button><div id=lmsg2></div>';
+ $('v-up').appendChild(d);
+ function recs(text){
+  const body=text.split(/<eoh>/i).pop(),out=[];
+  for(const r of body.split(/<eor>/i)){
+   const rec={};const re=/<(\w+):(\d+)(?::\w+)?>/g;let m;
+   while((m=re.exec(r))){const len=parseInt(m[2]),st=re.lastIndex;rec[m[1].toUpperCase()]=r.substr(st,len);re.lastIndex=st+len;}
+   if(rec.CALL)out.push(rec);
+  }
+  return out;
+ }
+ function mins(t){t=(t||'').replace(/:/g,'');return parseInt(t.slice(0,2)||0)*60+parseInt(t.slice(2,4)||0);}
+ $('limp').onclick=async()=>{
+  const m=$('lmsg2'),f=$('lrep').files[0];
+  if(!f){m.className='bad';m.textContent='Choose lotwreport.adi first.';return;}
+  try{
+   const text=await f.text();
+   if(!/<eoh>/i.test(text)){m.className='bad';m.textContent='That does not look like a LoTW report.';return;}
+   const list=recs(text);
+   let fresh=0;
+   for(const c of list){
+    const date=c.QSO_DATE||'';
+    const t=mins(c.TIME_ON||c.QSO_TIME);
+    const md=(c.MODE||'').toUpperCase();
+    for(const q of LOG){
+     if(q.rcvd)continue;
+     if(q.call!==(c.CALL||'').toUpperCase())continue;
+     if(q.band!==(c.BAND||'').toUpperCase())continue;
+     if(q.date.split('-').join('')!==date)continue;
+     const mq=modeOf(q);
+     if(mq!==md&&!(mq==='SSB'&&(md==='USB'||md==='LSB')))continue;
+     if(Math.abs(mins(q.time)-t)>30)continue;
+     q.rcvd=true;fresh++;
+    }
+   }
+   persist();renderRecent();
+   m.className='ok';
+   m.textContent='The report lists '+list.length+' confirmed contacts. '+fresh+' newly marked as received in your log.';
+  }catch(e){m.className='bad';m.textContent='Error: '+e.message;}
+ };
+})();
+</script>
+<script>
+(function(){
+ const nav=document.querySelector('nav');
+ const nb=document.createElement('button');nb.id='n-map';nb.textContent='Map';nav.appendChild(nb);
+ const sec=document.createElement('section');sec.id='v-map';sec.className='hide';
+ sec.innerHTML='<label>Show contacts from</label><select id=mday></select><div id=mmsg></div><div id=mapbox style="position:relative;height:60vh;overflow:hidden;background:#cde;touch-action:none;border:1px solid #999"></div><div class=row><button id=mzi>Zoom in</button><button id=mzo>Zoom out</button><button id=mfit>Fit all</button></div><small>Map tiles from OpenStreetMap contributors.</small>';
+ document.querySelector('main').appendChild(sec);
+ const box=$('mapbox');
+ let Z=2,C=[30,-40],PTS=[];
+ function g2ll(g){
+  g=(g||'').trim().toUpperCase();
+  if(!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g))return null;
+  let lon=(g.charCodeAt(0)-65)*20-180+parseInt(g[2])*2;
+  let lat=(g.charCodeAt(1)-65)*10-90+parseInt(g[3]);
+  if(g.length===6){lon+=(g.charCodeAt(4)-65)*(2/24)+1/24;lat+=(g.charCodeAt(5)-65)*(1/24)+1/48;}
+  else{lon+=1;lat+=0.5;}
+  return [lat,lon];
+ }
+ function px(lat,lon,z){
+  const s=256*Math.pow(2,z);
+  const r=lat*Math.PI/180;
+  return [(lon+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s];
+ }
+ function ll(x,y,z){
+  const s=256*Math.pow(2,z);
+  let lat=Math.atan(Math.sinh(Math.PI*(1-2*y/s)))*180/Math.PI;
+  lat=Math.max(-80,Math.min(80,lat));
+  return [lat,x/s*360-180];
+ }
+ function fillDays(){
+  const keep=$('mday').value;
+  const days=[...new Set(LOG.map(q=>q.date))].sort().reverse();
+  let h='<option value="">All dates</option>';
+  for(const d of days)h+='<option value="'+d+'">'+d+'</option>';
+  $('mday').innerHTML=h;
+  if(days.indexOf(keep)>=0)$('mday').value=keep;
+ }
+ function collect(){
+  const day=$('mday').value;let skipped=0;PTS=[];
+  for(const q of LOG){
+   if(day&&q.date!==day)continue;
+   const c=g2ll(q.grid),L=LOCATIONS[q.loc],s=L?g2ll(L.grid):null;
+   if(!c||!s){skipped++;continue;}
+   PTS.push({c:c,s:s,call:q.call});
+  }
+  $('mmsg').textContent=PTS.length+' contacts on the map'+(skipped?', '+skipped+' without a grid square':'')+'.';
+ }
+ function fit(){
+  if(!PTS.length){Z=2;C=[30,-40];return;}
+  const W=box.clientWidth,H=box.clientHeight;
+  let la0=90,la1=-90,lo0=180,lo1=-180;
+  for(const p of PTS)for(const t of [p.c,p.s]){
+   la0=Math.min(la0,t[0]);la1=Math.max(la1,t[0]);lo0=Math.min(lo0,t[1]);lo1=Math.max(lo1,t[1]);
+  }
+  C=[(la0+la1)/2,(lo0+lo1)/2];
+  for(Z=10;Z>1;Z--){
+   const a=px(la1,lo0,Z),b=px(la0,lo1,Z);
+   if(Math.abs(b[0]-a[0])<W-60&&Math.abs(b[1]-a[1])<H-60)break;
+  }
+ }
+ function draw(){
+  const W=box.clientWidth,H=box.clientHeight;
+  const c=px(C[0],C[1],Z),ox=c[0]-W/2,oy=c[1]-H/2,n=Math.pow(2,Z);
+  let h='';
+  for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)
+   for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++){
+    if(ty<0||ty>=n)continue;
+    const wx=((tx%n)+n)%n;
+    h+='<img src="https://tile.openstreetmap.org/'+Z+'/'+wx+'/'+ty+'.png" style="position:absolute;left:'+(tx*256-ox)+'px;top:'+(ty*256-oy)+'px;width:256px;height:256px" draggable="false">';
+   }
+  let svg='<svg style="position:absolute;left:0;top:0;pointer-events:none" width="'+W+'" height="'+H+'">',dots='',own={};
+  for(const p of PTS){
+   const a=px(p.s[0],p.s[1],Z),b=px(p.c[0],p.c[1],Z);
+   svg+='<line x1="'+(a[0]-ox)+'" y1="'+(a[1]-oy)+'" x2="'+(b[0]-ox)+'" y2="'+(b[1]-oy)+'" stroke="#c00" stroke-width="1" opacity="0.6"/>';
+   dots+='<div style="position:absolute;left:'+(b[0]-ox-4)+'px;top:'+(b[1]-oy-4)+'px;width:8px;height:8px;border-radius:50%;background:#c00;pointer-events:none"></div><div style="position:absolute;left:'+(b[0]-ox+6)+'px;top:'+(b[1]-oy-8)+'px;font:11px sans-serif;background:#ffffffcc;pointer-events:none">'+esc(p.call)+'</div>';
+   if(!own[p.s.join()]){own[p.s.join()]=1;dots+='<div style="position:absolute;left:'+(a[0]-ox-6)+'px;top:'+(a[1]-oy-6)+'px;width:12px;height:12px;border-radius:50%;background:#12355b;border:2px solid #fff;pointer-events:none"></div>';}
+  }
+  box.innerHTML=h+svg+'</svg>'+dots;
+ }
+ let drag=null;
+ box.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,c:px(C[0],C[1],Z)};box.setPointerCapture(e.pointerId);};
+ box.onpointermove=e=>{if(!drag)return;C=ll(drag.c[0]-(e.clientX-drag.x),drag.c[1]-(e.clientY-drag.y),Z);draw();};
+ box.onpointerup=()=>{drag=null;};
+ $('mzi').onclick=()=>{Z=Math.min(18,Z+1);draw();};
+ $('mzo').onclick=()=>{Z=Math.max(1,Z-1);draw();};
+ $('mfit').onclick=()=>{fit();draw();};
+ $('mday').onchange=()=>{collect();fit();draw();};
+ nb.onclick=()=>{
+  for(const k of SECS)$('v-'+k).classList.add('hide');
+  nav.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  nb.classList.add('on');sec.classList.remove('hide');
+  fillDays();collect();fit();draw();
+ };
+ const _v=view;
+ view=function(v){sec.classList.add('hide');nb.classList.remove('on');_v(v);};
+})();
+</script>
+<script>
+(function(){
+ const box=document.createElement('div');box.className='wbx';box.id='cond';box.textContent='Band conditions: loading...';
+ const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
+ const col={Good:'#0a7d2c',Fair:'#a66a00',Poor:'#b00020'};
+ async function load(){
+  try{
+   const r=await fetch('https://www.hamqsl.com/solarxml.php');
+   const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+   const g=n=>{const e=x.getElementsByTagName(n)[0];return e?e.textContent.trim():'?';};
+   let h='<b>Band conditions</b> (HamQSL, updated '+esc(g('updated'))+')<br>SFI '+esc(g('solarflux'))+' | A '+esc(g('aindex'))+' | K '+esc(g('kindex'))+' | Sunspots '+esc(g('sunspots'))+'<br>';
+   const bands={};
+   for(const e of Array.from(x.getElementsByTagName('band'))){
+    const n=e.getAttribute('name'),t=e.getAttribute('time');
+    (bands[n]=bands[n]||{})[t]=e.textContent.trim();
+   }
+   for(const n in bands){
+    const d=bands[n].day||'?',ni=bands[n].night||'?';
+    h+=esc(n)+': day <b style="color:'+(col[d]||'#000')+'">'+esc(d)+'</b>, night <b style="color:'+(col[ni]||'#000')+'">'+esc(ni)+'</b><br>';
+   }
+   box.innerHTML=h+'<button id=cref>Refresh</button>';
+   $('cref').onclick=load;
+  }catch(e){
+   box.innerHTML='Band conditions unavailable (blocked or no network). <button id=cref>Try again</button>';
+   $('cref').onclick=load;
+  }
+ }
+ load();
+ setInterval(load,3600000);
+})();
+</script>
+<script>
+(function(){
+ const nav=document.querySelector('nav');
+ const nb=document.createElement('button');nb.id='n-spots';nb.textContent='Spots';nav.appendChild(nb);
+ const sec=document.createElement('section');sec.id='v-spots';sec.className='hide';
+ let fh='<div class=row><select id=sband><option value="">All bands</option>';
+ for(const b of BANDS)fh+='<option>'+b[0]+'</option>';
+ fh+='</select><select id=smode><option value="">All modes</option>';
+ for(const m of MODES)fh+='<option>'+m+'</option>';
+ fh+='</select><select id=ssrc><option value="">POTA and SOTA</option><option>POTA</option><option>SOTA</option></select></div><button id=sref>Refresh spots</button><div id=smsg></div><div class=tw id=stable></div>';
+ sec.innerHTML=fh;
+ document.querySelector('main').appendChild(sec);
+ let SP=[];
+ function ageMin(t){
+  if(!t)return 999;
+  if(!/Z|[+-]\d\d:?\d\d$/.test(t))t+='Z';
+  const d=Date.parse(t);
+  return isNaN(d)?999:Math.max(0,Math.round((Date.now()-d)/60000));
+ }
+ async function load(){
+  const m=$('smsg');m.className='';m.textContent='Loading spots...';
+  const out=[],notes=[];
+  try{
+   const r=await fetch('https://api.pota.app/spot/activator');
+   for(const s of await r.json()){
+    out.push({src:'POTA',call:s.activator,mhz:parseFloat(s.frequency)/1000,mode:(s.mode||'').toUpperCase(),ref:s.reference||'',name:s.name||'',age:ageMin(s.spotTime)});
+   }
+  }catch(e){notes.push('POTA spots unavailable.');}
+  try{
+   const r=await fetch('https://api-db2.sota.org.uk/api/spots/-1/all');
+   for(const s of await r.json()){
+    out.push({src:'SOTA',call:s.activatorCallsign,mhz:parseFloat(s.frequency),mode:(s.mode||'').toUpperCase(),ref:(s.associationCode||'')+'/'+(s.summitCode||''),name:s.summitDetails||'',age:ageMin(s.timeStamp)});
+   }
+  }catch(e){notes.push('SOTA spots unavailable.');}
+  SP=out.filter(s=>s.call&&s.mhz>0).sort((a,b)=>a.age-b.age);
+  m.className=notes.length?'bad':'ok';
+  m.textContent=SP.length+' spots. '+notes.join(' ');
+  show();
+ }
+ function show(){
+  const b=$('sband').value,md=$('smode').value,sr=$('ssrc').value;
+  const list=SP.filter(s=>(!b||bandOf(s.mhz)===b)&&(!md||s.mode===md)&&(!sr||s.src===sr)).slice(0,60);
+  let h='<table><tr><th>Src</th><th>Call</th><th>MHz</th><th>Mode</th><th>Ref</th><th>Name</th><th>Age</th></tr>';
+  for(const s of list){
+   h+='<tr data-k='+SP.indexOf(s)+'><td>'+s.src+'</td><td><b>'+esc(s.call)+'</b></td><td>'+s.mhz.toFixed(3)+'</td><td>'+esc(s.mode)+'</td><td>'+esc(s.ref)+'</td><td>'+esc(s.name.slice(0,22))+'</td><td>'+s.age+'m</td></tr>';
+  }
+  $('stable').innerHTML=h+'</table>'+(list.length?'':'<p>No spots match.</p>');
+ }
+ $('stable').onclick=e=>{
+  const tr=e.target.closest('tr[data-k]');
+  if(!tr)return;
+  const s=SP[parseInt(tr.getAttribute('data-k'))];
+  if(!s)return;
+  view('log');
+  $('call').value=s.call.toUpperCase();
+  $('freq').value=s.mhz.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  $('band').value=bandOf(s.mhz);
+  const mm=({USB:'SSB',LSB:'SSB'}[s.mode])||s.mode;
+  if(MODES.indexOf(mm)>=0)$('mode').value=mm;
+  defRst();
+  $('notes').value=s.src+' '+s.ref+(s.name?' '+s.name:'');
+  wb();
+ };
+ nb.onclick=()=>{
+  for(const k of SECS)$('v-'+k).classList.add('hide');
+  const mp=$('v-map');if(mp)mp.classList.add('hide');
+  nav.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  nb.classList.add('on');sec.classList.remove('hide');
+  load();
+ };
+ nav.addEventListener('click',e=>{
+  if(e.target!==nb&&e.target.closest('button')){sec.classList.add('hide');nb.classList.remove('on');}
+ });
+ const _v=view;
+ view=function(v){sec.classList.add('hide');nb.classList.remove('on');_v(v);};
+ $('sband').onchange=show;$('smode').onchange=show;$('ssrc').onchange=show;
+ $('sref').onclick=load;
+ setInterval(()=>{if(!sec.classList.contains('hide'))load();},60000);
+})();
+</script>
+<script>
+(function(){
+ let manual=false;
+ const btn=$('now');
+ function stamp(){const d=new Date().toISOString();$('date').value=d.slice(0,10);$('time').value=d.slice(11,19);}
+ function label(){btn.textContent=manual?'Time set by hand. Tap for live time':'Time is live (UTC)';}
+ function tick(){
+  if(manual)return;
+  if(document.activeElement===$('time')||document.activeElement===$('date'))return;
+  stamp();
+ }
+ $('time').addEventListener('input',()=>{manual=$('time').value!=='';if(!manual)stamp();label();});
+ $('date').addEventListener('input',()=>{manual=true;label();});
+ btn.onclick=()=>{manual=false;stamp();label();};
+ const oldSave=$('save').onclick;
+ $('save').onclick=()=>{
+  if(!manual)stamp();
+  oldSave();
+  if($('call').value===''){manual=false;stamp();}
+  label();
+ };
+ setInterval(tick,1000);
+ stamp();label();
+})();
+</script>
+<script>
+(function(){
+ for(const id of ['time','e_time']){
+  const e=$(id);e.type='text';e.removeAttribute('step');
+  e.setAttribute('inputmode','numeric');e.placeholder='HH:MM:SS';e.maxLength=8;
+ }
+ const ok=v=>/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v);
+ const s1=$('save').onclick;
+ $('save').onclick=()=>{
+  if(!ok($('time').value.trim())){$('savemsg').className='bad';$('savemsg').textContent='Time must be 24-hour, like 20:31:35.';return;}
+  s1();
+ };
+ const s2=$('e_save').onclick;
+ $('e_save').onclick=()=>{
+  if(!ok($('e_time').value.trim())){$('e_msg').className='bad';$('e_msg').textContent='Time must be 24-hour, like 20:31:35.';return;}
+  s2();
+ };
+})();
+</script>
+<script>
+(function(){
+ let CUSTOM={};
+ try{CUSTOM=JSON.parse(localStorage.getItem('customlocs')||'{}');}catch(e){}
+ function addOpt(sel,n){const o=document.createElement('option');o.textContent=n;sel.appendChild(o);}
+ for(const n in CUSTOM){LOCATIONS[n]=CUSTOM[n];addOpt($('loc'),n);addOpt($('e_loc'),n);}
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML='<b>Add a portable location</b><label>Name, for example POTA K-0123</label><input id=pn><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Delete a saved portable location</label><select id=pdel></select><button id=pdb>Delete selected</button>';
+ $('v-set').appendChild(d);
+ function fillDel(){$('pdel').innerHTML='';for(const n in CUSTOM)addOpt($('pdel'),n);}
+ fillDel();
+ function say(t,good){$('pmsg').className=good?'ok':'bad';$('pmsg').textContent=t;}
+ function store(){localStorage.setItem('customlocs',JSON.stringify(CUSTOM));}
+ $('padd').onclick=()=>{
+  const n=$('pn').value.trim();
+  const L={call:$('pc').value.trim().toUpperCase(),grid:$('pg').value.trim().toUpperCase(),state:$('ps').value.trim().toUpperCase(),county:$('py').value.trim(),cq:$('pq').value.trim(),itu:$('pi').value.trim(),dxcc:$('pd').value.trim()};
+  if(!n||!L.call||!L.state||!L.county||!L.cq||!L.itu||!L.dxcc)return say('Fill in every box.');
+  if(!/^[A-R]{2}[0-9]{2}[A-X]{2}$/.test(L.grid))return say('The grid must be 6 characters, like EL96DH.');
+  if(LOCATIONS[n]&&!CUSTOM[n])return say('That name is already used by a built-in location.');
+  if(!CUSTOM[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}
+  CUSTOM[n]=L;LOCATIONS[n]=L;store();fillDel();
+  $('loc').value=n;$('loc').onchange();
+  say('Saved. The Log screen now logs from '+n+'.',1);
+ };
+ $('pdb').onclick=()=>{
+  const n=$('pdel').value;
+  if(!n)return say('Nothing to delete.');
+  if(LOG.some(q=>q.loc===n))return say('Contacts use that location, so it stays.');
+  if(!confirm('Delete location '+n+'?'))return;
+  delete CUSTOM[n];delete LOCATIONS[n];store();fillDel();
+  for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
+  $('loc').onchange();
+  say('Deleted.',1);
+ };
+})();
+</script>
+<script>
+(function(){
+ for(const b of document.querySelectorAll('b')){
+  if(b.textContent==='Add a portable location')b.insertAdjacentHTML('afterend','<br>');
+ }
+})();
+</script>
+<script>
+(function(){
+ const old=$('ps');
+ const S='AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+ const s=document.createElement('select');s.id='ps';
+ s.innerHTML='<option value="">Choose state</option>'+S.map(x=>'<option>'+x+'</option>').join('');
+ s.value=old.value;
+ old.replaceWith(s);
+})();
+</script>
+<script>
+(function(){
+ const old=$('cond');if(old)old.remove();
+ const box=document.createElement('div');box.className='wbx';box.id='prop';
+ const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
+ async function j(u){const r=await fetch(u);return r.json();}
+ const num=(v,dp)=>{const n=Number(v);return isNaN(n)?'?':String(Math.round(n*dp)/dp);};
+ async function load(){
+  let sfi='?',a='?',k='?',note='';
+  try{
+   const d=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+   let last=d[d.length-1];
+   if(Array.isArray(last)){
+    const h=d[0].map(x=>String(x).toLowerCase());
+    k=num(last[h.indexOf('kp')],10);a=num(last[h.indexOf('a_running')],1);
+   }else{
+    k=num(last.Kp!==undefined?last.Kp:last.kp,10);a=num(last.a_running,1);
+   }
+  }catch(e){}
+  try{
+   const d=await j('https://services.swpc.noaa.gov/json/f107_cm_flux.json');
+   const last=d[d.length-1];
+   sfi=num(last.flux!==undefined?last.flux:last.f107,1);
+  }catch(e){}
+  try{
+   const s=(await j('https://services.swpc.noaa.gov/products/noaa-scales.json'))['0'];
+   if(s.G&&Number(s.G.Scale)>0)note+=' Geomagnetic storm G'+s.G.Scale+' in progress.';
+   if(s.R&&Number(s.R.Scale)>0)note+=' Radio blackout R'+s.R.Scale+'.';
+  }catch(e){}
+  if(sfi==='?'&&a==='?'&&k==='?'){
+   box.innerHTML='Propagation numbers unavailable. <button id=pref>Try again</button>';
+  }else{
+   box.innerHTML='<b>SFI '+esc(sfi)+' | A '+esc(a)+' | K '+esc(k)+'</b>'+esc(note);
+  }
+  const r=$('pref');if(r)r.onclick=load;
+ }
+ load();
+ setInterval(load,1800000);
+})();
+</script>
+<script>
+(function(){
+ for(const id of ['cond','prop']){const o=$(id);if(o)o.remove();}
+ const box=document.createElement('div');box.className='wbx';box.id='prop';
+ const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
+ async function j(u){const r=await fetch(u);return r.json();}
+ const num=(v,dp)=>{const n=Number(v);return isNaN(n)?'?':String(Math.round(n*dp)/dp);};
+ async function load(){
+  let sfi='?',a='?',k='?',note='';
+  try{
+   const d=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+   let last=d[d.length-1];
+   if(Array.isArray(last)){
+    const h=d[0].map(x=>String(x).toLowerCase());
+    k=num(last[h.indexOf('kp')],10);a=num(last[h.indexOf('a_running')],1);
+   }else{
+    k=num(last.Kp!==undefined?last.Kp:last.kp,10);a=num(last.a_running,1);
+   }
+  }catch(e){}
+  try{
+   const d=await j('https://services.swpc.noaa.gov/json/f107_cm_flux.json');
+   const last=d[d.length-1];
+   sfi=num(last.flux!==undefined?last.flux:last.f107,1);
+  }catch(e){}
+  try{
+   const s=(await j('https://services.swpc.noaa.gov/products/noaa-scales.json'))['0'];
+   if(s.G&&Number(s.G.Scale)>0)note+=' Geomagnetic storm G'+s.G.Scale+' in progress.';
+   if(s.R&&Number(s.R.Scale)>0)note+=' Radio blackout R'+s.R.Scale+'.';
+  }catch(e){}
+  if(sfi==='?'&&a==='?'&&k==='?'){
+   box.innerHTML='Propagation numbers unavailable. <button id=pref>Try again</button>';
+  }else{
+   box.innerHTML='<b>Solar conditions: SFI '+esc(sfi)+' | A '+esc(a)+' | K '+esc(k)+'</b>'+esc(note);
+  }
+  const r=$('pref');if(r)r.onclick=load;
+ }
+ load();
+ setInterval(load,1800000);
+})();
+</script>
+<script>
+(function(){
+ const KEY='savedp12';
+ let SAVED=[];
+ try{SAVED=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+ function store(){localStorage.setItem(KEY,JSON.stringify(SAVED));}
+ function parse(bin,pw){
+  const p12=forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(bin),pw);
+  const O=forge.pki.oids;
+  let kb=p12.getBags({bagType:O.pkcs8ShroudedKeyBag})[O.pkcs8ShroudedKeyBag]||[];
+  if(!kb.length)kb=p12.getBags({bagType:O.keyBag})[O.keyBag]||[];
+  const cb=p12.getBags({bagType:O.certBag})[O.certBag]||[];
+  const key=kb[0].key;let cert=null;
+  for(const c of cb){if(c.cert.publicKey.n.equals(key.n)){cert=c.cert;break;}}
+  if(!cert)throw new Error('No certificate matches the key.');
+  const a=cert.subject.attributes.find(x=>x.type==='1.3.6.1.4.1.12348.1.1');
+  return {call:(a?a.value:'').toUpperCase(),key:key,cert:cert};
+ }
+ const info=document.createElement('div');info.className='nb';
+ const fb=document.createElement('button');fb.textContent='Forget saved certificates';
+ $('certmsg').after(info);info.after(fb);
+ function show(){info.textContent=SAVED.length?'Saved on this device: '+SAVED.map(s=>s.call).join(', '):'No certificates saved on this device.';}
+ const loaded=[];
+ for(const s of SAVED){
+  try{const c=parse(atob(s.b64),'');CERTS[c.call]={key:c.key,cert:c.cert};loaded.push(c.call);}catch(e){}
+ }
+ if(loaded.length){$('certmsg').className='ok';$('certmsg').textContent='Loaded saved certificates: '+loaded.join(', ')+'.';}
+ show();
+ fb.onclick=()=>{
+  if(!confirm('Forget the saved certificates on this device? Your .p12 files are not touched.'))return;
+  SAVED=[];store();
+  for(const k of Object.keys(CERTS))delete CERTS[k];
+  show();$('certmsg').className='ok';$('certmsg').textContent='Saved certificates forgotten.';
+ };
+ const old=$('unlock').onclick;
+ $('unlock').onclick=async()=>{
+  const f=$('p12').files[0],pw=$('pw').value;
+  await old();
+  if(!f||$('certmsg').className!=='ok')return;
+  if(pw!==''){$('certmsg').textContent+=' Not saved, because it has a password.';return;}
+  try{
+   const bytes=new Uint8Array(await f.arrayBuffer());
+   let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
+   const c=parse(bin,'');
+   SAVED=SAVED.filter(s=>s.call!==c.call);
+   SAVED.push({call:c.call,b64:btoa(bin)});
+   store();show();
+   $('certmsg').textContent+=' Saved on this device.';
+  }catch(e){}
+ };
+})();
+</script>
+<script>
+(function(){
+ let CUT=parseInt(localStorage.getItem('recentcut')||'0');
+ const _r=renderRecent;
+ renderRecent=function(){
+  const all=LOG;
+  LOG=all.filter(q=>q.id>CUT);
+  try{_r();}finally{LOG=all;}
+  const today=new Date().toISOString().slice(0,10);
+  $('rh').textContent='Recent contacts (today UTC: '+all.filter(q=>q.date===today).length+')';
+ };
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML='<button id=rclr>Clear recent contacts</button><button id=rshow>Show recent again</button>';
+ $('recent').after(row);
+ $('rclr').onclick=()=>{
+  if(!confirm('Clear the recent contacts table? Nothing is deleted. All contacts stay in the Logbook.'))return;
+  CUT=Date.now();localStorage.setItem('recentcut',String(CUT));renderRecent();
+ };
+ $('rshow').onclick=()=>{CUT=0;localStorage.setItem('recentcut','0');renderRecent();};
+ renderRecent();
+})();
+</script>
+<script>
+(function(){
+ $('qpw').value=localStorage.getItem('qrzpw')||'';
+ $('qpw').onchange=()=>{localStorage.setItem('qrzpw',$('qpw').value);QSK='';};
+ const lab=$('qpw').previousElementSibling;
+ if(lab&&lab.tagName==='LABEL')lab.textContent='QRZ password (saved on this device)';
+ const b=document.createElement('button');b.textContent='Forget QRZ password';
+ $('qpw').after(b);
+ b.onclick=()=>{localStorage.removeItem('qrzpw');$('qpw').value='';QSK='';b.textContent='Forgotten';setTimeout(()=>{b.textContent='Forget QRZ password';},2000);};
+})();
+</script>
+<script>
+(function(){
+ const OLD='Robbinsville',NEW='Robbinsville, NJ';
+ if(LOCATIONS[OLD]){LOCATIONS[NEW]=LOCATIONS[OLD];delete LOCATIONS[OLD];}
+ for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===OLD)o.textContent=NEW;});
+ let ch=false;
+ for(const q of LOG)if(q.loc===OLD){q.loc=NEW;ch=true;}
+ if(ch)persist();
+ $('loc').onchange();
+ const sp=$('v-spots');
+ if(sp){
+  const d=document.createElement('div');
+  d.innerHTML='<a class=btn href="https://www.reversebeacon.net/" target="_blank">Open Reverse Beacon Network</a><a class=btn href="https://pskreporter.info/" target="_blank">Open PSK Reporter</a>';
+  sp.insertBefore(d,sp.firstChild);
+ }
+})();
+</script>
+<script>
+(function(){
+ for(const a of document.querySelectorAll('#v-spots a.btn')){
+  if(a.href.indexOf('pskreporter.info')>=0)a.href='https://pskreporter.info/pskmap.html';
+ }
+})();
+</script>
+<script>
+(function(){
+ for(const a of document.querySelectorAll('#v-spots a.btn')){
+  if(a.href.indexOf('pskreporter.info')>=0)a.href='https://pskreporter.info/pskmap.html';
+  if(a.href.indexOf('reversebeacon.net')>=0)a.href='https://www.reversebeacon.net/main.php';
+ }
+})();
+</script>
+<script>
+(function(){
+ const sel=$('loc');
+ const o=document.createElement('option');o.value='__new';o.textContent='+ Add new location...';
+ sel.appendChild(o);
+ let prev=sel.value;
+ sel.addEventListener('focus',()=>{if(sel.value!=='__new')prev=sel.value;});
+ const old=sel.onchange;
+ sel.onchange=function(){
+  if(sel.value==='__new'){
+   sel.value=prev;
+   view('set');
+   const n=$('pn');n.scrollIntoView();n.focus();
+   return;
+  }
+  prev=sel.value;
+  if(old)old();
+ };
+ new MutationObserver(()=>{if(sel.lastElementChild!==o)sel.appendChild(o);}).observe(sel,{childList:true});
+})();
+</script>
