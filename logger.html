@@ -1489,5 +1489,16 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ const z=$('mzi');if(!z)return;
+ const row=z.parentElement,box=$('mapbox');
+ box.before(row);
+ row.style.margin='2px 0';
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){#mapbox{height:48vh!important}#v-map button{padding:6px!important}}';
+ document.head.appendChild(st);
+})();
+</script>
 
 
