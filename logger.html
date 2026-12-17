@@ -1440,4 +1440,53 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='nav{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:1fr!important;gap:0!important;padding-bottom:env(safe-area-inset-bottom)}'+
+ 'nav button{width:100%!important;min-width:0!important;margin:0!important;padding:8px 0!important;font-size:12px!important;line-height:1.1!important;overflow:hidden;white-space:nowrap;box-sizing:border-box}';
+ document.head.appendChild(st);
+})();
+</script>
+<script>
+(function(){
+ const call=$('call'),freq=$('freq');
+ let target=call;
+ call.addEventListener('focus',()=>{target=call;});
+ freq.addEventListener('focus',()=>{target=freq;});
+ const st=document.createElement('style');
+ st.textContent='#keys{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0}#keys button{margin:0!important;padding:8px 0!important;font-size:16px!important}';
+ document.head.appendChild(st);
+ const pad=document.createElement('div');pad.id='keys';
+ const keys=['1','2','3','4','5','6','7','8','9','0','.','/','DEL'];
+ pad.innerHTML=keys.map(k=>'<button type=button data-k="'+k+'">'+(k==='DEL'?'⌫':k)+'</button>').join('');
+ call.parentNode.after(pad);
+ pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+ pad.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=b.getAttribute('data-k'),t=target;
+  let s=t.selectionStart,en=t.selectionEnd;
+  if(s==null){s=en=t.value.length;}
+  if(k==='DEL'){
+   if(s===en&&s>0)s--;
+   t.value=t.value.slice(0,s)+t.value.slice(en);
+   en=s;
+  }else{
+   t.value=t.value.slice(0,s)+k+t.value.slice(en);
+   s=en=s+1;
+  }
+  try{t.setSelectionRange(s,en);}catch(x){}
+  t.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+})();
+</script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='nav{padding-bottom:max(env(safe-area-inset-bottom),14px)!important;background:#eee!important}'+
+ 'nav button{padding:18px 0!important;font-size:15px!important;line-height:1.2!important}'+
+ 'body{padding-bottom:96px!important}';
+ document.head.appendChild(st);
+})();
+</script>
 
