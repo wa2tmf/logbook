@@ -1408,3 +1408,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){'+
+ 'header{padding:5px 10px;font-size:14px}'+
+ 'main{padding:4px 8px}'+
+ 'input,select,textarea,button{padding:6px 8px;margin:2px 0;font-size:16px}'+
+ 'label{font-size:11px;margin:0}'+
+ '.row{gap:5px}'+
+ '#entry{padding:6px;margin:4px 0;border-width:2px}'+
+ '#banner{padding:4px 6px;font-size:13px}'+
+ '.wbx{padding:4px 6px;margin:3px 0;font-size:12px}'+
+ '.card{padding:6px;margin:5px 0}'+
+ 'h3{margin:8px 0 4px;font-size:15px}'+
+ 'table{font-size:11px}td,th{padding:3px}'+
+ 'nav button{padding:9px 2px;font-size:13px}'+
+ 'body{padding-bottom:48px}'+
+ '}';
+ document.head.appendChild(st);
+})();
+</script>
