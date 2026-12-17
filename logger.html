@@ -1271,3 +1271,140 @@ $('markok').onclick=()=>{
  fix();
 })();
 </script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#wbh,#wbt p{display:none}#wbw{color:#b00020;font-weight:bold;margin:6px 0}';
+ document.head.appendChild(st);
+ const w=document.createElement('div');w.id='wbw';
+ $('wbt').before(w);
+ const base=c=>String(c||'').toUpperCase().split('/').reduce((a,b)=>b.length>a.length?b:a,'');
+ function warn(){
+  const c=$('call').value.trim().toUpperCase();
+  if(c.length<3){w.textContent='';return;}
+  const hit=LOG.some(q=>base(q.call)===base(c)&&q.band===$('band').value&&q.mode===$('mode').value);
+  w.textContent=hit?'Already worked on '+$('band').value+' '+$('mode').value+'.':'';
+ }
+ $('call').addEventListener('input',warn);
+ $('freq').addEventListener('input',warn);
+ $('mode').addEventListener('change',warn);
+ $('save').addEventListener('click',()=>setTimeout(warn,20));
+ warn();
+})();
+</script>
+<script>
+(function(){
+ const START=Date.now();
+ const sel=$('bkwhat');
+ if(sel){const l=sel.previousElementSibling;if(l&&l.tagName==='LABEL')l.remove();sel.remove();}
+ const bi=$('bkinfo');if(bi)bi.remove();
+ $('export').style.display='none';
+ for(const b of document.querySelectorAll('button')){
+  if(b.textContent.indexOf('Back up to')===0)b.style.display='none';
+ }
+ function build(list){
+  let o='LoTW Logger export<eoh>\n';
+  for(const q of list){
+   const L=LOCATIONS[q.loc]||{};
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+  }
+  return o;
+ }
+ const box=document.createElement('div');box.id='bk4';
+ box.innerHTML='<button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>This session to Mac</button><button id=bs2>This session to iPhone Files</button><div id=bkmsg class=nb></div>';
+ $('export').after(box);
+ function get(kind){return kind==='full'?LOG.slice():LOG.filter(q=>q.id>START);}
+ function fname(kind){return 'logbook-'+kind+'-'+new Date().toISOString().slice(0,10)+'.adi';}
+ function toMac(kind){
+  const list=get(kind),m=$('bkmsg');
+  if(!list.length){m.textContent='Nothing to save yet for that choice.';return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([build(list)],{type:'text/plain'}));
+  a.download=fname(kind);a.click();
+  m.textContent='Saved '+list.length+' contacts as '+fname(kind)+'.';
+ }
+ async function toPhone(kind){
+  const list=get(kind),m=$('bkmsg');
+  if(!list.length){m.textContent='Nothing to save yet for that choice.';return;}
+  const f=new File([build(list)],fname(kind),{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+   try{await navigator.share({files:[f]});m.textContent='Shared '+list.length+' contacts.';}catch(e){}
+  }else toMac(kind);
+ }
+ $('bf1').onclick=()=>toMac('full');
+ $('bf2').onclick=()=>toPhone('full');
+ $('bs1').onclick=()=>toMac('session');
+ $('bs2').onclick=()=>toPhone('session');
+})();
+</script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#bk4{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bk4 button{font-size:15px;padding:8px;margin:0}#bkmsg{grid-column:1/3}';
+ document.head.appendChild(st);
+ const n={bf1:'Full to Mac',bf2:'Full to iPhone',bs1:'Session to Mac',bs2:'Session to iPhone'};
+ for(const id in n){const b=$(id);if(b)b.textContent=n[id];}
+})();
+</script>
+<script>
+(function(){
+ const sp=$('v-spots');if(!sp)return;
+ const card=document.createElement('div');
+ card.innerHTML='<h3>DX cluster</h3><div class=row><select id=dxb><option value="">All bands</option>'+BANDS.map(b=>'<option>'+b[0]+'</option>').join('')+'</select><button id=dxr>Refresh DX spots</button></div><div id=dxm></div><div class=tw id=dxt></div><small>Data provided by HamQTH.com</small>';
+ sp.appendChild(card);
+ let DX=[];
+ function age(t){const d=Date.parse(t);return isNaN(d)?'':Math.max(0,Math.round((Date.now()-d)/60000))+'m';}
+ function draw(){
+  let h='<table><tr><th>Call</th><th>MHz</th><th>Band</th><th>By</th><th>Comment</th><th>Age</th></tr>';
+  DX.forEach((s,i)=>{h+='<tr data-k='+i+'><td><b>'+esc(s.call)+'</b></td><td>'+s.mhz.toFixed(3)+'</td><td>'+esc(bandOf(s.mhz))+'</td><td>'+esc(s.by)+'</td><td>'+esc(s.cm.slice(0,24))+'</td><td>'+esc(s.age)+'</td></tr>';});
+  $('dxt').innerHTML=h+'</table>';
+ }
+ async function load(){
+  const m=$('dxm');m.className='';m.textContent='Loading DX spots...';
+  try{
+   const b=$('dxb').value;
+   const r=await fetch('https://www.hamqth.com/api/v2/spots?limit=60'+(b?'&bands='+b:''),{cache:'no-store'});
+   const d=await r.json();
+   const arr=Array.isArray(d)?d:(d.spots||[]);
+   DX=arr.map(s=>({call:String(s.dxcall||s.call||''),mhz:parseFloat(s.freq)/1000,by:String(s.spotter||''),cm:String(s.comment||''),age:age(s.time)})).filter(s=>s.call&&s.mhz>0);
+   m.className='ok';m.textContent=DX.length+' DX spots.';
+   draw();
+  }catch(e){m.className='bad';m.textContent='DX spots unavailable (blocked or no network). This may need a relay.';}
+ }
+ $('dxr').onclick=load;$('dxb').onchange=load;
+ $('dxt').onclick=e=>{
+  const tr=e.target.closest('tr[data-k]');if(!tr)return;
+  const s=DX[parseInt(tr.getAttribute('data-k'))];if(!s)return;
+  view('log');
+  $('call').value=s.call.toUpperCase();
+  $('freq').value=s.mhz.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  $('band').value=bandOf(s.mhz);
+  $('call').dispatchEvent(new Event('input'));
+ };
+ load();
+ setInterval(()=>{if(!sp.classList.contains('hide'))load();},60000);
+})();
+</script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#smsg.ok,#dxm.ok{display:none}';
+ document.head.appendChild(st);
+})();
+</script>
+<script>
+(function(){
+ const x=$('call').parentNode.querySelector('button');
+ if(!x)return;
+ x.addEventListener('click',()=>{
+  $('mode').value='SSB';
+  defRst();
+  $('mode').dispatchEvent(new Event('change'));
+ });
+})();
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
