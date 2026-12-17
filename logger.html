@@ -1429,3 +1429,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){'+
+ 'nav button{flex:1;min-width:0;padding:5px 0;font-size:12px;line-height:1.1;width:auto}'+
+ 'nav{padding-bottom:env(safe-area-inset-bottom)}'+
+ 'body{padding-bottom:40px}'+
+ '}';
+ document.head.appendChild(st);
+})();
+</script>
