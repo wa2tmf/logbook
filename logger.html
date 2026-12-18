@@ -3113,6 +3113,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ function showLogContact(){
+  const nav=document.querySelector('nav');
+  const btn=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Log contact');
+  if(!nav||!btn)return;
+  const navTop=nav.getBoundingClientRect().top;
+  const btnBottom=btn.getBoundingClientRect().bottom;
+  const over=btnBottom-(navTop-8);
+  if(over>0){
+   window.scrollTo({top:window.scrollY+over,behavior:'instant'});
+  }
+ }
+ window.addEventListener('load',()=>setTimeout(showLogContact,60));
+ const logTab=document.getElementById('n-log');
+ if(logTab)logTab.addEventListener('click',()=>setTimeout(showLogContact,60));
+})();
+</script>
 
 
 
