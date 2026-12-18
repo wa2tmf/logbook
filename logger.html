@@ -3131,6 +3131,30 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(logTab)logTab.addEventListener('click',()=>setTimeout(showLogContact,60));
 })();
 </script>
+<style>
+@media (max-width:700px){
+ header{padding-top:calc(env(safe-area-inset-top) + 26px)!important}
+}
+</style>
+<script>
+(function(){
+ const freq=document.getElementById('freq');
+ if(!freq)return;
+ let lock=null;
+ function hold(){
+  if(lock===null)return;
+  if(window.scrollY!==lock)window.scrollTo({top:lock,behavior:'instant'});
+ }
+ freq.addEventListener('focus',()=>{
+  lock=window.scrollY;
+  let n=0;
+  const iv=setInterval(()=>{hold();if(++n>20)clearInterval(iv);},25);
+ });
+ window.addEventListener('scroll',()=>{if(document.activeElement===freq)hold();});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',hold);
+ freq.addEventListener('blur',()=>{lock=null;});
+})();
+</script>
 
 
 
