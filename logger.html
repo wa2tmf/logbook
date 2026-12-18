@@ -1905,5 +1905,26 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ const all=document.querySelectorAll('*');
+ let targets=[];
+ for(const el of all){
+  if(el.textContent.indexOf('Already worked')<0)continue;
+  let hasChildMatch=false;
+  for(const c of el.children){if(c.textContent.indexOf('Already worked')>=0){hasChildMatch=true;break;}}
+  if(!hasChildMatch)targets.push(el);
+ }
+ for(const el of targets){
+  el.style.setProperty('color','#8e44ad','important');
+ }
+ if(targets.length===0){
+  const note=document.createElement('div');
+  note.textContent='Stage 51 could not find the already-worked text. Tell Claude the exact wording shown.';
+  note.style.cssText='background:#eee;padding:6px;margin:6px;font-size:14px;';
+  document.body.appendChild(note);
+ }
+})();
+</script>
 
 
