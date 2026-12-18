@@ -1898,5 +1898,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ for(const el of document.querySelectorAll('div')){
+  if(el.textContent.indexOf('Found the Sync tab')>=0){el.remove();}
+ }
+})();
+</script>
 
 
