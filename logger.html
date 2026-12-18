@@ -1811,5 +1811,40 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  done();
 })();
 </script>
+<script>
+(function(){
+ const note=document.createElement('div');note.className='nb';
+ let up=null,how='';
+ for(const b of document.querySelectorAll('nav button')){
+  if(b.textContent.trim()!=='Sync')continue;
+  const src=(b.onclick?b.onclick.toString():'')+(b.getAttribute('onclick')||'');
+  const m=src.match(/view\(\s*['"]([\w-]+)['"]\s*\)/);
+  if(m){up=document.getElementById('v-'+m[1])||document.getElementById(m[1]);how='by its button (view "'+m[1]+'")';}
+ }
+ if(!up){
+  for(const el of document.querySelectorAll('[id^=v-]')){
+   if(el.textContent.indexOf('Mark as sent')>=0||el.textContent.indexOf('Sign & save')>=0){up=el;how='by finding Mark as sent';break;}
+  }
+ }
+ if(!up){
+  document.body.appendChild(note);
+  note.className='bad';
+  note.textContent='Still could not find the Sync tab. On the bottom bar, press and hold the Sync button briefly and tell Claude exactly what the tab looks like (its heading, and the first button on it).';
+  return;
+ }
+ let moved=[];
+ const bk4=document.getElementById('bk4');
+ if(bk4&&bk4.parentElement!==up){const h=document.createElement('h3');h.textContent='Backup';up.appendChild(h);up.appendChild(bk4);moved.push('backup buttons');}
+ else if(bk4)moved.push('backup buttons (already there)');
+ let impCard=null;
+ const impf=document.getElementById('impf');
+ if(impf)impCard=impf.closest('.card');
+ if(impCard&&impCard.parentElement!==up){up.appendChild(impCard);moved.push('ADIF import');}
+ else if(impCard)moved.push('ADIF import (already there)');
+ up.appendChild(note);
+ note.className='ok';
+ note.textContent='Found the Sync tab '+how+'. Moved: '+(moved.length?moved.join(', '):'nothing, both were missing')+'.';
+})();
+</script>
 
 
