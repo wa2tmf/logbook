@@ -3003,6 +3003,33 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  boxQRZ();
 })();
 </script>
+<script>
+(function(){
+ function boxQRZforreal(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  if(vset.querySelector('[data-qrzboxed-final]'))return;
+  let qrzHead=null;
+  for(const h of vset.querySelectorAll(':scope > h1,:scope > h2,:scope > h3,:scope > h4')){
+   if(h.textContent.trim()==='QRZ'){qrzHead=h;break;}
+  }
+  if(!qrzHead)return;
+  const toMove=[qrzHead];
+  let node=qrzHead.nextElementSibling;
+  while(node){
+   if(['H1','H2','H3','H4'].includes(node.tagName))break;
+   toMove.push(node);
+   node=node.nextElementSibling;
+  }
+  const box=document.createElement('div');
+  box.dataset.qrzboxedFinal='1';
+  box.style.cssText='border:2px solid #1a5fb4;border-radius:8px;padding:10px;margin:10px 4px;background:#fff;';
+  qrzHead.parentNode.insertBefore(box,qrzHead);
+  for(const el of toMove)box.appendChild(el);
+ }
+ boxQRZforreal();
+})();
+</script>
 
 
 
