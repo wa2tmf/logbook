@@ -2599,5 +2599,73 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  tick();
 })();
 </script>
+<script>
+(function(){
+ const labels=['Save location','Delete selected','Export locations','Import locations','Spot me on POTA','Spot myself on POTA'];
+ function matchTitleStyle(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  const realTitle=vset.querySelector('h2,h3,h4,legend,summary');
+  if(!realTitle)return;
+  const cs=getComputedStyle(realTitle);
+  const all=vset.querySelectorAll('*');
+  for(const el of all){
+   for(const lab of labels){
+    if(el.children.length===0 && el.textContent.trim()===lab){
+     el.style.setProperty('color',cs.color,'important');
+     el.style.setProperty('font-size',cs.fontSize,'important');
+     el.style.setProperty('font-weight',cs.fontWeight,'important');
+     el.style.setProperty('font-family',cs.fontFamily,'important');
+    }
+   }
+  }
+ }
+ function tick(){
+  matchTitleStyle();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
+<script>
+(function(){
+ function boxQRZ(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  let qrzHead=null;
+  for(const el of vset.querySelectorAll('h1,h2,h3,h4,legend,summary')){
+   if(el.textContent.trim()==='QRZ'||el.textContent.trim().indexOf('QRZ')===0){qrzHead=el;break;}
+  }
+  if(!qrzHead)return;
+  if(qrzHead.closest('[data-qrzboxed]'))return;
+  const parent=qrzHead.parentElement;
+  if(parent.dataset.qrzboxed)return;
+  const siblings=Array.prototype.slice.call(parent.children);
+  const startIdx=siblings.indexOf(qrzHead);
+  const group=[qrzHead];
+  for(let i=startIdx+1;i<siblings.length;i++){
+   const sib=siblings[i];
+   if(['H1','H2','H3','H4','LEGEND','SUMMARY'].includes(sib.tagName))break;
+   if(sib.textContent.indexOf('QRZ')<0 && (sib.querySelector&&sib.querySelector('input,select')===null) && sib.textContent.trim()==='')continue;
+   if(sib.tagName==='DIV' && sib.dataset.grouped)break;
+   group.push(sib);
+  }
+  const box=document.createElement('div');
+  box.dataset.qrzboxed='1';
+  box.style.cssText='border:2px solid #1a5fb4;border-radius:8px;padding:10px;margin:10px 4px;background:#fff;';
+  qrzHead.parentNode.insertBefore(box,qrzHead);
+  for(const el of group)box.appendChild(el);
+  parent.dataset.qrzboxed='1';
+ }
+ boxQRZ();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;boxQRZ();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 
 
