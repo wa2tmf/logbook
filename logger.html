@@ -2506,5 +2506,28 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  tick();
 })();
 </script>
+<script>
+(function(){
+ function stripOptional3(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walker.nextNode()){
+   if(n.nodeValue.toLowerCase().indexOf('optional')<0)continue;
+   const scope=n.parentElement?n.parentElement.textContent:n.nodeValue;
+   if(scope.toUpperCase().indexOf('POTA')<0)continue;
+   n.nodeValue=n.nodeValue
+    .replace(/\(\s*optional\s*\)/gi,'')
+    .replace(/\boptional\b[,:;\-]?\s*/gi,'')
+    .replace(/\(\s*\)/g,'')
+    .replace(/\s{2,}/g,' ');
+  }
+ }
+ function tick(){
+  stripOptional3();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
 
 
