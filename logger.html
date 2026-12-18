@@ -1779,5 +1779,37 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
 })();
 </script>
+<script>
+(function(){
+ const up=document.getElementById('v-upload')||document.getElementById('v-sync');
+ const note=document.createElement('div');note.className='nb';
+ function done(){if(up)up.appendChild(note);}
+ if(!up){note.textContent='Could not find the Sync tab itself.';document.body.appendChild(note);return;}
+
+ let moved=[];
+ const bk4=document.getElementById('bk4');
+ if(bk4&&bk4.parentElement!==up){
+  const h=document.createElement('h3');h.textContent='Backup';
+  up.appendChild(h);up.appendChild(bk4);moved.push('backup buttons');
+ }else if(bk4){moved.push('backup buttons (already there)');}
+
+ let impCard=null;
+ const impf=document.getElementById('impf');
+ if(impf)impCard=impf.closest('.card');
+ if(!impCard){
+  for(const c of document.querySelectorAll('.card')){
+   if(c.textContent.indexOf('Import ADIF')===0||c.querySelector('b,strong')&&c.querySelector('b,strong').textContent.indexOf('Import ADIF')>=0){impCard=c;break;}
+  }
+ }
+ if(impCard&&impCard.parentElement!==up){up.appendChild(impCard);moved.push('ADIF import');}
+ else if(impCard){moved.push('ADIF import (already there)');}
+
+ if(!bk4)note.textContent=(note.textContent?note.textContent+' ':'')+'Could not find the backup buttons (looked for id bk4).';
+ if(!impCard)note.textContent=(note.textContent?note.textContent+' ':'')+'Could not find the Import ADIF card.';
+ if(!note.textContent)note.textContent='Moved to Sync: '+moved.join(', ')+'.';
+ note.className=(!bk4||!impCard)?'bad':'ok';
+ done();
+})();
+</script>
 
 
