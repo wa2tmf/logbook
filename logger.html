@@ -3174,7 +3174,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  function fix(){
   const t=el.textContent;
   const m=t.match(/Tap (a line|one) to edit\.?/);
-  if(m)el.textContent=m[0].replace('one','a line');
+  if(!m)return;
+  const want=m[0].replace('one','a line');
+  if(t===want)return;
+  el.textContent=want;
  }
  new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
  fix();
