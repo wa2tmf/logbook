@@ -2332,5 +2332,140 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  tick();
 })();
 </script>
+<script>
+(function(){
+ function stripOptional2(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walker.nextNode()){
+   if(n.nodeValue.toLowerCase().indexOf('optional')<0)continue;
+   const scope=n.parentElement?n.parentElement.textContent:n.nodeValue;
+   if(scope.indexOf('park reference')<0)continue;
+   n.nodeValue=n.nodeValue
+    .replace(/\(\s*optional\s*\)/gi,'')
+    .replace(/\boptional\b[,:;\-]?\s*/gi,'')
+    .replace(/\(\s*\)/g,'')
+    .replace(/\s{2,}/g,' ');
+  }
+ }
+ function tick(){
+  stripOptional2();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
+<script>
+(function(){
+ function findFreqInput(){
+  for(const id of ['freq','frequency','txfreq']){const e=document.getElementById(id);if(e)return e;}
+  for(const inp of document.querySelectorAll('input')){
+   const near=(inp.previousElementSibling&&inp.previousElementSibling.textContent)||(inp.closest('label')&&inp.closest('label').textContent)||inp.placeholder||'';
+   if(/freq/i.test(near))return inp;
+  }
+  return null;
+ }
+ function findModeSelect(){
+  for(const id of ['mode','txmode']){const e=document.getElementById(id);if(e)return e;}
+  for(const sel of document.querySelectorAll('select')){
+   const near=(sel.previousElementSibling&&sel.previousElementSibling.textContent)||(sel.closest('label')&&sel.closest('label').textContent)||'';
+   if(/mode/i.test(near))return sel;
+  }
+  return null;
+ }
+ function findPotaBox(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return null;
+  for(const el of vset.querySelectorAll('*')){
+   if(el.children.length===0 && (el.textContent.indexOf('Spot myself on POTA')>=0||el.textContent.indexOf('Spot me on POTA')>=0)){
+    return el.closest('div');
+   }
+  }
+  return null;
+ }
+ function ensureFields(){
+  if(document.getElementById('spotFreq'))return;
+  const box=findPotaBox();
+  if(!box)return;
+  const modeSrc=findModeSelect();
+  const wrap=document.createElement('div');
+  wrap.style.cssText='margin:6px 0;';
+  const freqLabel=document.createElement('label');
+  freqLabel.textContent='Spot frequency (leave blank to use the Log screen): ';
+  freqLabel.style.display='block';
+  const freqInput=document.createElement('input');
+  freqInput.type='text';
+  freqInput.id='spotFreq';
+  freqInput.placeholder='14.285';
+  freqInput.style.cssText='font-size:15.5px;width:120px;';
+  freqLabel.appendChild(freqInput);
+  const modeLabel=document.createElement('label');
+  modeLabel.textContent='Spot mode (leave blank to use the Log screen): ';
+  modeLabel.style.display='block';
+  modeLabel.style.marginTop='6px';
+  let modeField;
+  if(modeSrc&&modeSrc.tagName==='SELECT'){
+   modeField=document.createElement('select');
+   modeField.id='spotMode';
+   const blankOpt=document.createElement('option');
+   blankOpt.value='';blankOpt.textContent='(use Log screen)';
+   modeField.appendChild(blankOpt);
+   for(const opt of modeSrc.querySelectorAll('option')){
+    const o=document.createElement('option');
+    o.value=opt.value;o.textContent=opt.textContent;
+    modeField.appendChild(o);
+   }
+  }else{
+   modeField=document.createElement('input');
+   modeField.type='text';
+   modeField.id='spotMode';
+   modeField.placeholder='SSB';
+  }
+  modeField.style.cssText='font-size:15.5px;';
+  modeLabel.appendChild(modeField);
+  wrap.appendChild(freqLabel);
+  wrap.appendChild(modeLabel);
+  box.insertBefore(wrap,box.firstChild);
+ }
+ function findSpotButton(){
+  for(const b of document.querySelectorAll('button')){
+   const t=b.textContent.trim();
+   if(t.indexOf('Spot myself on POTA')>=0||t.indexOf('Spot me on POTA')>=0)return b;
+  }
+  return null;
+ }
+ let wired=false;
+ function wireIntercept(){
+  if(wired)return;
+  const btn=findSpotButton();
+  if(!btn)return;
+  wired=true;
+  document.addEventListener('click',function(e){
+   if(e.target!==btn && !btn.contains(e.target))return;
+   const sf=document.getElementById('spotFreq');
+   const sm=document.getElementById('spotMode');
+   const freqEl=findFreqInput();
+   const modeEl=findModeSelect();
+   if(sf&&sf.value&&freqEl){btn.dataset.prevFreq=freqEl.value;freqEl.value=sf.value;}
+   if(sm&&sm.value&&modeEl){btn.dataset.prevMode=modeEl.value;modeEl.value=sm.value;}
+  },true);
+  document.addEventListener('click',function(e){
+   if(e.target!==btn && !btn.contains(e.target))return;
+   setTimeout(function(){
+    const freqEl=findFreqInput();
+    const modeEl=findModeSelect();
+    if(btn.dataset.prevFreq!==undefined&&freqEl){freqEl.value=btn.dataset.prevFreq;delete btn.dataset.prevFreq;}
+    if(btn.dataset.prevMode!==undefined&&modeEl){modeEl.value=btn.dataset.prevMode;delete btn.dataset.prevMode;}
+   },400);
+  },false);
+ }
+ function tick(){
+  ensureFields();
+  wireIntercept();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
 
 
