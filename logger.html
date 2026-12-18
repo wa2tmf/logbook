@@ -3183,6 +3183,21 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  fix();
 })();
 </script>
+<script>
+(function(){
+ const markok=document.getElementById('markok');
+ if(!markok||document.getElementById('sigclear'))return;
+ const btn=document.createElement('button');
+ btn.id='sigclear';
+ btn.textContent='Forget this signing (clear)';
+ markok.parentNode.insertBefore(btn,markok.nextSibling);
+ btn.onclick=()=>{
+  if(typeof SIGNED!=='undefined')SIGNED.clear();
+  const m=document.getElementById('upmsg');
+  if(m){m.className='';m.textContent='';}
+ };
+})();
+</script>
 
 
 
