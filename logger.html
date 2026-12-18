@@ -1630,5 +1630,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){'+
+ 'header,main{zoom:0.8}'+
+ '#keys{gap:3px;margin:2px 0}'+
+ '#keys button{padding:4px 0!important;font-size:14px!important}'+
+ 'main label{margin:0!important}'+
+ 'main input,main select,main textarea,main button{padding:4px 6px!important;margin:1px 0!important}'+
+ '#now{padding:3px 6px!important;font-size:13px!important}'+
+ '#banner{padding:3px 6px!important;font-size:12px!important}'+
+ '#entry{padding:4px!important;margin:3px 0!important}'+
+ '#save{padding:10px!important}'+
+ '}';
+ document.head.appendChild(st);
+})();
+</script>
 
 
