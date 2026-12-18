@@ -1661,5 +1661,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  });
 })();
 </script>
+<script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){'+
+ '#call{font-size:20px!important;padding:9px 8px!important;font-weight:bold}'+
+ '#keys{gap:4px!important;margin:3px 0!important}'+
+ '#keys button{padding:9px 0!important;font-size:17px!important}'+
+ '#call+button,#call ~ button{font-size:17px!important}'+
+ '}';
+ document.head.appendChild(st);
+})();
+</script>
 
 
