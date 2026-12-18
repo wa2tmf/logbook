@@ -2467,5 +2467,44 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  tick();
 })();
 </script>
+<script>
+(function(){
+ function fixLabel(){
+  const all=document.querySelectorAll('*');
+  for(const el of all){
+   if(el.textContent.toLowerCase().indexOf('park reference')<0)continue;
+   let hasChildMatch=false;
+   for(const c of el.children){if(c.textContent.toLowerCase().indexOf('park reference')>=0){hasChildMatch=true;break;}}
+   if(hasChildMatch)continue;
+   if(el.textContent.trim()!=='Park reference, like US-1234'){
+    el.textContent='Park reference, like US-1234';
+   }
+  }
+ }
+ function tick(){
+  fixLabel();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
+<script>
+(function(){
+ function removeSentence(){
+  const all=document.querySelectorAll('*');
+  for(const el of all){
+   if(el.children.length>0)continue;
+   if(el.textContent.indexOf('Uses the frequency and mode from the Log screen')>=0){
+    el.remove();
+   }
+  }
+ }
+ function tick(){
+  removeSentence();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
 
 
