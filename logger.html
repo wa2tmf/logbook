@@ -3214,6 +3214,94 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
 })();
 </script>
+<script>
+(function(){
+ function sessionStart(){
+  const today=new Date().toISOString().slice(0,10);
+  const savedDay=localStorage.getItem('logSessionDay');
+  if(savedDay===today){
+   const v=parseInt(localStorage.getItem('logSessionStart'));
+   if(v)return v;
+  }
+  const v=Date.now();
+  localStorage.setItem('logSessionDay',today);
+  localStorage.setItem('logSessionStart',String(v));
+  return v;
+ }
+ const START=sessionStart();
+ function build(list){
+  let o='LoTW Logger export<eoh>\n';
+  for(const q of list){
+   const L=LOCATIONS[q.loc]||{};
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+  }
+  return o;
+ }
+ function fname(){return 'logbook-session-'+new Date().toISOString().slice(0,10)+'.adi';}
+ function get(){return LOG.filter(q=>q.id>START);}
+ const m=document.getElementById('bkmsg');
+ function toMac(){
+  const list=get();
+  if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([build(list)],{type:'text/plain'}));
+  a.download=fname();a.click();
+  if(m)m.textContent='Saved '+list.length+' contacts as '+fname()+'.';
+ }
+ async function toPhone(){
+  const list=get();
+  if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
+  const f=new File([build(list)],fname(),{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+   try{await navigator.share({files:[f]});if(m)m.textContent='Shared '+list.length+' contacts.';}catch(e){}
+  }else toMac();
+ }
+ const b1=document.getElementById('bs1'),b2=document.getElementById('bs2');
+ if(b1){b1.onclick=toMac;b1.textContent='Today to Mac';}
+ if(b2){b2.onclick=toPhone;b2.textContent='Today to iPhone Files';}
+})();
+</script>
+<script>
+(function(){
+ function getBookmark(){
+  const v=parseInt(localStorage.getItem('logLastBackup'));
+  return v||0;
+ }
+ function setBookmark(t){localStorage.setItem('logLastBackup',String(t));}
+ function build(list){
+  let o='LoTW Logger export<eoh>\n';
+  for(const q of list){
+   const L=LOCATIONS[q.loc]||{};
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+  }
+  return o;
+ }
+ function fname(){return 'logbook-session-'+new Date().toISOString().slice(0,10)+'.adi';}
+ function get(){return LOG.filter(q=>q.id>getBookmark());}
+ const m=document.getElementById('bkmsg');
+ function toMac(){
+  const list=get();
+  if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([build(list)],{type:'text/plain'}));
+  a.download=fname();a.click();
+  if(m)m.textContent='Saved '+list.length+' contacts as '+fname()+'.';
+  setBookmark(Date.now());
+ }
+ async function toPhone(){
+  const list=get();
+  if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
+  const f=new File([build(list)],fname(),{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+   try{await navigator.share({files:[f]});if(m)m.textContent='Shared '+list.length+' contacts.';}catch(e){}
+  }else{toMac();return;}
+  setBookmark(Date.now());
+ }
+ const b1=document.getElementById('bs1'),b2=document.getElementById('bs2');
+ if(b1){b1.onclick=toMac;b1.textContent='Last session to Mac';}
+ if(b2){b2.onclick=toPhone;b2.textContent='Last session to iPhone';}
+})();
+</script>
 
 
 
