@@ -2215,6 +2215,27 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>
+(function(){
+ function removeLine(){
+  const all=document.querySelectorAll('*');
+  for(const el of all){
+   if(el.children.length>0)continue;
+   if(/contacts stored on this device/i.test(el.textContent)){
+    el.remove();
+   }
+  }
+ }
+ removeLine();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;removeLine();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 
 
 
