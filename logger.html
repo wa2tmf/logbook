@@ -2258,6 +2258,30 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
-
+<script>
+(function(){
+ const labels=['Save location','Delete selected','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
+ function fixLabels(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  const all=vset.querySelectorAll('*');
+  for(const el of all){
+   for(const lab of labels){
+    if(el.children.length===0 && el.textContent.trim().indexOf(lab)>=0){
+     el.style.setProperty('color','#1a5fb4','important');
+    }
+   }
+  }
+ }
+ fixLabels();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;fixLabels();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 
 
