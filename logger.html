@@ -1868,5 +1868,35 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  up.appendChild(note);
 })();
 </script>
+<script>
+(function(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;
+ while(n=walker.nextNode()){
+  if(n.nodeValue.indexOf('optional)(')>=0){
+   n.nodeValue=n.nodeValue.replace('optional)(','optional) (');
+  }
+ }
+})();
+</script>
+<style>
+#v-set, #v-set input, #v-set select, #v-set label, #v-set button, #v-set .card, #v-set p, #v-set div{font-size:18px!important;}
+#v-set h2, #v-set h3{font-size:22px!important;}
+</style>
+<script>
+(function(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
+ let n;
+ while(n=walker.nextNode()){
+  if(n.textContent.indexOf('Already worked')>=0 && n.children.length===0){
+   n.style.color='#8e44ad';
+  }
+  const st=n.getAttribute && n.getAttribute('style');
+  if(st && /color:\s*red/i.test(st) && n.textContent.indexOf('Already worked')>=0){
+   n.style.color='#8e44ad';
+  }
+ }
+})();
+</script>
 
 
