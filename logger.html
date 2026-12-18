@@ -3198,6 +3198,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
 })();
 </script>
+<script>
+(function(){
+ const imp=document.getElementById('limp');
+ if(!imp||document.getElementById('limpclear'))return;
+ const btn=document.createElement('button');
+ btn.id='limpclear';
+ btn.textContent='Clear';
+ imp.parentNode.insertBefore(btn,imp.nextSibling);
+ btn.onclick=()=>{
+  const f=document.getElementById('lrep');
+  if(f)f.value='';
+  const m=document.getElementById('lmsg2');
+  if(m){m.className='';m.textContent='';}
+ };
+})();
+</script>
 
 
 
