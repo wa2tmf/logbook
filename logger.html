@@ -1926,5 +1926,40 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<style>
+#v-set, #v-set input, #v-set select, #v-set label, #v-set button, #v-set .card, #v-set p, #v-set div{font-size:15.5px!important;color:#1a5fb4!important;}
+#v-set h2, #v-set h3{font-size:18px!important;color:#1a5fb4!important;}
+</style>
+<script>
+(function(){
+ function fixWorked(){
+  const all=document.querySelectorAll('*');
+  for(const el of all){
+   if(el.textContent.indexOf('Already worked')<0)continue;
+   let hasChildMatch=false;
+   for(const c of el.children){if(c.textContent.indexOf('Already worked')>=0){hasChildMatch=true;break;}}
+   if(!hasChildMatch)el.style.setProperty('color','#8e44ad','important');
+  }
+ }
+ function fixSpace(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walker.nextNode()){
+   if(n.nodeValue.indexOf('optional)(')>=0){
+    n.nodeValue=n.nodeValue.replace('optional)(','optional) (');
+   }
+  }
+ }
+ function runAll(){fixWorked();fixSpace();}
+ runAll();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;runAll();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 
 
