@@ -1961,5 +1961,31 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>
+(function(){
+ function colorRow(el){
+  const row=el.closest('tr')||el.closest('li')||el;
+  row.style.setProperty('color','#8e44ad','important');
+  for(const d of row.querySelectorAll('*'))d.style.setProperty('color','#8e44ad','important');
+ }
+ function fixWorkedRows(){
+  const all=document.querySelectorAll('*');
+  for(const el of all){
+   if(el.textContent.indexOf('RST')<0)continue;
+   let hasChildMatch=false;
+   for(const c of el.children){if(c.textContent.indexOf('RST')>=0){hasChildMatch=true;break;}}
+   if(!hasChildMatch)colorRow(el);
+  }
+ }
+ fixWorkedRows();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;fixWorkedRows();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 
 
