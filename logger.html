@@ -3070,6 +3070,28 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  for(const el of toMove)box.appendChild(el);
 })();
 </script>
+<script>
+(function(){
+ const box=document.querySelector('[data-qrzboxed-live]');
+ if(!box)return;
+ const quser=document.getElementById('quser');
+ const qpw=document.getElementById('qpw');
+ if(!quser||!qpw)return;
+ const userLabel=quser.previousElementSibling&&quser.previousElementSibling.tagName==='LABEL'?quser.previousElementSibling:null;
+ let pwLabel=null;
+ for(const l of box.querySelectorAll('label')){
+  if(l.textContent.toLowerCase().indexOf('password')>=0){pwLabel=l;break;}
+ }
+ if(userLabel){box.appendChild(userLabel);}
+ box.appendChild(quser);
+ if(pwLabel){box.appendChild(pwLabel);}
+ box.appendChild(qpw);
+})();
+</script>
+<style>
+[data-qrzboxed-live] label{display:block;margin-top:10px;}
+[data-qrzboxed-live] input{display:block;margin:2px 0 6px 0;}
+</style>
 
 
 
