@@ -2826,6 +2826,58 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  boxQRZ();
 })();
 </script>
+<script>
+(function(){
+ function unwrap(selector){
+  const old=document.querySelector(selector);
+  if(old && old.tagName==='DIV'){
+   const parent=old.parentNode;
+   while(old.firstChild)parent.insertBefore(old.firstChild,old);
+   parent.removeChild(old);
+  }
+ }
+ function boxQRZ(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  if(vset.querySelector('[data-qrzboxed5]'))return;
+  let qrzHead=null;
+  for(const el of vset.querySelectorAll('h1,h2,h3,h4,legend,summary')){
+   if(el.textContent.trim().indexOf('QRZ')===0){qrzHead=el;break;}
+  }
+  if(!qrzHead)return;
+  const parent=qrzHead.parentElement;
+  let pwdLabelLeaf=null;
+  for(const el of parent.querySelectorAll('*')){
+   if(el.children.length>0)continue;
+   if(el.textContent.toLowerCase().indexOf('qrz password')>=0){pwdLabelLeaf=el;break;}
+  }
+  if(!pwdLabelLeaf)return;
+  let endEl=pwdLabelLeaf;
+  while(endEl && endEl.parentElement!==parent)endEl=endEl.parentElement;
+  if(!endEl)return;
+  if(endEl.nextElementSibling && endEl.nextElementSibling.querySelector && endEl.nextElementSibling.querySelector('input')){
+   endEl=endEl.nextElementSibling;
+  }
+  let afterEnd=endEl.nextElementSibling;
+  const range=document.createRange();
+  range.setStartBefore(qrzHead);
+  if(afterEnd)range.setEndBefore(afterEnd);
+  else range.setEndAfter(endEl);
+  const contents=range.extractContents();
+  const box=document.createElement('div');
+  box.dataset.qrzboxed5='1';
+  box.style.cssText='border:2px solid #1a5fb4;border-radius:8px;padding:10px;margin:10px 4px;background:#fff;';
+  box.appendChild(contents);
+  if(afterEnd)parent.insertBefore(box,afterEnd);
+  else parent.appendChild(box);
+ }
+ unwrap('[data-qrzboxed]');
+ unwrap('[data-qrzboxed2]');
+ unwrap('[data-qrzboxed3]');
+ unwrap('[data-qrzboxed4]');
+ boxQRZ();
+})();
+</script>
 
 
 
