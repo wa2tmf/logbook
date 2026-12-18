@@ -3167,6 +3167,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(h)h.textContent='WA2TMF LOG';
 })();
 </script>
+<script>
+(function(){
+ const el=document.getElementById('qcount');
+ if(!el)return;
+ function fix(){
+  const t=el.textContent;
+  const m=t.match(/Tap (a line|one) to edit\.?/);
+  if(m)el.textContent=m[0].replace('one','a line');
+ }
+ new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
+ fix();
+})();
+</script>
 
 
 
