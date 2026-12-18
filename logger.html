@@ -2008,5 +2008,27 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>
+(function(){
+ function fixColors(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  const headTags={H1:1,H2:1,H3:1,H4:1,LEGEND:1,SUMMARY:1};
+  const all=vset.querySelectorAll('*');
+  for(const el of all){
+   if(headTags[el.tagName])el.style.setProperty('color','#1a5fb4','important');
+   else el.style.setProperty('color','#222','important');
+  }
+ }
+ fixColors();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;fixColors();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 
 
