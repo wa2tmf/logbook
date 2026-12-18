@@ -1500,5 +1500,109 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ const card=document.createElement('div');card.className='card';
+ card.innerHTML='<b>Import ADIF</b><br><input type=file id=impf><label>Station location for contacts that do not say</label><select id=impl></select><label><input type=checkbox id=imps style="width:auto"> Mark imported contacts as already sent to LoTW</label><button id=impb>Import contacts</button><div id=impm></div>';
+ $('v-set').appendChild(card);
+ function fillLocs(){
+  const keep=$('impl').value;
+  $('impl').innerHTML=Object.keys(LOCATIONS).map(n=>'<option>'+esc(n)+'</option>').join('');
+  if(keep&&LOCATIONS[keep])$('impl').value=keep;
+ }
+ fillLocs();
+ const _v=view;
+ view=function(v){_v(v);if(v==='set')fillLocs();};
+ function recs(text){
+  const body=text.split(/<eoh>/i).pop(),out=[];
+  for(const r of body.split(/<eor>/i)){
+   const rec={};const re=/<(\w+):(\d+)(?::\w+)?>/g;let m;
+   while((m=re.exec(r))){const len=parseInt(m[2]),st=re.lastIndex;rec[m[1].toUpperCase()]=r.substr(st,len);re.lastIndex=st+len;}
+   if(rec.CALL)out.push(rec);
+  }
+  return out;
+ }
+ function place(r,dflt){
+  const sc=(r.STATION_CALLSIGN||r.OPERATOR||'').toUpperCase(),mg=(r.MY_GRIDSQUARE||'').toUpperCase().slice(0,4);
+  if(sc){
+   const hits=Object.keys(LOCATIONS).filter(n=>LOCATIONS[n].call.toUpperCase()===sc&&(!mg||LOCATIONS[n].grid.toUpperCase().slice(0,4)===mg));
+   if(hits.length===1)return hits[0];
+  }
+  return dflt;
+ }
+ $('impb').onclick=async()=>{
+  const m=$('impm'),f=$('impf').files[0];
+  if(!f){m.className='bad';m.textContent='Choose an ADIF file first.';return;}
+  try{
+   const text=await f.text();
+   if(!/<eoh>/i.test(text)&&!/<eor>/i.test(text)){m.className='bad';m.textContent='That does not look like an ADIF file.';return;}
+   const list=recs(text),dflt=$('impl').value,sent=$('imps').checked;
+   const seen=new Set(LOG.map(q=>[q.call,q.date,q.band,q.mode,q.time.slice(0,5)].join('|')));
+   const used=new Set(LOG.map(q=>q.id));
+   let add=0,dup=0,skip=0;
+   for(const r of list){
+    const d=r.QSO_DATE||'',t=((r.TIME_ON||r.QSO_TIME||'')+'000000').slice(0,6);
+    const freq=(r.FREQ||'').trim();
+    let band=(r.BAND||'').toUpperCase();
+    if(!band&&freq)band=bandOf(freq);
+    let mode=(r.MODE||'').toUpperCase();
+    if(mode==='MFSK'&&r.SUBMODE)mode=r.SUBMODE.toUpperCase();
+    if(d.length!==8||!r.CALL||!band||!mode||!freq||!r.TIME_ON&&!r.QSO_TIME){skip++;continue;}
+    const date=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
+    const time=t.slice(0,2)+':'+t.slice(2,4)+':'+t.slice(4,6);
+    const call=r.CALL.toUpperCase();
+    const key=[call,date,band,mode,time.slice(0,5)].join('|');
+    if(seen.has(key)){dup++;continue;}
+    seen.add(key);
+    let id=Date.parse(date+'T'+time+'Z');
+    if(isNaN(id))id=1;
+    while(used.has(id))id++;
+    used.add(id);
+    LOG.push({id:id,loc:place(r,dflt),date:date,time:time,call:call,band:band,freq:freq,mode:mode,rsts:r.RST_SENT||'',rstr:r.RST_RCVD||'',name:r.NAME||'',qth:r.QTH||'',state:r.STATE||'',county:r.CNTY||'',grid:(r.GRIDSQUARE||'').toUpperCase(),dxcc:r.COUNTRY||'',pwr:r.TX_PWR||'',notes:r.COMMENT||'',sent:sent,rcvd:false});
+    add++;
+   }
+   LOG.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+   persist();renderRecent();
+   m.className=add?'ok':'bad';
+   m.textContent='Added '+add+' contacts. '+dup+' were already in the log. '+skip+' skipped for missing details.';
+   $('count').textContent=LOG.length+' contacts stored on this device.';
+  }catch(e){m.className='bad';m.textContent='Error: '+e.message;}
+ };
+})();
+</script>
+<script>
+(function(){
+ if(!$('padd'))return;
+ const b=document.createElement('button');b.id='pgeo';b.type='button';b.textContent='Use my location';
+ $('pn').previousElementSibling.before(b);
+ function say(t,good){const m=$('pmsg');m.className=good?'ok':'bad';m.textContent=t;}
+ function grid(lat,lon){
+  lon+=180;lat+=90;
+  const A=c=>String.fromCharCode(65+c);
+  return A(Math.floor(lon/20))+A(Math.floor(lat/10))+Math.floor((lon%20)/2)+Math.floor(lat%10)+A(Math.floor((lon%2)*12))+A(Math.floor((lat%1)*24));
+ }
+ b.onclick=()=>{
+  if(!navigator.geolocation){say('This browser cannot give a location.');return;}
+  say('Finding your position...',1);
+  navigator.geolocation.getCurrentPosition(async p=>{
+   const lat=p.coords.latitude,lon=p.coords.longitude;
+   $('pg').value=grid(lat,lon);
+   let msg='Grid '+$('pg').value+' filled in.';
+   try{
+    const r=await fetch('https://geo.fcc.gov/api/census/block/find?format=json&latitude='+lat+'&longitude='+lon,{cache:'no-store'});
+    const d=await r.json();
+    const cn=d.County&&d.County.name?String(d.County.name).replace(' County',''):'';
+    const sc=d.State&&d.State.code?d.State.code:'';
+    if(sc)$('ps').value=sc;
+    if(cn)$('py').value=cn;
+    msg+=cn?' State '+sc+' and county '+cn+' filled in. Check the county spelling against TQSL.':' No county found. Type the county yourself.';
+   }catch(e){msg+=' The county lookup was blocked or has no network. Type the state and county yourself.';}
+   say(msg,1);
+  },e=>{
+   say(e.code===1?'Location permission was refused. Allow it for this site in Safari settings.':'Could not get your position. Try again outdoors.');
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ };
+})();
+</script>
 
 
