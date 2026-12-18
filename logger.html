@@ -3092,6 +3092,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 [data-qrzboxed-live] label{display:block;margin-top:10px;}
 [data-qrzboxed-live] input{display:block;margin:2px 0 6px 0;}
 </style>
+<script>
+(function(){
+ const box=document.querySelector('[data-qrzboxed-live]');
+ if(!box)return;
+ for(const l of box.querySelectorAll('label')){
+  if(l.textContent.toLowerCase().indexOf('password')>=0){
+   l.textContent=l.textContent.replace(/\s*\(saved on this device\)\s*/i,'');
+  }
+ }
+})();
+</script>
 
 
 
