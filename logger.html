@@ -2283,5 +2283,54 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>
+(function(){
+ const labels=['Save location','Delete selected','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
+ function fixLabels(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  const all=vset.querySelectorAll('*');
+  for(const el of all){
+   for(const lab of labels){
+    if(el.children.length===0 && el.textContent.trim().indexOf(lab)>=0){
+     el.style.setProperty('color','#1a5fb4','important');
+    }
+   }
+  }
+ }
+ function fixCertLines(){
+  const all=document.querySelectorAll('*');
+  for(const el of all){
+   const t=el.textContent;
+   if(t.indexOf('Loaded saved certificates')<0 && t.indexOf('Saved on this device')<0)continue;
+   let hasChildMatch=false;
+   for(const c of el.children){
+    const ct=c.textContent;
+    if(ct.indexOf('Loaded saved certificates')>=0||ct.indexOf('Saved on this device')>=0){hasChildMatch=true;break;}
+   }
+   if(hasChildMatch)continue;
+   const withSpans=t.replace(/WA2TMF(?:\/\d+)?/g,function(m){return '<span style="color:#1a7a1a">'+m+'</span>';});
+   if(el.innerHTML!==withSpans)el.innerHTML=withSpans;
+  }
+ }
+ function stripOptional(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walker.nextNode()){
+   if(n.nodeValue.toLowerCase().indexOf('optional')<0)continue;
+   const scope=n.parentElement?n.parentElement.textContent:n.nodeValue;
+   if(scope.indexOf('park reference')<0)continue;
+   n.nodeValue=n.nodeValue.replace(/\(\s*optional\s*\)/gi,'').replace(/\s{2,}/g,' ');
+  }
+ }
+ function tick(){
+  fixLabels();
+  fixCertLines();
+  stripOptional();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
 
 
