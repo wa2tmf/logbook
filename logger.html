@@ -1846,5 +1846,27 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  note.textContent='Found the Sync tab '+how+'. Moved: '+(moved.length?moved.join(', '):'nothing, both were missing')+'.';
 })();
 </script>
+<script>
+(function(){
+ let up=null,how='';
+ for(const el of document.querySelectorAll('[id^=v-]')){
+  if(el.textContent.indexOf('Import LoTW confirmations')>=0){up=el;how='by finding Import LoTW confirmations';break;}
+ }
+ if(!up)return;
+ let moved=[];
+ const bk4=document.getElementById('bk4');
+ if(bk4&&bk4.parentElement!==up){const h=document.createElement('h3');h.textContent='Backup';up.appendChild(h);up.appendChild(bk4);moved.push('backup buttons');}
+ else if(bk4)moved.push('backup buttons (already there)');
+ let impCard=null;
+ const impf=document.getElementById('impf');
+ if(impf)impCard=impf.closest('.card');
+ if(impCard&&impCard.parentElement!==up){up.appendChild(impCard);moved.push('ADIF import');}
+ else if(impCard)moved.push('ADIF import (already there)');
+ for(const old of document.querySelectorAll('.nb,.ok,.bad'))if(old.textContent.indexOf('Sync tab')>=0)old.remove();
+ const note=document.createElement('div');note.className='ok';
+ note.textContent='Found the Sync tab '+how+'. Moved: '+(moved.length?moved.join(', '):'nothing, both were missing')+'.';
+ up.appendChild(note);
+})();
+</script>
 
 
