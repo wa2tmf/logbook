@@ -2710,5 +2710,30 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  boxQRZ();
 })();
 </script>
+<script>
+(function(){
+ function matchAddLabel(){
+  const vset=document.getElementById('v-set');
+  if(!vset)return;
+  const realTitle=vset.querySelector('h2,h3,h4,legend,summary');
+  if(!realTitle)return;
+  const cs=getComputedStyle(realTitle);
+  const all=vset.querySelectorAll('*');
+  for(const el of all){
+   if(el.children.length===0 && el.textContent.indexOf('Add a portable location')>=0){
+    el.style.setProperty('color',cs.color,'important');
+    el.style.setProperty('font-size',cs.fontSize,'important');
+    el.style.setProperty('font-weight',cs.fontWeight,'important');
+    el.style.setProperty('font-family',cs.fontFamily,'important');
+   }
+  }
+ }
+ function tick(){
+  matchAddLabel();
+  requestAnimationFrame(tick);
+ }
+ tick();
+})();
+</script>
 
 
