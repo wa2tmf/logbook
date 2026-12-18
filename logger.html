@@ -1604,5 +1604,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
 })();
 </script>
+<script>
+(function(){
+ $('more').classList.remove('hide');
+ $('moreb').style.display='none';
+ function pair(x,y,before){
+  const r=document.createElement('div');r.className='row';
+  const a=document.createElement('div'),b=document.createElement('div');
+  const lx=x.previousElementSibling,ly=y.previousElementSibling;
+  x.parentNode.insertBefore(r,before||lx);
+  a.append(lx,x);b.append(ly,y);
+  r.append(a,b);
+ }
+ pair($('name'),$('qth'));
+ pair($('dxcc'),$('pwr'));
+ const n=$('notes');
+ n.rows=1;n.style.minHeight='40px';n.style.resize='none';
+ n.addEventListener('input',()=>{n.style.height='auto';n.style.height=Math.min(n.scrollHeight,120)+'px';});
+})();
+</script>
 
 
