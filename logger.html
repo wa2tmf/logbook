@@ -1673,5 +1673,32 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+(function(){
+ const sp=$('v-spots');if(!sp)return;
+ const card=document.createElement('div');card.className='card';
+ card.innerHTML='<b>Spot myself on POTA</b><label>Park reference, like US-1234</label><input id=sprf autocapitalize=characters autocorrect=off><label>Comment (optional)</label><input id=spcm><button id=spgo>Spot me on POTA</button><div id=spmsg></div><small>Uses the frequency, mode and station location from the Log screen.</small>';
+ sp.insertBefore(card,sp.firstChild);
+ $('sprf').value=localStorage.getItem('potapark')||'';
+ function say(t,good){const m=$('spmsg');m.className=good?'ok':'bad';m.textContent=t;}
+ $('spgo').onclick=async()=>{
+  const ref=$('sprf').value.trim().toUpperCase();
+  const mhz=parseFloat($('freq').value);
+  const L=LOCATIONS[$('loc').value];
+  if(!/^[A-Z]{1,3}-\d{3,6}$/.test(ref))return say('Enter the park reference, like US-1234.');
+  if(!(mhz>0)||!bandOf(mhz))return say('Set a ham band frequency on the Log screen first.');
+  if(!L)return say('Choose a station location on the Log screen.');
+  const mode=$('mode').value,khz=String(Math.round(mhz*10000)/10);
+  if(!confirm('Send this public POTA spot?\n'+L.call+' at '+ref+'\n'+khz+' kHz '+mode))return;
+  localStorage.setItem('potapark',ref);
+  say('Sending...',1);
+  try{
+   const r=await fetch('https://api.pota.app/spot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activator:L.call,spotter:L.call,frequency:khz,reference:ref,mode:mode,source:'Web',comments:$('spcm').value.trim()})});
+   if(r.ok)say('Spot sent. Check the POTA spots list in a minute.',1);
+   else say('POTA answered with error '+r.status+'. Spot on the POTA website instead.');
+  }catch(e){say('The browser blocked the request, so nothing was sent. Spot on the POTA website instead.');}
+ };
+})();
+</script>
 
 
