@@ -1699,6 +1699,85 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }catch(e){say('The browser blocked the request, so nothing was sent. Spot on the POTA website instead.');}
  };
 })();
+</script><script>
+(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){'+
+ 'header{font-size:19px!important;padding:8px 10px!important}'+
+ '#banner{font-size:15px!important;padding:6px 8px!important}'+
+ '#prop{font-size:14px!important;padding:6px 8px!important}'+
+ 'body{padding-bottom:120px!important}'+
+ '}';
+ document.head.appendChild(st);
+})();
+</script>
+<script>
+(function(){
+ for(const b of document.querySelectorAll('nav button'))if(b.textContent.trim()==='Upload')b.textContent='Sync';
+
+ const up=$('v-upload');
+ const bk4=$('bk4');
+ if(up&&bk4){const h=document.createElement('h3');h.textContent='Backup';up.appendChild(h);up.appendChild(bk4);}
+ let impCard=null;
+ if($('impf'))impCard=$('impf').closest('.card');
+ if(up&&impCard)up.appendChild(impCard);
+
+ let potaCard=null;
+ if($('sprf'))potaCard=$('sprf').closest('.card');
+ const padd=$('padd');
+ if(potaCard&&padd){
+  potaCard.querySelector('b').textContent='Spot myself on POTA (optional)';
+  padd.before(potaCard);
+ }
+
+ const q=$('q');
+ if(q&&!$('qclr')){
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:6px';
+  q.parentNode.insertBefore(row,q);row.appendChild(q);
+  const x=document.createElement('button');x.id='qclr';x.type='button';x.textContent='X';
+  x.style.cssText='width:auto;padding:9px 16px;margin:4px 0';
+  row.appendChild(x);
+  x.onclick=()=>{q.value='';q.dispatchEvent(new Event('input'));q.focus();};
+ }
+})();
+</script>
+<script>
+(function(){
+ const pdb=$('pdb');if(!pdb)return;
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML='<button id=plexp>Export locations</button><input type=file id=plimp style=display:none><button id=plimb>Import locations</button>';
+ pdb.after(row);
+ const msg=document.createElement('div');msg.id='plmsg';row.after(msg);
+ function say(t,good){msg.className=good?'ok':'bad';msg.textContent=t;}
+ function custom(){try{return JSON.parse(localStorage.getItem('customlocs')||'{}');}catch(e){return{};}}
+ $('plexp').onclick=()=>{
+  const c=custom();
+  if(!Object.keys(c).length)return say('No portable locations to export yet.');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));
+  a.download='portable-locations-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  say('Exported '+Object.keys(c).length+' locations.',1);
+ };
+ $('plimb').onclick=()=>$('plimp').click();
+ $('plimp').onchange=async()=>{
+  const f=$('plimp').files[0];if(!f)return;
+  try{
+   const incoming=JSON.parse(await f.text());
+   const c=custom();let add=0,skip=0;
+   for(const n in incoming){
+    if(c[n]||LOCATIONS[n]){skip++;continue;}
+    c[n]=incoming[n];LOCATIONS[n]=incoming[n];
+    const o1=document.createElement('option');o1.textContent=n;$('loc').appendChild(o1);
+    const o2=document.createElement('option');o2.textContent=n;$('e_loc').appendChild(o2);
+    add++;
+   }
+   localStorage.setItem('customlocs',JSON.stringify(c));
+   say('Added '+add+' locations. '+skip+' were already here.',1);
+  }catch(e){say('That file could not be read as a locations export.');}
+  $('plimp').value='';
+ };
+})();
 </script>
 
 
