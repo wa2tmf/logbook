@@ -2236,6 +2236,28 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>
+(function(){
+ function stripOptional(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walker.nextNode()){
+   if(n.nodeValue.toLowerCase().indexOf('optional')<0)continue;
+   const scope=n.parentElement?n.parentElement.textContent:n.nodeValue;
+   if(scope.indexOf('park reference')<0)continue;
+   n.nodeValue=n.nodeValue.replace(/\(\s*optional\s*\)/gi,'').replace(/\s{2,}/g,' ');
+  }
+ }
+ stripOptional();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;stripOptional();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 
 
 
