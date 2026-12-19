@@ -3198,7 +3198,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const v=parseInt(localStorage.getItem('logLastBackup'));
   return v||0;
  }
- function setBookmark(t){localStorage.setItem('logLastBackup',String(t));}
+ function setBookmark(t){
+  const prevRaw=localStorage.getItem('logLastBackup');
+  localStorage.setItem('logLastBackupPrev',prevRaw!==null?prevRaw:'0');
+  localStorage.setItem('logLastBackup',String(t));
+ }
  function build(list){
   let o='LoTW Logger export<eoh>\n';
   for(const q of list){
@@ -3231,6 +3235,21 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const b1=document.getElementById('bs1'),b2=document.getElementById('bs2');
  if(b1){b1.onclick=toMac;b1.textContent='Last session to Mac';}
  if(b2){b2.onclick=toPhone;b2.textContent='Last session to iPhone';}
+ const bk4=document.getElementById('bk4');
+ if(bk4&&!document.getElementById('bsredo')){
+  const redoBtn=document.createElement('button');
+  redoBtn.id='bsredo';
+  redoBtn.textContent='Redo last session';
+  redoBtn.style.cssText='grid-column:1/3;font-size:13px;background:#f3f3f3;color:#555;border:1px solid #ccc;padding:6px;margin-top:4px';
+  bk4.appendChild(redoBtn);
+  redoBtn.onclick=function(){
+   const prev=localStorage.getItem('logLastBackupPrev');
+   if(prev===null){if(m)m.textContent='Nothing to redo \u2014 no backup has been made yet, or it was already redone.';return;}
+   localStorage.setItem('logLastBackup',prev);
+   localStorage.removeItem('logLastBackupPrev');
+   if(m)m.textContent='Last session backup undone \u2014 those contacts will be included again next time you back up.';
+  };
+ }
 })();
 </script>
 <script>
@@ -3727,6 +3746,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Above the buttons, there's an optional <b>file name</b> box. Leave it blank and the app names the file automatically \u2014 now with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it, so every file stays unique.</li>
 <li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> to save your entire log \u2014 do this the first time, and every so often after.</li>
 <li>The rest of the time, <b>Last session to Mac</b> or <b>Last session to iPhone</b> is quicker \u2014 it only saves what's changed since your last backup. Each tap also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away, even if that happens several times in one day.</li>
+<li>Tapped <b>Last session</b> by mistake, or saved it and then spotted an error? Tap <b>Redo last session</b> right after \u2014 it puts the marker back to where it was before that backup, so the same contacts are included the next time you back up. Nothing is ever lost either way; every contact stays in your logbook regardless, this just affects which ones the next backup file picks up.</li>
 <li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first (as above), then copy that file over \u2014 don't tap <b>Last session</b> a second time for the same session, since the second tap will find nothing new to save.</li>
 <li>Check that the cable or adapter you're using matches your phone \u2014 an iPhone needs a Lightning connector; other phones may need a different one.</li>
 <li>Tap <b>Clear message</b> to dismiss the backup status note once you've seen it.</li>
