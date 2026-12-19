@@ -3637,19 +3637,46 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- // Only two callsigns are ever operated under, so turn the free-text
- // "Callsign you operate under" field into a two-option dropdown.
- const old=$('pc');
- if(!old||old.tagName==='SELECT')return;
- const sel=document.createElement('select');
- sel.id='pc';
- for(const v of ['WA2TMF','WA2TMF/4']){
-  const o=document.createElement('option');
-  o.value=v;o.textContent=v;
-  sel.appendChild(o);
+ // Usually one of two callsigns, so offer a dropdown for those, with an
+ // "Other" choice that reveals a plain text box for anything else.
+ const field=$('pc');
+ if(!field||field.dataset.ccDone)return;
+
+ function makeSelect(initial){
+  const sel=document.createElement('select');
+  sel.id='pc';sel.dataset.ccDone='1';
+  const known=['WA2TMF/4','WA2TMF'];
+  for(const v of known){
+   const o=document.createElement('option');
+   o.value=v;o.textContent=v;
+   sel.appendChild(o);
+  }
+  const other=document.createElement('option');
+  other.value='other';other.textContent='Other';
+  sel.appendChild(other);
+  sel.value=known.includes(initial)?initial:'WA2TMF/4';
+  sel.onchange=()=>{
+   if(sel.value==='other')sel.replaceWith(makeInput(''));
+  };
+  return sel;
  }
- sel.value=old.value||'WA2TMF';
- old.replaceWith(sel);
+ function makeInput(initial){
+  const wrap=document.createElement('span');
+  wrap.style.cssText='display:flex;gap:6px;align-items:center';
+  const inp=document.createElement('input');
+  inp.id='pc';inp.dataset.ccDone='1';
+  inp.autocapitalize='characters';inp.autocorrect='off';
+  inp.value=initial;inp.placeholder='Callsign';
+  inp.style.flex='1';
+  const back=document.createElement('button');
+  back.type='button';back.textContent='\u25be';back.title='Choose from list instead';
+  back.style.cssText='width:auto;padding:9px 12px';
+  back.onclick=()=>{wrap.replaceWith(makeSelect('WA2TMF'));};
+  wrap.appendChild(inp);wrap.appendChild(back);
+  return wrap;
+ }
+
+ field.replaceWith(makeSelect(field.value||'WA2TMF'));
 })();
 </script>
 
