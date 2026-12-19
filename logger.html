@@ -3607,3 +3607,290 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
 
 
+<script>
+(function(){
+ const HELP_HTML=`
+<div class="help-sec">
+<h2>Quick start</h2>
+<p><b>What it's for:</b> This is the routine you'll use almost every time you operate \u2014 log the contact, sign it, send it to LoTW, and keep a backup so nothing is ever lost.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>On <b>Log</b>, type the callsign. QRZ fills in the name, grid, and other details on its own.</li>
+<li>Fill in frequency, mode, and signal reports, then tap <b>Log contact</b>.</li>
+<li>When you're done operating, go to <b>Sync</b> and tap <b>Sign unsent contacts and save .tq8</b>.</li>
+<li>Tap <b>Open the LoTW upload page</b> and upload the .tq8 file that was just saved.</li>
+<li>Still on <b>Sync</b>, tap <b>Full to Mac</b> (or <b>Full to iPhone</b>) under Backup, at least once a session.</li>
+</ol>
+<p>That's the daily loop. The sections below go into each tab in more detail.</p>
+</div>
+
+<div class="help-sec">
+<h2>Log</h2>
+<p><b>What it's for:</b> This is where every contact gets entered as it happens, and QRZ lookups save you from typing in a station's details by hand.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Pick your <b>Station location</b> from the dropdown \u2014 this sets which callsign, grid, and county go on the contact.</li>
+<li>Date and time fill in automatically; tap <b>Set to now (UTC)</b> if the clock has drifted.</li>
+<li>Type the <b>Callsign</b>. After a short pause, QRZ looks it up on its own and fills in Name, QTH, State, County, and Grid. If you'd rather trigger it yourself, tap <b>Look up on QRZ</b>.</li>
+<li>If you've worked that station before, a note appears showing when and on what band/mode.</li>
+<li>Enter <b>Frequency</b>, <b>Mode</b>, and the signal reports (<b>Sent</b>/<b>Rcvd</b>). Band fills in from the frequency.</li>
+<li>Tap <b>More</b> if you need DXCC entity, TX power, or notes.</li>
+<li>Tap <b>Log contact</b> to save it.</li>
+</ol>
+<p>If you lose the app mid-entry \u2014 a pull-to-refresh, a call coming in \u2014 whatever you've typed is kept and waiting when you come back, as long as you haven't tapped Log contact or cleared the callsign.</p>
+</div>
+
+<div class="help-sec">
+<h2>Logbook</h2>
+<p><b>What it's for:</b> This is every contact you've ever logged, searchable, so you can find and fix a record without digging through LoTW or ADIF files.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Type in the search box \u2014 call, name, QTH, band, or notes all match.</li>
+<li>Tap a line in the table to open it.</li>
+<li>Make your changes and save, or delete the contact if it was entered in error.</li>
+</ol>
+</div>
+
+<div class="help-sec">
+<h2>Sync</h2>
+<p><b>What it's for:</b> This is how your contacts actually reach LoTW, and how you confirm others have credited you back, plus the backup and ADIF import tools. If you only ever use one box here, make it Sign unsent contacts \u2014 the rest support it.</p>
+
+<div class="help-box">
+<h3>Sign unsent contacts</h3>
+<p><b>What it's for:</b> Digitally signs every contact you haven't sent to LoTW yet, so it can be uploaded and credited to you. Do this each time you finish operating.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Tap <b>Sign unsent contacts and save .tq8</b>. This signs every unsent contact with your unlocked certificate and saves one file with all of them.</li>
+<li>Tap <b>Open the LoTW upload page</b>, then upload that .tq8 file there.</li>
+<li>A day or two later, once LoTW shows them accepted, come back and tap <b>LoTW accepted them: mark as sent</b>, so the log stops counting them as unsent.</li>
+<li>If a signing attempt went wrong partway through, tap <b>Forget this signing (clear)</b> to start over \u2014 nothing gets re-logged, just re-signed.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>Import LoTW confirmations</h3>
+<p><b>What it's for:</b> LoTW also tells you when the other station has confirmed your contact. Importing that report matches those confirmations back to your log, so you can see at a glance what's been credited.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Tap <b>Choose File</b> and select the confirmation report LoTW sent you.</li>
+<li>Tap <b>Import report</b>.</li>
+<li>Tap <b>Clear</b> if you need to start over.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>Backup</h3>
+<p><b>What it's for:</b> A copy of your log kept outside the app, so a lost or damaged phone or Mac never means a lost logbook.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> to save your entire log \u2014 do this the first time, and every so often after.</li>
+<li>The rest of the time, <b>Last session to Mac</b> or <b>Last session to iPhone</b> is quicker \u2014 it only saves what's changed since your last backup.</li>
+<li>Tap <b>Clear message</b> to dismiss the backup status note once you've seen it.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>Import ADIF</h3>
+<p><b>What it's for:</b> Brings contacts in from another logging program, if you've used one before this app or alongside it.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Tap <b>Choose File</b> and select the ADIF file.</li>
+<li>Pick a <b>Station location</b> to use for any contact in the file that doesn't already specify one.</li>
+<li>Check <b>Mark imported contacts as already sent to LoTW</b> if that's true for this batch \u2014 leave it unchecked if you still need to sign and upload them.</li>
+<li>Tap <b>Import contacts</b>.</li>
+<li>Tap <b>Clear</b> to dismiss the import status note once you've seen it.</li>
+</ol>
+</div>
+</div>
+
+<div class="help-sec">
+<h2>Settings</h2>
+<p><b>What it's for:</b> Settings is where you set up the things that make the rest of the app work \u2014 do these once, in order, before you try to sign or spot anything.</p>
+
+<div class="help-box">
+<h3>Certificates</h3>
+<p><b>What it's for:</b> Your LoTW certificate is what lets the app sign contacts in your name. Nothing can be signed until it's unlocked here.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Tap <b>Choose File</b> and select your .p12 certificate file.</li>
+<li>Enter its password, or leave it blank if the certificate has none.</li>
+<li>Tap <b>Unlock certificate</b>.</li>
+<li>If you ever want to remove a saved certificate from this device, tap <b>Forget saved certificates</b> \u2014 your original .p12 file is untouched either way.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>QRZ</h3>
+<p><b>What it's for:</b> Lets the Log tab fill in a station's name, address, and grid automatically instead of you typing it in.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Enter your <b>QRZ username</b>.</li>
+<li>Enter your <b>QRZ password</b>.</li>
+</ol>
+<p>That's it \u2014 it's saved on this device and used automatically from then on.</p>
+</div>
+
+<div class="help-box">
+<h3>Add a portable location</h3>
+<p><b>What it's for:</b> If you operate from more than one place \u2014 home, a park, a friend's station \u2014 each place can be saved here with its own grid, state, and county, so you don't re-type it every time.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Fill in the location's <b>name</b>, the <b>callsign you operate under</b> there, <b>grid</b>, <b>state</b>, and <b>county</b>.</li>
+<li>Tap <b>Save location</b>.</li>
+<li>If you make a mistake partway through, tap <b>Clear</b> to start the box over.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>Save location (and manage saved ones)</h3>
+<p><b>What it's for:</b> Once a location is saved, this is where you switch which one is selected, remove one, or move your list to another device.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Tap <b>Save location</b> to store what you just filled in above.</li>
+<li>To remove one, choose it and tap <b>Delete selected</b>.</li>
+<li>Tap <b>Export locations</b> to save your whole list as a file \u2014 useful before switching devices.</li>
+<li>Tap <b>Import locations</b> to bring that file back in.</li>
+<li>Tap <b>Clear</b> to reset the box.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>Spot myself on POTA</h3>
+<p><b>What it's for:</b> Lets other hunters find you by posting your park activation to the POTA spotting network, right from the app.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Enter the <b>park reference</b>, like US-1234.</li>
+<li>Add an optional comment.</li>
+<li>Tap <b>Spot me on POTA</b>. It uses the frequency, mode, and location already set on the Log tab, so set those first.</li>
+<li>Tap <b>Clear</b> to reset the box.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>Help</h3>
+<p><b>What it's for:</b> Opens this manual from inside the app, even with no signal \u2014 useful in the field.</p>
+<p><b>How it's done:</b> Tap <b>Help</b> at the top of this tab. Once it's open, type a word into the search box \u2014 like "backup" or "POTA" \u2014 to jump straight to the section you need.</p>
+</div>
+</div>
+
+<div class="help-sec">
+<h2>Map</h2>
+<p><b>What it's for:</b> A visual record of where your contacts are \u2014 one pin per station worked, no matter how many times you've worked them.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Choose a date from <b>Show contacts from</b>, or leave it on <b>All dates</b> to see everything at once.</li>
+<li>Use <b>Zoom in</b>, <b>Zoom out</b>, or <b>Fit all</b> to frame the pins on screen.</li>
+<li>Tap <b>Clear map</b> to hide the pins without deleting any contacts \u2014 tap a date again, or Fit all, to bring them back.</li>
+</ol>
+</div>
+
+<div class="help-sec">
+<h2>Spots</h2>
+<p><b>What it's for:</b> Finding stations to work right now, and checking how well you're being heard.</p>
+
+<div class="help-box">
+<h3>Band plan</h3>
+<p><b>What it's for:</b> A quick reference chart of which part of each band is CW, Phone, or FM, under Extra Class privileges \u2014 handy when you're not sure if a frequency is in bounds.</p>
+<p><b>How it's done:</b> Tap <b>Band plan</b> to open the chart; tap it again to close it.</p>
+</div>
+
+<div class="help-box">
+<h3>Signal reports</h3>
+<p><b>What it's for:</b> Shows you where your signal is actually being heard, from other stations' receivers, not just your own.</p>
+<p><b>How it's done:</b> Tap <b>Open Reverse Beacon Network</b> or <b>Open PSK Reporter</b> to check your signal from that service's site.</p>
+</div>
+
+<div class="help-box">
+<h3>POTA and SOTA spots</h3>
+<p><b>What it's for:</b> Shows who's currently activating a park or summit and on what frequency, so you can find and work them.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Set filters for <b>band</b>, <b>mode</b>, and <b>POTA and SOTA</b> as you like.</li>
+<li>Tap <b>Refresh spots</b>.</li>
+<li>Tap any spot in the table \u2014 it fills in the callsign on the Log tab and looks it up on QRZ automatically, the same as typing it in yourself.</li>
+</ol>
+</div>
+
+<div class="help-box">
+<h3>DX cluster</h3>
+<p><b>What it's for:</b> A live feed of stations other operators are currently spotting, worldwide.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Set the <b>band</b> filter as you like.</li>
+<li>Tap <b>Refresh DX spots</b>.</li>
+<li>Tap any spot in the table to fill in the callsign on the Log tab, the same as a POTA/SOTA spot.</li>
+</ol>
+</div>
+</div>
+`;
+
+ const style=document.createElement('style');
+ style.textContent=
+  '#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}'+
+  '#helpOverlay.show{display:block}'+
+  '#helpTop{position:sticky;top:0;background:#12355b;color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center}'+
+  '#helpTop b{flex:1;font-size:16px}'+
+  '#helpClose{width:auto;padding:8px 14px;margin:0}'+
+  '#helpBody{padding:10px 14px;max-width:760px;margin:auto}'+
+  '#helpBody h2{color:#12355b;border-bottom:2px solid #12355b;padding-bottom:4px;margin-top:22px}'+
+  '#helpBody h2:first-child{margin-top:4px}'+
+  '#helpBody h3{color:#1a5fb4;margin-top:16px}'+
+  '#helpBody .help-box{border-left:3px solid #e8f1fb;padding-left:10px;margin:10px 0}'+
+  '#helpBody p,#helpBody li{font-size:15px;line-height:1.4}'+
+  '#helpSearch{margin:0;font-size:16px;padding:8px}';
+ document.head.appendChild(style);
+
+ const host=document.createElement('div');
+ host.id='helpOverlay';
+ host.style.cssText='display:none;position:fixed;inset:0;z-index:9999';
+ document.body.appendChild(host);
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
+  '<div id="wrap"><div id="helpTop"><b>Operating manual</b><button id="helpClose">Close</button></div>'+
+  '<div id="helpBody"><input id="helpSearch" placeholder="Search the manual, e.g. backup, POTA"></div></div>';
+ style.remove();
+ const body=root.querySelector('#helpBody');
+ body.insertAdjacentHTML('beforeend',HELP_HTML);
+
+ const search=root.querySelector('#helpSearch');
+ const secs=Array.from(body.querySelectorAll('.help-sec'));
+ function applyFilter(){
+  const q=search.value.trim().toLowerCase();
+  for(const sec of secs){
+   const boxes=Array.from(sec.querySelectorAll('.help-box'));
+   if(boxes.length){
+    let anyShown=false;
+    for(const box of boxes){
+     const match=!q||box.textContent.toLowerCase().indexOf(q)>=0;
+     box.style.display=match?'':'none';
+     if(match)anyShown=true;
+    }
+    sec.style.display=anyShown?'':'none';
+   }else{
+    const match=!q||sec.textContent.toLowerCase().indexOf(q)>=0;
+    sec.style.display=match?'':'none';
+   }
+  }
+ }
+ search.addEventListener('input',applyFilter);
+
+ function openHelp(){
+  host.style.display='block';
+  search.value='';
+  applyFilter();
+  search.focus();
+ }
+ function closeHelp(){host.style.display='none';}
+ root.querySelector('#helpClose').onclick=closeHelp;
+
+ const vset=document.getElementById('v-set');
+ if(vset&&!document.getElementById('helpOpenBtn')){
+  const btn=document.createElement('button');
+  btn.id='helpOpenBtn';
+  btn.textContent='Help';
+  btn.style.cssText='background:#eef3fa;color:#12355b;font-weight:bold;border:1px solid #1a5fb4;margin-bottom:10px';
+  btn.onclick=openHelp;
+  vset.insertBefore(btn,vset.firstChild);
+ }
+})();
+</script>
