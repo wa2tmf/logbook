@@ -565,37 +565,6 @@ $('markok').onclick=()=>{
 </script>
 <script>
 (function(){
- const box=document.createElement('div');box.className='wbx';box.id='cond';box.textContent='Band conditions: loading...';
- const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
- const col={Good:'#0a7d2c',Fair:'#a66a00',Poor:'#b00020'};
- async function load(){
-  try{
-   const r=await fetch('https://www.hamqsl.com/solarxml.php');
-   const x=new DOMParser().parseFromString(await r.text(),'text/xml');
-   const g=n=>{const e=x.getElementsByTagName(n)[0];return e?e.textContent.trim():'?';};
-   let h='<b>Band conditions</b> (HamQSL, updated '+esc(g('updated'))+')<br>SFI '+esc(g('solarflux'))+' | A '+esc(g('aindex'))+' | K '+esc(g('kindex'))+' | Sunspots '+esc(g('sunspots'))+'<br>';
-   const bands={};
-   for(const e of Array.from(x.getElementsByTagName('band'))){
-    const n=e.getAttribute('name'),t=e.getAttribute('time');
-    (bands[n]=bands[n]||{})[t]=e.textContent.trim();
-   }
-   for(const n in bands){
-    const d=bands[n].day||'?',ni=bands[n].night||'?';
-    h+=esc(n)+': day <b style="color:'+(col[d]||'#000')+'">'+esc(d)+'</b>, night <b style="color:'+(col[ni]||'#000')+'">'+esc(ni)+'</b><br>';
-   }
-   box.innerHTML=h+'<button id=cref>Refresh</button>';
-   $('cref').onclick=load;
-  }catch(e){
-   box.innerHTML='Band conditions unavailable (blocked or no network). <button id=cref>Try again</button>';
-   $('cref').onclick=load;
-  }
- }
- load();
- setInterval(load,3600000);
-})();
-</script>
-<script>
-(function(){
  const nav=document.querySelector('nav');
  const nb=document.createElement('button');nb.id='n-spots';nb.textContent='Spots';nav.appendChild(nb);
  const sec=document.createElement('section');sec.id='v-spots';sec.className='hide';
@@ -774,47 +743,6 @@ $('markok').onclick=()=>{
 </script>
 <script>
 (function(){
- const old=$('cond');if(old)old.remove();
- const box=document.createElement('div');box.className='wbx';box.id='prop';
- const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
- async function j(u){const r=await fetch(u);return r.json();}
- const num=(v,dp)=>{const n=Number(v);return isNaN(n)?'?':String(Math.round(n*dp)/dp);};
- async function load(){
-  let sfi='?',a='?',k='?',note='';
-  try{
-   const d=await j('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
-   let last=d[d.length-1];
-   if(Array.isArray(last)){
-    const h=d[0].map(x=>String(x).toLowerCase());
-    k=num(last[h.indexOf('kp')],10);a=num(last[h.indexOf('a_running')],1);
-   }else{
-    k=num(last.Kp!==undefined?last.Kp:last.kp,10);a=num(last.a_running,1);
-   }
-  }catch(e){}
-  try{
-   const d=await j('https://services.swpc.noaa.gov/json/f107_cm_flux.json');
-   const last=d[d.length-1];
-   sfi=num(last.flux!==undefined?last.flux:last.f107,1);
-  }catch(e){}
-  try{
-   const s=(await j('https://services.swpc.noaa.gov/products/noaa-scales.json'))['0'];
-   if(s.G&&Number(s.G.Scale)>0)note+=' Geomagnetic storm G'+s.G.Scale+' in progress.';
-   if(s.R&&Number(s.R.Scale)>0)note+=' Radio blackout R'+s.R.Scale+'.';
-  }catch(e){}
-  if(sfi==='?'&&a==='?'&&k==='?'){
-   box.innerHTML='Propagation numbers unavailable. <button id=pref>Try again</button>';
-  }else{
-   box.innerHTML='<b>SFI '+esc(sfi)+' | A '+esc(a)+' | K '+esc(k)+'</b>'+esc(note);
-  }
-  const r=$('pref');if(r)r.onclick=load;
- }
- load();
- setInterval(load,1800000);
-})();
-</script>
-<script>
-(function(){
- for(const id of ['cond','prop']){const o=$(id);if(o)o.remove();}
  const box=document.createElement('div');box.className='wbx';box.id='prop';
  const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
  async function j(u){const r=await fetch(u);return r.json();}
@@ -1184,24 +1112,8 @@ $('markok').onclick=()=>{
  renderRecent=function(){_rc();dx($('recent'));};
  renderRecent();
 
- const card=document.createElement('div');card.className='card';
- card.innerHTML='<b>Stations worked</b><div id=wlist class=nb></div>';
- $('v-set').appendChild(card);
- function fillWorked(){
-  const a=LOG.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
-  $('wlist').textContent=a.length?a.map((q,i)=>(i+1)+'. '+q.call).join('    '):'No contacts yet.';
- }
- const _v=view;
- view=function(v){_v(v);if(v==='set')fillWorked();};
-
  const zr=$('pq')&&$('pq').closest('.row');
  if(zr)zr.style.display='none';
-})();
-</script>
-<script>
-(function(){
- const w=$('wlist');
- if(w&&w.parentElement)w.parentElement.remove();
 })();
 </script>
 <script>
