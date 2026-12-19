@@ -656,6 +656,7 @@ $('markok').onclick=()=>{
   defRst();
   $('notes').value=s.src+' '+s.ref+(s.name?' '+s.name:'');
   wb();
+  $('call').dispatchEvent(new Event('input'));
  };
  nb.onclick=()=>{
   for(const k of SECS)$('v-'+k).classList.add('hide');
