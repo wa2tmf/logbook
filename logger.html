@@ -3380,6 +3380,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  for(const h of heads)if(h.textContent.trim()==='Backup')norm(h);
 })();
 </script>
+<script>
+(function(){
+ const vset=document.getElementById('v-set');
+ if(!vset)return;
+ const outer=vset.querySelector('div[data-grouped][data-reordered]');
+ if(outer&&outer.parentNode){
+  while(outer.firstChild)outer.parentNode.insertBefore(outer.firstChild,outer);
+  outer.remove();
+ }
+})();
+</script>
 
 
 
