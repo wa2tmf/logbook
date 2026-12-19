@@ -3626,6 +3626,34 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </div>
 
 <div class="help-sec">
+<h2>Start to finish</h2>
+<p>This walks through the whole process in order, from first-time setup through a single operating session, with a short reason behind each step. New to the app? Follow this section top to bottom. Already know the flow? Quick start above is the short version, and each tab's own section further down is where to look something up.</p>
+<div class="help-box">
+<h3>One-time setup</h3>
+<p>Do these once, before your first session.</p>
+<ol>
+<li>In <b>Settings</b>, under <b>Certificates</b>, tap <b>Choose File</b> and select your .p12 certificate, then tap <b>Unlock certificate</b> \u2014 this is what lets the app sign contacts in your name; nothing can be sent to LoTW until it's done.</li>
+<li>In <b>Settings</b>, under <b>QRZ</b>, enter your <b>QRZ username</b> and <b>QRZ password</b> \u2014 this lets the Log tab fill in a station's name, grid, and address automatically instead of you typing it in.</li>
+<li>In <b>Settings</b>, under <b>Add a portable location</b>, fill in each place you operate from and tap <b>Save location</b> \u2014 this way the right callsign, grid, and county are a dropdown pick instead of re-typed every time.</li>
+</ol>
+</div>
+<div class="help-box">
+<h3>Each operating session</h3>
+<p>Do these every time you get on the air.</p>
+<ol>
+<li>On <b>Log</b>, pick your <b>Station location</b>, then type the callsign for each contact \u2014 QRZ fills in the rest, so you can log quickly between contacts.</li>
+<li>Fill in frequency, mode, and signal reports, then tap <b>Log contact</b> \u2014 this saves the contact right away, so nothing is lost if you close the app mid-session.</li>
+<li>When you're done operating, go to <b>Sync</b> and tap <b>Sign unsent contacts and save .tq8</b> \u2014 this digitally signs every contact logged since you last did this, which LoTW requires before it will credit you.</li>
+<li>Tap <b>Open the LoTW upload page</b> and upload that .tq8 file \u2014 this is the step that actually gets your contacts into LoTW's system.</li>
+<li>A day or two later, once LoTW shows them accepted, come back to <b>Sync</b> and tap <b>LoTW accepted them: mark as sent</b> \u2014 this keeps the app's own count accurate, so it only flags contacts still waiting to go out.</li>
+<li>Also on <b>Sync</b>, use <b>Import report</b> under Import LoTW confirmations whenever LoTW sends you one \u2014 this shows which of your contacts the other station has confirmed too, so you can see what's actually been credited both ways.</li>
+<li>Finish by tapping <b>Last session to Mac</b> or <b>Last session to iPhone</b> under Backup \u2014 this saves everything logged since your last tap, and marks the end of this session, so the next one starts fresh. Do this every time, even if that's more than once a day.</li>
+<li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time you use the app, and every so often after \u2014 this is your complete safety copy, separate from the per-session file.</li>
+</ol>
+</div>
+</div>
+
+<div class="help-sec">
 <h2>Log</h2>
 <p><b>What it's for:</b> This is where every contact gets entered as it happens, and QRZ lookups save you from typing in a station's details by hand.</p>
 <p><b>How it's done:</b></p>
