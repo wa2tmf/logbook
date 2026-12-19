@@ -1207,6 +1207,18 @@ $('markok').onclick=()=>{
 })();
 </script>
 <script>
+function bkStamp(){
+ const d=new Date();
+ const p=n=>String(n).padStart(2,'0');
+ return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+}
+function bkCustomName(){
+ const el=document.getElementById('bkname');
+ if(!el)return'';
+ return el.value.trim().replace(/[\/\\:*?"<>|]+/g,'').slice(0,60);
+}
+</script>
+<script>
 (function(){
  const START=Date.now();
  const sel=$('bkwhat');
@@ -1225,10 +1237,10 @@ $('markok').onclick=()=>{
   return o;
  }
  const box=document.createElement('div');box.id='bk4';
- box.innerHTML='<button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>This session to Mac</button><button id=bs2>This session to iPhone Files</button><div id=bkmsg class=nb></div>';
+ box.innerHTML='<input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>This session to Mac</button><button id=bs2>This session to iPhone Files</button><div id=bkmsg class=nb></div>';
  $('export').after(box);
  function get(kind){return kind==='full'?LOG.slice():LOG.filter(q=>q.id>START);}
- function fname(kind){return 'logbook-'+kind+'-'+new Date().toISOString().slice(0,10)+'.adi';}
+ function fname(kind){const c=bkCustomName();return(c?c:'logbook-'+kind)+'-'+bkStamp()+'.adi';}
  function toMac(kind){
   const list=get(kind),m=$('bkmsg');
   if(!list.length){m.textContent='Nothing to save yet for that choice.';return;}
@@ -1254,7 +1266,7 @@ $('markok').onclick=()=>{
 <script>
 (function(){
  const st=document.createElement('style');
- st.textContent='#bk4{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bk4 button{font-size:15px;padding:8px;margin:0}#bkmsg{grid-column:1/3}';
+ st.textContent='#bk4{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bk4 button{font-size:15px;padding:8px;margin:0}#bkmsg{grid-column:1/3}#bkname{grid-column:1/3;padding:8px;font-size:15px;box-sizing:border-box}';
  document.head.appendChild(st);
  const n={bf1:'Full to Mac',bf2:'Full to iPhone',bs1:'Session to Mac',bs2:'Session to iPhone'};
  for(const id in n){const b=$(id);if(b)b.textContent=n[id];}
@@ -3195,7 +3207,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }
   return o;
  }
- function fname(){return 'logbook-session-'+new Date().toISOString().slice(0,10)+'.adi';}
+ function fname(){const c=bkCustomName();return(c?c:'logbook-session')+'-'+bkStamp()+'.adi';}
  function get(){return LOG.filter(q=>q.id>getBookmark());}
  const m=document.getElementById('bkmsg');
  function toMac(){
@@ -3712,6 +3724,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> A copy of your log kept outside the app, so a lost or damaged phone or Mac never means a lost logbook.</p>
 <p><b>How it's done:</b></p>
 <ol>
+<li>Above the buttons, there's an optional <b>file name</b> box. Leave it blank and the app names the file automatically \u2014 now with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it, so every file stays unique.</li>
 <li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> to save your entire log \u2014 do this the first time, and every so often after.</li>
 <li>The rest of the time, <b>Last session to Mac</b> or <b>Last session to iPhone</b> is quicker \u2014 it only saves what's changed since your last backup. Each tap also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away, even if that happens several times in one day.</li>
 <li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first (as above), then copy that file over \u2014 don't tap <b>Last session</b> a second time for the same session, since the second tap will find nothing new to save.</li>
