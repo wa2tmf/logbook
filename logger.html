@@ -462,10 +462,10 @@ $('markok').onclick=()=>{
  const nav=document.querySelector('nav');
  const nb=document.createElement('button');nb.id='n-map';nb.textContent='Map';nav.appendChild(nb);
  const sec=document.createElement('section');sec.id='v-map';sec.className='hide';
- sec.innerHTML='<label>Show contacts from</label><select id=mday></select><div id=mmsg></div><div id=mapbox style="position:relative;height:60vh;overflow:hidden;background:#cde;touch-action:none;border:1px solid #999"></div><div class=row><button id=mzi>Zoom in</button><button id=mzo>Zoom out</button><button id=mfit>Fit all</button></div><small>Map tiles from OpenStreetMap contributors.</small>';
+ sec.innerHTML='<label>Show contacts from</label><select id=mday></select><div id=mmsg></div><div id=mapbox style="position:relative;height:60vh;overflow:hidden;background:#cde;touch-action:none;border:1px solid #999"></div><div class=row><button id=mzi>Zoom in</button><button id=mzo>Zoom out</button><button id=mfit>Fit all</button><button id=mclr>Clear map</button></div><small>Map tiles from OpenStreetMap contributors.</small>';
  document.querySelector('main').appendChild(sec);
  const box=$('mapbox');
- let Z=2,C=[30,-40],PTS=[];
+ let Z=2,C=[30,-40],PTS=[],cleared=false;
  function g2ll(g){
   g=(g||'').trim().toUpperCase();
   if(!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g))return null;
@@ -502,7 +502,7 @@ $('markok').onclick=()=>{
    if(!c||!s){skipped++;continue;}
    PTS.push({c:c,s:s,call:q.call});
   }
-  $('mmsg').textContent=PTS.length+' contacts on the map'+(skipped?', '+skipped+' without a grid square':'')+'.';
+  $('mmsg').textContent=cleared?'Map cleared. Tap Fit all or change the date to show contacts again.':(PTS.length+' contacts on the map'+(skipped?', '+skipped+' without a grid square':'')+'.');
  }
  function fit(){
   if(!PTS.length){Z=2;C=[30,-40];return;}
@@ -528,7 +528,7 @@ $('markok').onclick=()=>{
     h+='<img src="https://tile.openstreetmap.org/'+Z+'/'+wx+'/'+ty+'.png" style="position:absolute;left:'+(tx*256-ox)+'px;top:'+(ty*256-oy)+'px;width:256px;height:256px" draggable="false">';
    }
   let svg='<svg style="position:absolute;left:0;top:0;pointer-events:none" width="'+W+'" height="'+H+'">',dots='',own={};
-  for(const p of PTS){
+  for(const p of (cleared?[]:PTS)){
    const a=px(p.s[0],p.s[1],Z),b=px(p.c[0],p.c[1],Z);
    svg+='<line x1="'+(a[0]-ox)+'" y1="'+(a[1]-oy)+'" x2="'+(b[0]-ox)+'" y2="'+(b[1]-oy)+'" stroke="#c00" stroke-width="1" opacity="0.6"/>';
    dots+='<div style="position:absolute;left:'+(b[0]-ox-4)+'px;top:'+(b[1]-oy-4)+'px;width:8px;height:8px;border-radius:50%;background:#c00;pointer-events:none"></div><div style="position:absolute;left:'+(b[0]-ox+6)+'px;top:'+(b[1]-oy-8)+'px;font:11px sans-serif;background:#ffffffcc;pointer-events:none">'+esc(p.call)+'</div>';
@@ -542,8 +542,9 @@ $('markok').onclick=()=>{
  box.onpointerup=()=>{drag=null;};
  $('mzi').onclick=()=>{Z=Math.min(18,Z+1);draw();};
  $('mzo').onclick=()=>{Z=Math.max(1,Z-1);draw();};
- $('mfit').onclick=()=>{fit();draw();};
- $('mday').onchange=()=>{collect();fit();draw();};
+ $('mfit').onclick=()=>{cleared=false;collect();fit();draw();};
+ $('mclr').onclick=()=>{cleared=true;draw();$('mmsg').textContent='Map cleared. Tap Fit all or change the date to show contacts again.';};
+ $('mday').onchange=()=>{cleared=false;collect();fit();draw();};
  nb.onclick=()=>{
   for(const k of SECS)$('v-'+k).classList.add('hide');
   nav.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
@@ -1078,17 +1079,6 @@ $('markok').onclick=()=>{
  };
  renderRecent();
  setInterval(renderRecent,60000);
-
- const mb=$('n-map');
- if(mb){
-  const mo=mb.onclick,md=$('mday').onchange;
-  const fresh=f=>function(){
-   const all=LOG;LOG=all.filter(q=>q.id>START);
-   try{f.apply(this,arguments);}finally{LOG=all;}
-   const m=$('mmsg');if(m)m.textContent=m.textContent.replace(/, \d+ without a grid square/,'');
-  };
-  mb.onclick=fresh(mo);$('mday').onchange=fresh(md);
- }
 
  const s0=$('save').onclick;
  $('save').onclick=()=>{
