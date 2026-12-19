@@ -2117,7 +2117,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if(el.children.length===0 && el.textContent.indexOf('Add a portable location')>=0){addHead=el;break;}
   }
   if(!addHead)return;
-  const card=addHead.closest('.card')||addHead.parentElement;
+  const card=addHead.closest('.card');
   if(!card||card.dataset.grouped)return;
   const children=Array.prototype.slice.call(card.children);
   const buckets=[[],[],[]];
