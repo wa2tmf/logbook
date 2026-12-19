@@ -495,14 +495,22 @@ $('markok').onclick=()=>{
   if(days.indexOf(keep)>=0)$('mday').value=keep;
  }
  function collect(){
-  const day=$('mday').value;let skipped=0;PTS=[];
+  const day=$('mday').value;let skipped=0;let total=0;
+  const byCall=new Map();
   for(const q of LOG){
    if(day&&q.date!==day)continue;
    const c=g2ll(q.grid),L=LOCATIONS[q.loc],s=L?g2ll(L.grid):null;
    if(!c||!s){skipped++;continue;}
-   PTS.push({c:c,s:s,call:q.call});
+   total++;
+   // One pin per station, even if it's been worked more than once.
+   if(!byCall.has(q.call))byCall.set(q.call,{c:c,s:s,call:q.call});
   }
-  $('mmsg').textContent=cleared?'Map cleared. Tap Fit all or change the date to show contacts again.':(PTS.length+' contacts on the map'+(skipped?', '+skipped+' without a grid square':'')+'.');
+  PTS=Array.from(byCall.values());
+  const skippedPart=skipped?', '+skipped+' without a grid square':'';
+  $('mmsg').textContent=cleared?'Map cleared. Tap Fit all or change the date to show contacts again.':
+   (PTS.length===total?
+    (PTS.length+' contacts on the map'+skippedPart+'.'):
+    (PTS.length+' station'+(PTS.length===1?'':'s')+' on the map, from '+total+' contacts'+skippedPart+'.'));
  }
  function fit(){
   if(!PTS.length){Z=2;C=[30,-40];return;}
