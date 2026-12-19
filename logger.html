@@ -3352,6 +3352,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    group(parts,'data-certboxed');
   }
  }
+ const impm=document.getElementById('impm');
+ if(impm&&!document.getElementById('impmclr')){
+  const clr=document.createElement('button');
+  clr.id='impmclr';clr.textContent='Clear message';
+  impm.before(clr);
+  clr.onclick=()=>{impm.textContent='';impm.className='';};
+ }
 })();
 </script>
 
