@@ -3463,6 +3463,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!open && !measured){measured=true;layOutTicks();}
  };
 
+ // Hams normally write these without trailing zeros (29.7, not 29.700),
+ // and it also means less text to fit, so overlap is far less likely.
+ function freq(f){
+  let v=(f/1000).toFixed(3).replace(/0+$/,'');
+  if(v.endsWith('.'))v+='0';
+  return v;
+ }
+
  const root=document.getElementById('bpBands');
  for(const [name,lo,hi,segs] of BPDATA){
   const wrap=document.createElement('div');
@@ -3480,7 +3488,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const pct=(e-s)/span*100;
    const short=(t==='cw'?'CW':(t==='fm'?'FM':'Phone'));
    const label=pct>=8?short:'';
-   const full=short+' '+(s/1000).toFixed(3)+'\u2013'+(e/1000).toFixed(3);
+   const full=short+' '+freq(s)+'\u2013'+freq(e);
    barInner+='<div class="bp-seg bp-'+t+'" style="flex:0 0 '+pct+'%" title="'+full+'"><span class="bp-lbl">'+label+'</span></div>';
    cursor=e;
    edgeSet.add(s);edgeSet.add(e);
@@ -3494,7 +3502,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   for(const f of edges){
    const pct=(f-lo)/span*100;
    const posCls=f===lo?'bp-first':(f===hi?'bp-last':'');
-   ticksInner+='<span class="bp-tick '+posCls+'" style="left:'+pct+'%">'+(f/1000).toFixed(3)+'</span>';
+   ticksInner+='<span class="bp-tick '+posCls+'" style="left:'+pct+'%">'+freq(f)+'</span>';
   }
   wrap.innerHTML=
    '<div class="bp-head"><span>'+name+'</span><span>'+(lo/1000).toFixed(3)+'\u2013'+(hi/1000).toFixed(3)+' MHz</span></div>'+
@@ -3510,13 +3518,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     const r=el.getBoundingClientRect();
     return {el,left:r.left-containerLeft,right:r.right-containerLeft};
    });
-   let row1Right=-Infinity;
+   let prevRow1=null;
    for(const it of items){
-    it.el.classList.remove('bp-row2');
-    if(it.left<row1Right){
+    if(prevRow1 && it.left<prevRow1.right){
+     // Would overlap the label above it, so drop to a second row and
+     // snap to the exact same x position, so the two stack cleanly
+     // instead of sitting slightly offset from each other.
      it.el.classList.add('bp-row2');
+     it.el.style.left=prevRow1.left+'px';
+     it.el.style.transform='none';
     } else {
-     row1Right=it.right;
+     prevRow1=it;
     }
    }
   }
