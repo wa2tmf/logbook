@@ -3582,6 +3582,57 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // "Clear" buttons for the three portable-location boxes on Settings, so a
+ // mis-typed entry can be backed out without saving/spotting anything.
+
+ // Box 1: Add a portable location.
+ const pd=$('pd');
+ if(pd&&!$('paddclr')){
+  const row=pd.closest('.row')||pd;
+  const btn=document.createElement('button');
+  btn.id='paddclr';btn.type='button';btn.textContent='Clear';
+  row.after(btn);
+  btn.onclick=()=>{
+   $('pn').value='';
+   $('pc').value='WA2TMF';
+   $('pg').value='';
+   $('ps').value='';
+   $('py').value='';
+   $('pq').value='5';
+   $('pi').value='8';
+   $('pd').value='291';
+  };
+ }
+
+ // Box 2: Save location / delete / export / import.
+ const plmsg=$('plmsg');
+ if(plmsg&&!$('psaveclr')){
+  const btn=document.createElement('button');
+  btn.id='psaveclr';btn.type='button';btn.textContent='Clear';
+  plmsg.after(btn);
+  btn.onclick=()=>{
+   $('pdel').value='';
+   const pmsg=$('pmsg');if(pmsg){pmsg.textContent='';pmsg.className='';}
+   plmsg.textContent='';plmsg.className='';
+  };
+ }
+
+ // Box 3: Spot myself on POTA.
+ const spmsg=$('spmsg');
+ if(spmsg&&!$('potaclr')){
+  const btn=document.createElement('button');
+  btn.id='potaclr';btn.type='button';btn.textContent='Clear';
+  spmsg.after(btn);
+  btn.onclick=()=>{
+   $('sprf').value='';
+   $('spcm').value='';
+   spmsg.textContent='';spmsg.className='';
+  };
+ }
+})();
+</script>
 
 
 
