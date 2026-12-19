@@ -21,7 +21,8 @@ label{font-size:15px;color:#333}
 table{border-collapse:collapse;font-size:12px;width:100%}
 td,th{border-bottom:1px solid #ddd;padding:4px;text-align:left;white-space:nowrap}
 .tw{overflow-x:auto}
-a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;color:#12355b}
+a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;color:#222;text-decoration:none}
+#signall b,#limp b,#impb b{color:#1a5fb4;font-weight:700}
 </style></head><body>
 <header><b>LoTW Logger</b></header>
 <main>
@@ -417,7 +418,7 @@ $('markok').onclick=()=>{
  const old=document.getElementById('lchk');
  if(old&&old.parentElement)old.parentElement.remove();
  const d=document.createElement('div');d.className='card';
- d.innerHTML='<b>Import LoTW confirmations</b><input type=file id=lrep><button id=limp>Import report</button><div id=lmsg2></div>';
+ d.innerHTML='<b>Import LoTW confirmations</b><input type=file id=lrep><button id=limp><b>Import report</b></button><div id=lmsg2></div>';
  $('v-up').appendChild(d);
  function recs(text){
   const body=text.split(/<eoh>/i).pop(),out=[];
@@ -1416,7 +1417,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <script>
 (function(){
  const card=document.createElement('div');card.className='card';
- card.innerHTML='<b>Import ADIF</b><br><input type=file id=impf><label>Station location for contacts that do not say</label><select id=impl></select><label><input type=checkbox id=imps style="width:auto"> Mark imported contacts as already sent to LoTW</label><button id=impb>Import contacts</button><div id=impm></div>';
+ card.innerHTML='<b>Import ADIF</b><br><input type=file id=impf><label>Station location for contacts that do not say</label><select id=impl></select><label><input type=checkbox id=imps style="width:auto"> Mark imported contacts as already sent to LoTW</label><button id=impb><b>Import contacts</b></button><div id=impm></div>';
  $('v-set').appendChild(card);
  function fillLocs(){
   const keep=$('impl').value;
@@ -1884,6 +1885,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  function fixWorkedRows(){
   const all=document.querySelectorAll('*');
   for(const el of all){
+   if(el.tagName==='TH'||el.closest('thead'))continue;
    if(el.textContent.indexOf('RST')<0)continue;
    let hasChildMatch=false;
    for(const c of el.children){if(c.textContent.indexOf('RST')>=0){hasChildMatch=true;break;}}
