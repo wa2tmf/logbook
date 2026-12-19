@@ -3328,6 +3328,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const prev=bk4.previousElementSibling;
   const parts=(prev&&/^H[1-4]$/.test(prev.tagName)&&prev.textContent.trim()==='Backup')?[prev,bk4]:[bk4];
   group(parts,'data-backupboxed');
+  const bkmsg=document.getElementById('bkmsg');
+  if(bkmsg&&!document.getElementById('bkclr')){
+   const clr=document.createElement('button');
+   clr.id='bkclr';clr.textContent='Clear message';
+   bkmsg.before(clr);
+   clr.onclick=()=>{bkmsg.textContent='';bkmsg.className='nb';};
+  }
  }
  const vset=document.getElementById('v-set');
  if(vset){
