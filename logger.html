@@ -3292,6 +3292,45 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(b2){b2.onclick=toPhone;b2.textContent='Last session to iPhone';}
 })();
 </script>
+<script>
+(function(){
+ function blueBox(el){
+  if(!el)return;
+  el.style.border='2px solid #1a5fb4';
+  el.style.borderRadius='8px';
+  el.style.padding='10px';
+  el.style.margin='10px 4px';
+  el.style.background='#fff';
+ }
+ function group(parts,flag){
+  parts=parts.filter(Boolean);
+  if(!parts.length)return;
+  if(parts[0].closest('['+flag+']'))return;
+  const box=document.createElement('div');
+  box.setAttribute(flag,'1');
+  blueBox(box);
+  parts[0].parentNode.insertBefore(box,parts[0]);
+  for(const el of parts)box.appendChild(el);
+ }
+ const lrep=document.getElementById('lrep');
+ if(lrep){const c=lrep.closest('.card');if(c)blueBox(c);}
+ const impf=document.getElementById('impf');
+ if(impf){const c=impf.closest('.card');if(c)blueBox(c);}
+ group([
+  document.getElementById('signall'),
+  document.getElementById('upmsg'),
+  document.querySelector("a[href*='lotw.arrl.org']"),
+  document.getElementById('markok'),
+  document.getElementById('sigclear')
+ ],'data-signboxed');
+ const bk4=document.getElementById('bk4');
+ if(bk4){
+  const prev=bk4.previousElementSibling;
+  const parts=(prev&&/^H[1-4]$/.test(prev.tagName)&&prev.textContent.trim()==='Backup')?[prev,bk4]:[bk4];
+  group(parts,'data-backupboxed');
+ }
+})();
+</script>
 
 
 
