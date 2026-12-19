@@ -3535,6 +3535,53 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // Keep whatever is sitting in the Log form (callsign, QRZ-filled details,
+ // frequency, etc.) across a pull-to-refresh or an accidental close, so a
+ // lookup you haven't saved yet doesn't just vanish.
+ const DRAFT_FIELDS=['call','freq','band','mode','rsts','rstr','name','qth','state','county','grid','dxcc','pwr','notes'];
+ const KEY='logdraft';
+ function saveDraft(){
+  const d={};
+  let any=false;
+  for(const f of DRAFT_FIELDS){
+   const el=$(f);
+   if(!el)continue;
+   d[f]=el.value;
+   if(el.value)any=true;
+  }
+  if(any)localStorage.setItem(KEY,JSON.stringify(d));
+  else localStorage.removeItem(KEY);
+ }
+ function clearDraft(){localStorage.removeItem(KEY);}
+ function restoreDraft(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(!d)return;
+  for(const f of DRAFT_FIELDS){
+   const el=$(f);
+   if(el&&d[f]){el.value=d[f];}
+  }
+ }
+ restoreDraft();
+ // Let the page's own "already worked this station" line notice the
+ // restored callsign, without triggering a fresh QRZ lookup (that only
+ // happens on 'change', and we only dispatch 'input' here).
+ if($('call')&&$('call').value)$('call').dispatchEvent(new Event('input'));
+ for(const f of DRAFT_FIELDS){
+  const el=$(f);
+  if(!el)continue;
+  el.addEventListener('input',saveDraft);
+  el.addEventListener('change',saveDraft);
+ }
+ const save=$('save');
+ if(save)save.addEventListener('click',clearDraft);
+ for(const b of document.querySelectorAll('button')){
+  if(b.title==='Clear callsign')b.addEventListener('click',clearDraft);
+ }
+})();
+</script>
 
 
 
