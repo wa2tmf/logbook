@@ -2131,6 +2131,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const frag=document.createDocumentFragment();
   for(const list of buckets){
    if(list.length===0)continue;
+   if(list.length===1 && list[0].classList && list[0].classList.contains('card')){
+    frag.appendChild(list[0]);
+    continue;
+   }
    const box=document.createElement('div');
    box.style.cssText='border:2px solid #1a5fb4;border-radius:8px;padding:10px;margin:10px 0;background:#f7faff;';
    for(const el of list)box.appendChild(el);
