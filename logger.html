@@ -3329,6 +3329,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const parts=(prev&&/^H[1-4]$/.test(prev.tagName)&&prev.textContent.trim()==='Backup')?[prev,bk4]:[bk4];
   group(parts,'data-backupboxed');
  }
+ const vset=document.getElementById('v-set');
+ if(vset){
+  let certHead=null;
+  for(const el of vset.querySelectorAll('h1,h2,h3,h4')){
+   if(el.textContent.trim()==='Certificates'){certHead=el;break;}
+  }
+  if(certHead){
+   const parts=[certHead];
+   let n=certHead.nextElementSibling;
+   while(n&&!/^H[1-4]$/.test(n.tagName)&&!(n.tagName==='DIV'&&(n.classList.contains('card')||Array.from(n.attributes).some(a=>a.name.indexOf('data-')===0)))){
+    parts.push(n);
+    n=n.nextElementSibling;
+   }
+   group(parts,'data-certboxed');
+  }
+ }
 })();
 </script>
 
