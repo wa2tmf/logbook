@@ -3847,7 +3847,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><b>Operating manual</b><button id="helpClose">Close</button></div>'+
-  '<div id="helpBody"><input id="helpSearch" placeholder="Search the manual, e.g. backup, POTA"></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1 \u00b7 December 19, 2026</p><input id="helpSearch" placeholder="Search the manual, e.g. backup, POTA"></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
