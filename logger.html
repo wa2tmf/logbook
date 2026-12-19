@@ -3361,6 +3361,25 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ function norm(el){
+  if(!el)return;
+  el.style.fontSize='17px';
+  el.style.fontWeight='bold';
+  el.style.color='#1a5fb4';
+  el.style.display='block';
+  el.style.margin='0 0 6px 0';
+ }
+ norm(document.querySelector('#signall b'));
+ const lrep=document.getElementById('lrep');
+ if(lrep){const c=lrep.closest('.card');if(c)norm(c.querySelector('b'));}
+ const impf=document.getElementById('impf');
+ if(impf){const c=impf.closest('.card');if(c)norm(c.querySelector('b'));}
+ const heads=document.querySelectorAll('#v-up h1,#v-up h2,#v-up h3,#v-up h4');
+ for(const h of heads)if(h.textContent.trim()==='Backup')norm(h);
+})();
+</script>
 
 
 
