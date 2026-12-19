@@ -3395,6 +3395,134 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ const sp=document.getElementById('v-spots');
+ if(!sp||document.getElementById('bpBox'))return;
+
+ // Amateur Extra Class HF + 6m band plan. CW then Phone/image (plus one
+ // FM/repeater slice on 10m). Edges from FCC Part 97, drawn as our own
+ // chart, not a copy of the ARRL one.
+ const BPDATA=[
+  ['160 m',1800,2000,[[1800,2000,'cw'],[1800,2000,'phone']]],
+  ['80 m',3500,4000,[[3500,3600,'cw'],[3600,4000,'phone']]],
+  ['40 m',7000,7300,[[7000,7125,'cw'],[7125,7300,'phone']]],
+  ['30 m',10100,10150,[[10100,10150,'cw']]],
+  ['20 m',14000,14350,[[14000,14150,'cw'],[14150,14350,'phone']]],
+  ['17 m',18068,18168,[[18068,18110,'cw'],[18110,18168,'phone']]],
+  ['15 m',21000,21450,[[21000,21200,'cw'],[21200,21450,'phone']]],
+  ['12 m',24890,24990,[[24890,24930,'cw'],[24930,24990,'phone']]],
+  ['10 m',28000,29700,[[28000,28300,'cw'],[28300,29500,'phone'],[29500,29700,'fm']]],
+  ['6 m',50000,54000,[[50000,50100,'cw'],[50100,54000,'phone']]],
+ ];
+
+ const st=document.createElement('style');
+ st.textContent=
+  '#bpBox{border:2px solid #1a5fb4;border-radius:8px;padding:10px;margin:10px 4px;background:#fff}'+
+  '#bpToggle{width:100%;text-align:left;background:#1a5fb4;color:#fff;border:none;border-radius:6px;padding:10px;font-size:16px;font-weight:bold}'+
+  '#bpBody{display:none;margin-top:10px}'+
+  '.bp-band{margin-bottom:22px}'+
+  '.bp-band:last-child{margin-bottom:4px}'+
+  '.bp-head{font-weight:bold;font-size:14px;color:#1a5fb4;margin-bottom:4px;display:flex;justify-content:space-between}'+
+  '.bp-bar{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid #99a;font-size:11px}'+
+  '.bp-seg{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}'+
+  '.bp-seg .bp-lbl{padding:0 2px}'+
+  '.bp-cw{background:#2a6fb0}.bp-phone{background:#c0392b}.bp-fm{background:#8e44ad}'+
+  '.bp-ticks{position:relative;height:26px;margin-top:2px}'+
+  '.bp-tick{position:absolute;top:0;font-size:10px;color:#555;white-space:nowrap;transform:translateX(-50%)}'+
+  '.bp-tick.bp-first{transform:translateX(0)}.bp-tick.bp-last{transform:translateX(-100%)}.bp-tick.bp-row2{top:12px}'+
+  '.bp-legend{display:flex;gap:12px;margin:0 0 12px 0;font-size:12px}'+
+  '.bp-sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle}'+
+  '.bp-sub{font-size:11px;color:#666;margin:0 0 10px 0}';
+ document.head.appendChild(st);
+
+ const box=document.createElement('div');
+ box.id='bpBox';
+ box.innerHTML=
+  '<button id="bpToggle" type="button">Band plan \u25be</button>'+
+  '<div id="bpBody">'+
+   '<p class="bp-sub">Extra Class privileges, HF + 6 m, from FCC Part 97. Our own chart.</p>'+
+   '<div class="bp-legend">'+
+    '<span><i class="bp-sw bp-cw"></i>CW</span>'+
+    '<span><i class="bp-sw bp-phone"></i>Phone / image</span>'+
+    '<span><i class="bp-sw bp-fm"></i>FM / repeater</span>'+
+   '</div>'+
+   '<div id="bpBands"></div>'+
+  '</div>';
+ sp.insertBefore(box,sp.firstChild);
+
+ const toggle=document.getElementById('bpToggle');
+ const body=document.getElementById('bpBody');
+ let measured=false;
+ toggle.onclick=()=>{
+  const open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  toggle.textContent='Band plan '+(open?'\u25be':'\u25b4');
+  // The tick labels can only be measured for overlap once they're actually
+  // visible, so do that the first time the box is opened, not at page load.
+  if(!open && !measured){measured=true;layOutTicks();}
+ };
+
+ const root=document.getElementById('bpBands');
+ for(const [name,lo,hi,segs] of BPDATA){
+  const wrap=document.createElement('div');
+  wrap.className='bp-band';
+  const span=hi-lo;
+  const sorted=segs.slice().sort((a,b)=>a[0]-b[0]);
+  let barInner='';
+  let cursor=lo;
+  const edgeSet=new Set([lo,hi]);
+  for(const [s,e,t] of sorted){
+   if(s>cursor){
+    const gapPct=(s-cursor)/span*100;
+    barInner+='<div class="bp-seg" style="flex:0 0 '+gapPct+'%;background:transparent"></div>';
+   }
+   const pct=(e-s)/span*100;
+   const short=(t==='cw'?'CW':(t==='fm'?'FM':'Phone'));
+   const label=pct>=8?short:'';
+   const full=short+' '+(s/1000).toFixed(3)+'\u2013'+(e/1000).toFixed(3);
+   barInner+='<div class="bp-seg bp-'+t+'" style="flex:0 0 '+pct+'%" title="'+full+'"><span class="bp-lbl">'+label+'</span></div>';
+   cursor=e;
+   edgeSet.add(s);edgeSet.add(e);
+  }
+  if(cursor<hi){
+   const gapPct=(hi-cursor)/span*100;
+   barInner+='<div class="bp-seg" style="flex:0 0 '+gapPct+'%;background:transparent"></div>';
+  }
+  const edges=Array.from(edgeSet).sort((a,b)=>a-b);
+  let ticksInner='';
+  for(const f of edges){
+   const pct=(f-lo)/span*100;
+   const posCls=f===lo?'bp-first':(f===hi?'bp-last':'');
+   ticksInner+='<span class="bp-tick '+posCls+'" style="left:'+pct+'%">'+(f/1000).toFixed(3)+'</span>';
+  }
+  wrap.innerHTML=
+   '<div class="bp-head"><span>'+name+'</span><span>'+(lo/1000).toFixed(3)+'\u2013'+(hi/1000).toFixed(3)+' MHz</span></div>'+
+   '<div class="bp-bar">'+barInner+'</div>'+
+   '<div class="bp-ticks">'+ticksInner+'</div>';
+  root.appendChild(wrap);
+ }
+
+ function layOutTicks(){
+  for(const ticksEl of root.querySelectorAll('.bp-ticks')){
+   const containerLeft=ticksEl.getBoundingClientRect().left;
+   const items=Array.from(ticksEl.querySelectorAll('.bp-tick')).map(el=>{
+    const r=el.getBoundingClientRect();
+    return {el,left:r.left-containerLeft,right:r.right-containerLeft};
+   });
+   let row1Right=-Infinity;
+   for(const it of items){
+    it.el.classList.remove('bp-row2');
+    if(it.left<row1Right){
+     it.el.classList.add('bp-row2');
+    } else {
+     row1Right=it.right;
+    }
+   }
+  }
+ }
+})();
+</script>
 
 
 
