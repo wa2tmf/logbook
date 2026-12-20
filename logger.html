@@ -3653,7 +3653,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Still on <b>Sync</b>, tap <b>Full to Mac</b> (or <b>Full to iPhone</b>) under Backup, at least once a session.</li>
 <li>Finish by tapping <b>Last session to Mac</b> (or <b>Last session to iPhone</b>) \u2014 that marks the end of this session and the start of the next one, so do it every time, even if that's more than once a day.</li>
 </ol>
-<p>That's the daily loop. The sections below go into each tab in more detail.</p>
+<p>That's the daily loop. The sections below go into each tab in more detail \u2014 and if you'd rather jump straight to one, the search box at the top of this manual narrows it down as you type, or tap the magnifying glass beside it to run the search directly.</p>
 </div>
 
 <div class="help-sec">
@@ -3833,7 +3833,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <div class="help-box">
 <h3>Help</h3>
 <p><b>What it's for:</b> Opens this manual from inside the app, even with no signal \u2014 useful in the field.</p>
-<p><b>How it's done:</b> Tap <b>Help</b> at the top of this tab. Once it's open, type a word into the search box \u2014 like "backup" or "POTA" \u2014 to jump straight to the section you need.</p>
+<p><b>How it's done:</b> Tap <b>Help</b> at the top of this tab. Once it's open, type a word into the search box \u2014 like "backup" or "POTA" \u2014 to jump straight to the section you need, or tap the magnifying glass beside it to run the search directly.</p>
 </div>
 </div>
 
@@ -3901,7 +3901,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   '#helpBody h3{color:#1a5fb4;margin-top:16px}'+
   '#helpBody .help-box{border-left:3px solid #e8f1fb;padding-left:10px;margin:10px 0}'+
   '#helpBody p,#helpBody li{font-size:15px;line-height:1.4}'+
-  '#helpSearch{margin:0;font-size:16px;padding:8px}';
+  '#helpSearchRow{display:flex;gap:6px;margin:0}'+
+  '#helpSearch{margin:0;font-size:16px;padding:8px;flex:1;min-width:0}'+
+  '#helpSearchBtn{width:auto;margin:0;padding:8px 14px;font-size:18px;background:#eef3fa;color:#12355b;border:1px solid #1a5fb4}';
  document.head.appendChild(style);
 
  const host=document.createElement('div');
@@ -3911,7 +3913,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><b>Operating manual</b><button id="helpClose">Close</button></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1 \u00b7 December 19, 2026</p><input id="helpSearch" placeholder="Search the manual, e.g. backup, POTA"></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1 \u00b7 December 19, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
@@ -3937,6 +3939,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }
  }
  search.addEventListener('input',applyFilter);
+ search.addEventListener('keyup',applyFilter);
+ search.addEventListener('change',applyFilter);
+ search.addEventListener('search',applyFilter);
+ const searchBtn=root.querySelector('#helpSearchBtn');
+ if(searchBtn)searchBtn.addEventListener('click',applyFilter);
 
  function openHelp(){
   host.style.display='block';
