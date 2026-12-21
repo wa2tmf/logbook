@@ -66,6 +66,10 @@ canvas{width:100%;height:70px;background:#0e1b2c;border-radius:6px;border:1px so
 <button class="secondary" id="micStop" disabled>Stop</button>
 <span class="pill" id="micStatus">idle</span>
 
+<label style="margin-top:14px;display:block">Input gain (boost a quiet mic in software) <span class="pill" id="micGainVal">1.0x</span></label>
+<input type="range" id="micGain" min="1" max="8" step="0.1" value="1" style="width:100%">
+<div class="note">Phone mics often run quieter than a laptop's. If the mic level bar below stays low even close to the speaker, raise this until it sits in a healthy range -- it can be adjusted live while listening.</div>
+
 <label style="margin-top:14px">Mic level <span class="note" style="margin:0">(too quiet or too loud both hurt decoding)</span></label>
 <div style="background:#0e1b2c;border:1px solid #2a3b55;border-radius:6px;height:16px;overflow:hidden">
  <div id="levelBar" style="height:100%;width:0%;background:#5fd18a;transition:width 0.1s"></div>
@@ -693,7 +697,12 @@ $('synthPlay').onclick=async function(){
 };
 
 // ---- Live mic test ----
-let micStream=null, micCtx=null, micProc=null, liveRunning=false, liveDecoder=null, liveText='';
+let micStream=null, micCtx=null, micProc=null, micGainNode=null, liveRunning=false, liveDecoder=null, liveText='';
+$('micGain').oninput=function(){
+ const g=parseFloat($('micGain').value)||1;
+ $('micGainVal').textContent=g.toFixed(1)+'x';
+ if(micGainNode) micGainNode.gain.value=g;
+};
 $('micStart').onclick=async function(){
  // Auto-find the pitch first, every time -- the tone itself doesn't drift
  // once you're on frequency, but skipping this step was an easy way to end
@@ -710,6 +719,8 @@ $('micStart').onclick=async function(){
  micCtx=new (window.AudioContext||window.webkitAudioContext)();
  const liveSr=micCtx.sampleRate;
  const src=micCtx.createMediaStreamSource(micStream);
+ micGainNode=micCtx.createGain();
+ micGainNode.gain.value=parseFloat($('micGain').value)||1;
  micProc=micCtx.createScriptProcessor(4096,1,1);
  liveText='';
  $('liveResult').textContent='—';
@@ -743,13 +754,14 @@ $('micStart').onclick=async function(){
    ' gap='+dbg.gapBoundary.toFixed(3)+
    (dbg.lastCodes?(' | last: '+dbg.lastCodes):'');
  };
- src.connect(micProc); micProc.connect(micCtx.destination);
+ src.connect(micGainNode); micGainNode.connect(micProc); micProc.connect(micCtx.destination);
  $('micStatus').textContent='listening';
  $('micStart').disabled=true; $('micStop').disabled=false;
 };
 $('micStop').onclick=function(){
  liveRunning=false;
  if(micProc){micProc.disconnect();micProc=null;}
+ if(micGainNode){micGainNode.disconnect();micGainNode=null;}
  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
  if(micCtx){micCtx.close();micCtx=null;}
  liveText='';
