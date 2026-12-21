@@ -41,6 +41,16 @@ canvas{width:100%;height:70px;background:#0e1b2c;border-radius:6px;border:1px so
 <label style="margin-top:12px;display:block">Your sending speed, if you know it (WPM) <span class="pill" id="wpmHintVal">auto</span></label>
 <input type="number" id="wpmHint" min="5" max="50" step="1" placeholder="leave blank to auto-detect">
 <div class="note">If you tell it your speed up front, it starts right instead of needing several seconds (or longer, on a rough patch) to work it out from scratch -- which matters if you don't want to miss a short message while it's still guessing.</div>
+<label style="margin-top:12px;display:block"><input type="checkbox" id="filterWidthOn" style="width:auto;vertical-align:middle;margin-right:6px">Use a narrower pitch filter <span class="note" style="margin:0">(off = original behavior)</span></label>
+<div id="filterWidthControls" style="opacity:0.4">
+<label style="margin-top:8px;display:block">Filter width</label>
+<select id="filterWidth" disabled>
+ <option value="200">200 Hz (narrowest)</option>
+ <option value="250" selected>250 Hz</option>
+ <option value="300">300 Hz</option>
+</select>
+</div>
+<div class="note">Narrower rejects more noise sitting close to your pitch, like a tighter CW filter on the radio, but reacts a bit more slowly, which can start eating into fast elements if pulled in too far. Off by default so nothing changes unless you turn it on. Takes effect the next time you click Start listening, not live mid-session.</div>
 </div>
 
 <div class="card">
@@ -119,6 +129,11 @@ function nearestValidCode(codeStr){
 
 $('pitch').oninput=()=>{$('pitchVal').textContent=$('pitch').value+' Hz';};
 $('wpmHint').oninput=()=>{const v=parseFloat($('wpmHint').value); $('wpmHintVal').textContent = v>0 ? v+' WPM' : 'auto';};
+$('filterWidthOn').onchange=()=>{
+ const on=$('filterWidthOn').checked;
+ $('filterWidth').disabled=!on;
+ $('filterWidthControls').style.opacity=on?'1':'0.4';
+};
 
 // ---- shared: run-length -> text decoder core, operating on a list of {on, durSec} segments ----
 // Robust 2-way split of on-durations into (dot, dash) clusters by the largest
@@ -267,8 +282,14 @@ function decodeBuffer(samples, sr, targetHz){
 // ---- Streaming decoder: feed it chunks of raw samples as they arrive from the
 // mic, get back only the NEWLY completed characters, so the display can append
 // (scroll) instead of re-rendering the whole thing each time. ----
-function makeStreamDecoder(sr, toneHzGetter, wpmHint){
- const blockMs=10, block=Math.max(32, Math.round(sr*blockMs/1000)), hop=Math.round(block/2);
+function makeStreamDecoder(sr, toneHzGetter, wpmHint, filterWidthHz){
+ // The Goertzel block length sets how selective the single-pitch filter is --
+ // a longer block narrows the passband (like a tighter CW filter on the radio),
+ // rejecting more noise sitting close to the tone, at the cost of reacting
+ // more slowly to real on/off transitions. blockMs=10 (the long-standing
+ // default, ~100Hz-wide) stays the default when no width is given.
+ const fw = (filterWidthHz && filterWidthHz>0) ? filterWidthHz : 100;
+ const blockMs = 1000/fw, block=Math.max(32, Math.round(sr*blockMs/1000)), hop=Math.round(block/2);
  let leftover=new Float32Array(0);
  let pSmoothPrev=null;
  // seeded with an assumed-silence baseline so the very first real samples
@@ -748,7 +769,8 @@ $('micStart').onclick=async function(){
  liveText='';
  $('liveResult').textContent='—';
  const wpmHintVal=parseFloat($('wpmHint').value);
- liveDecoder=makeStreamDecoder(liveSr, ()=>parseFloat($('pitch').value)||600, wpmHintVal>0?wpmHintVal:null);
+ const filterWidthVal = $('filterWidthOn').checked ? (parseFloat($('filterWidth').value)||100) : null;
+ liveDecoder=makeStreamDecoder(liveSr, ()=>parseFloat($('pitch').value)||600, wpmHintVal>0?wpmHintVal:null, filterWidthVal);
  liveRunning=true;
  micProc.onaudioprocess=function(e){
   if(!liveRunning)return;
