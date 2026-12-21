@@ -698,6 +698,29 @@ $('synthPlay').onclick=async function(){
 
 // ---- Live mic test ----
 let micStream=null, micCtx=null, micProc=null, micGainNode=null, liveRunning=false, liveDecoder=null, liveText='';
+let wakeLock=null;
+async function requestWakeLock(){
+ // Keeps the screen on while listening -- without this, iOS dims and locks
+ // the phone a few seconds in, which doesn't stop the decoder (the audio
+ // keeps running) but hides the live text and debug readout from view.
+ // Not fatal if unsupported (older iOS, or Safari added via Home Screen on
+ // some versions): the decoder still works, it just won't hold the screen.
+ try{
+  if('wakeLock' in navigator){
+   wakeLock = await navigator.wakeLock.request('screen');
+   wakeLock.addEventListener('release', ()=>{ wakeLock=null; });
+  }
+ }catch(e){ /* not supported or denied -- silently continue without it */ }
+}
+function releaseWakeLock(){
+ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; }
+}
+// iOS releases the wake lock automatically if the tab is backgrounded even
+// briefly (a notification, switching apps); re-acquire it when the page
+// becomes visible again, but only if a listening session is still running.
+document.addEventListener('visibilitychange', ()=>{
+ if(document.visibilityState==='visible' && liveRunning && !wakeLock) requestWakeLock();
+});
 $('micGain').oninput=function(){
  const g=parseFloat($('micGain').value)||1;
  $('micGainVal').textContent=g.toFixed(1)+'x';
@@ -757,9 +780,11 @@ $('micStart').onclick=async function(){
  src.connect(micGainNode); micGainNode.connect(micProc); micProc.connect(micCtx.destination);
  $('micStatus').textContent='listening';
  $('micStart').disabled=true; $('micStop').disabled=false;
+ requestWakeLock();
 };
 $('micStop').onclick=function(){
  liveRunning=false;
+ releaseWakeLock();
  if(micProc){micProc.disconnect();micProc=null;}
  if(micGainNode){micGainNode.disconnect();micGainNode=null;}
  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
