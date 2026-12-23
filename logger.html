@@ -2926,6 +2926,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  box.appendChild(quser);
  if(pwLabel){box.appendChild(pwLabel);}
  box.appendChild(qpw);
+ // The box-builder swept up the "contacts stored" counter too, since the
+ // Backup heading that should have stopped it had already been relocated
+ // to the Sync tab by an earlier script, leaving nothing to stop at. Move
+ // it (and anything else stray) to the very end, below the password field,
+ // instead of leaving it sitting between the username label and its box.
+ const count=document.getElementById('count');
+ if(count && count.parentElement===box) box.appendChild(count);
 })();
 </script>
 <style>
