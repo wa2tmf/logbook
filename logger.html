@@ -4036,3 +4036,154 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(b2){b2.onclick=toPhone;}
 })();
 </script>
+<script>
+(function(){
+ // ---- Park-to-Park / POTA feature ----
+ // "My park" is tied to a station location (set once in Settings); every
+ // contact logged under that location picks it up automatically at export
+ // time. "Other station's park" is per-contact, entered on the Log/Edit
+ // screens only when working a park-to-park contact.
+ let LOCPARKS={};
+ try{LOCPARKS=JSON.parse(localStorage.getItem('locParks')||'{}');}catch(e){}
+ for(const n in LOCPARKS){if(LOCATIONS[n])LOCATIONS[n].park=LOCPARKS[n];}
+ function storeParks(){localStorage.setItem('locParks',JSON.stringify(LOCPARKS));}
+
+ let EXTRA={};
+ try{EXTRA=JSON.parse(localStorage.getItem('logExtra')||'{}');}catch(e){}
+ function storeExtra(){localStorage.setItem('logExtra',JSON.stringify(EXTRA));}
+
+ // --- Settings: My park reference per location ---
+ const vset=document.getElementById('v-set');
+ if(vset){
+  const card=document.createElement('div');card.className='card';
+  card.innerHTML='<b>My park reference (POTA)</b>'+
+   '<label>Station location</label><select id=pkloc></select>'+
+   '<label>Park reference, for example US-1234 (leave blank if this location is not a park)</label>'+
+   '<input id=pkref autocapitalize=characters>'+
+   '<button id=pksave>Save park reference</button><div id=pkmsg></div>';
+  vset.appendChild(card);
+  function fillPkLoc(){
+   const sel=document.getElementById('pkloc');const cur=sel.value;
+   sel.innerHTML=Object.keys(LOCATIONS).map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
+   if(cur&&Array.from(sel.options).some(o=>o.value===cur))sel.value=cur;
+   showPk();
+  }
+  function showPk(){
+   const n=document.getElementById('pkloc').value;
+   document.getElementById('pkref').value=(LOCATIONS[n]||{}).park||'';
+  }
+  fillPkLoc();
+  document.getElementById('pkloc').onchange=showPk;
+  document.getElementById('pksave').onclick=()=>{
+   const n=document.getElementById('pkloc').value;
+   const ref=document.getElementById('pkref').value.trim().toUpperCase();
+   if(!LOCATIONS[n])return;
+   const m=document.getElementById('pkmsg');
+   if(ref){LOCATIONS[n].park=ref;LOCPARKS[n]=ref;}
+   else{delete LOCATIONS[n].park;delete LOCPARKS[n];}
+   storeParks();
+   m.className='ok';
+   m.textContent=ref?('Saved. Contacts logged from '+n+' will carry POTA park '+ref+'.'):'Cleared. That location is no longer tagged as a park.';
+  };
+  const navSet=document.getElementById('n-set');
+  if(navSet)navSet.addEventListener('click',fillPkLoc);
+ }
+
+ // --- Log tab: park-to-park field for the OTHER station's park ---
+ const more=document.getElementById('more');
+ if(more&&!document.getElementById('p2p')){
+  const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
+  const inp=document.createElement('input');inp.id='p2p';inp.autocapitalize='characters';inp.placeholder='e.g. US-5678';
+  more.appendChild(lbl);more.appendChild(inp);
+ }
+ const saveBtn=document.getElementById('save');
+ if(saveBtn){
+  const oldSave=saveBtn.onclick;
+  saveBtn.onclick=()=>{
+   const prevTop=LOG.length?LOG[0].id:null;
+   oldSave();
+   if(LOG.length&&LOG[0].id!==prevTop){
+    const id=LOG[0].id;
+    const p2p=document.getElementById('p2p');
+    const other=p2p?p2p.value.trim().toUpperCase():'';
+    if(other){EXTRA[id]={otherPark:other};storeExtra();}
+    if(p2p)p2p.value='';
+   }
+  };
+ }
+
+ // --- Edit screen: same field, so a logged P2P contact can be fixed ---
+ const editform=document.getElementById('editform');
+ const eSaveBtn=document.getElementById('e_save');
+ if(editform&&eSaveBtn&&!document.getElementById('e_p2p')){
+  const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
+  const inp=document.createElement('input');inp.id='e_p2p';inp.autocapitalize='characters';
+  editform.insertBefore(lbl,eSaveBtn);
+  editform.insertBefore(inp,eSaveBtn);
+ }
+ if(typeof openEdit==='function'){
+  const oldOpenEdit=openEdit;
+  openEdit=function(id){
+   oldOpenEdit(id);
+   const extra=EXTRA[id]||{};
+   const f=document.getElementById('e_p2p');
+   if(f)f.value=extra.otherPark||'';
+  };
+ }
+ if(eSaveBtn){
+  const oldESave=eSaveBtn.onclick;
+  eSaveBtn.onclick=()=>{
+   const wasId=(typeof EDITING!=='undefined'&&EDITING)?EDITING.id:null;
+   oldESave();
+   if(wasId!=null&&(typeof EDITING==='undefined'||EDITING===null)){
+    const f=document.getElementById('e_p2p');
+    const other=f?f.value.trim().toUpperCase():'';
+    if(other)EXTRA[wasId]={otherPark:other};else delete EXTRA[wasId];
+    storeExtra();
+   }
+  };
+ }
+
+ // --- Sync tab: POTA-specific export, separate from the LoTW backups ---
+ const bk4=document.getElementById('bk4');
+ const syncHost=(bk4&&bk4.parentElement)||document.getElementById('v-up')||document.getElementById('v-sync');
+ if(syncHost&&!document.getElementById('potaexp')){
+  const card=document.createElement('div');card.className='card';card.id='potacard';
+  card.innerHTML='<b>POTA export</b>'+
+   '<label>Day (UTC)</label><input id=potaday type=date>'+
+   '<button id=potaexp>Export POTA log for that day</button><div id=potamsg></div>';
+  if(bk4&&bk4.nextSibling)bk4.parentElement.insertBefore(card,bk4.nextSibling);
+  else syncHost.appendChild(card);
+  document.getElementById('potaday').value=new Date().toISOString().slice(0,10);
+  document.getElementById('potaexp').onclick=()=>{
+   const day=document.getElementById('potaday').value;
+   const list=LOG.filter(q=>q.date===day&&LOCATIONS[q.loc]&&LOCATIONS[q.loc].park);
+   const m=document.getElementById('potamsg');
+   if(!list.length){m.className='bad';m.textContent='No POTA contacts logged for that day.';return;}
+   let o='LoTW Logger POTA export<eoh>\n';
+   for(const q of list){
+    const L=LOCATIONS[q.loc]||{};
+    const extra=EXTRA[q.id]||{};
+    o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('MY_SIG','POTA')+fld('MY_SIG_INFO',L.park)+(extra.otherPark?(fld('SIG','POTA')+fld('SIG_INFO',extra.otherPark)):'')+'<eor>\n';
+   }
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
+   a.download='pota-'+day.split('-').join('')+'.adi';
+   a.click();
+   m.className='ok';
+   m.textContent='Exported '+list.length+' POTA contact'+(list.length===1?'':'s')+' for '+day+'.';
+  };
+ }
+
+ // Keep the park-to-park store tidy: drop an entry when its contact is deleted.
+ const eDelBtn=document.getElementById('e_del');
+ if(eDelBtn){
+  const oldEDel=eDelBtn.onclick;
+  eDelBtn.onclick=()=>{
+   const was=(typeof EDITING!=='undefined')?EDITING:null;
+   oldEDel();
+   if(was&&EXTRA[was.id]){delete EXTRA[was.id];storeExtra();}
+  };
+ }
+})();
+</script>
