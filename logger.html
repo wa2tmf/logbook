@@ -1439,6 +1439,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  fillLocs();
  const _v=view;
  view=function(v){_v(v);if(v==='set')fillLocs();};
+ // Also refresh this list right away when a portable location is added or
+ // removed, without waiting for a tab switch.
+ const _impPadd=document.getElementById('padd');
+ if(_impPadd){const _oldImpPadd=_impPadd.onclick;if(_oldImpPadd)_impPadd.onclick=()=>{_oldImpPadd();fillLocs();};}
+ const _impPdb=document.getElementById('pdb');
+ if(_impPdb){const _oldImpPdb=_impPdb.onclick;if(_oldImpPdb)_impPdb.onclick=()=>{_oldImpPdb();fillLocs();};}
  function recs(text){
   const body=text.split(/<eoh>/i).pop(),out=[];
   for(const r of body.split(/<eor>/i)){
@@ -4066,15 +4072,16 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // fragile to touch, so this works around it instead of editing it.
   if(!document.getElementById('parkcardstyle')){
    const pst=document.createElement('style');pst.id='parkcardstyle';
-   pst.textContent='.parkcard label{display:block;margin-top:8px}';
+   pst.textContent='.parkcard label{display:block;margin-top:8px}'+
+    '.parkcard input,.parkcard select{border:1px solid #888!important;border-radius:4px;background:#fff!important}';
    document.head.appendChild(pst);
   }
   const card=document.createElement('div');card.className='parkcard';
   card.style.cssText='border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0';
   card.innerHTML='<b>My POTA park tag</b>'+
-   '<label>Station location</label><select id=pkloc></select>'+
-   '<label>POTA park number, for example US-1234 (leave blank if this location is not a park)</label>'+
-   '<input id=pkref autocapitalize=characters>'+
+   '<label>Pick a location</label><select id=pkloc></select>'+
+   '<label>Type its POTA park number here, like US-1234. Leave this box empty for a location that is not a park.</label>'+
+   '<input id=pkref autocapitalize=characters placeholder="e.g. US-1234">'+
    '<button id=pksave>Save POTA park tag</button><div id=pkmsg></div>';
   vset.appendChild(card);
   function fillPkLoc(){
@@ -4175,6 +4182,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const bk4=document.getElementById('bk4');
  const syncHost=(bk4&&bk4.parentElement)||document.getElementById('v-up')||document.getElementById('v-sync');
  if(syncHost&&!document.getElementById('potaexp')){
+  if(!document.getElementById('potacardstyle')){
+   const pst2=document.createElement('style');pst2.id='potacardstyle';
+   pst2.textContent='#potacard label{display:block;margin-top:8px}';
+   document.head.appendChild(pst2);
+  }
   const card=document.createElement('div');card.className='card';card.id='potacard';
   card.innerHTML='<b>POTA export</b>'+
    '<label>Day (UTC)</label><input id=potaday type=date>'+
