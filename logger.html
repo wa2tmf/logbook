@@ -4226,3 +4226,122 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // ---- Settings tidy-up: one box for Add+Save, blue styling for the park
+ // tag card, one Clear button instead of three, and the Spot form reading
+ // its park from the chosen location.
+ //
+ // Safety note: by the time this script runs, an earlier script in this
+ // file has already unwrapped the old nested "Add a portable location"
+ // card -- its two sub-boxes (the field box and the Save/Delete box) are
+ // now independent sibling divs directly under #v-set, not nested inside
+ // anything else, found here by the unique known fields each one holds
+ // (#pn / #padd), not by re-deriving any bucket/grouping logic. This only
+ // MOVES already-existing elements between two already-independent boxes;
+ // it creates no new .card, clears no card's innerHTML, and removes only
+ // the now-empty box left behind.
+ const pnField=document.getElementById('pn');
+ const paddBtnX=document.getElementById('padd');
+ const addBox2=pnField&&pnField.parentElement;
+ const saveBox2=paddBtnX&&paddBtnX.parentElement;
+ if(addBox2 && saveBox2 && addBox2!==saveBox2 && !addBox2.dataset.ulcMerged){
+  // Give the new location a POTA park number right in the same box, right
+  // before the Save button.
+  if(!document.getElementById('ulc_newpark')){
+   const lbl=document.createElement('label');
+   lbl.textContent='POTA park number for this new location, like US-1234 (leave empty if it is not a park)';
+   const inp=document.createElement('input');
+   inp.id='ulc_newpark';inp.autocapitalize='characters';inp.placeholder='e.g. US-1234';
+   addBox2.appendChild(lbl);addBox2.appendChild(inp);
+  }
+  // Move Save + message + delete + export/import into the same box as the
+  // fields, so there's only one visual box for this whole section.
+  while(saveBox2.firstChild)addBox2.appendChild(saveBox2.firstChild);
+  saveBox2.remove();
+  addBox2.dataset.ulcMerged='1';
+ }
+ // One Clear button instead of three (the separate Add-fields Clear,
+ // Save/Delete-message Clear, and Spot-myself Clear from an earlier pass).
+ // Keep #paddclr, since it already clears the Add-location fields, and
+ // make it also do what the other two did; hide the other two rather than
+ // remove them, since their own click handlers still work if ever needed.
+ const paddClrBtn=document.getElementById('paddclr');
+ const saveClrBtn=document.getElementById('psaveclr');
+ const spotClrBtn=document.getElementById('potaclr');
+ if(paddClrBtn && !paddClrBtn.dataset.ulcCombined){
+  const prevClr=paddClrBtn.onclick;
+  paddClrBtn.onclick=()=>{
+   if(prevClr)prevClr();
+   if(saveClrBtn&&saveClrBtn.onclick)saveClrBtn.onclick();
+   if(spotClrBtn&&spotClrBtn.onclick)spotClrBtn.onclick();
+   const np=document.getElementById('ulc_newpark');if(np)np.value='';
+  };
+  paddClrBtn.dataset.ulcCombined='1';
+ }
+ if(saveClrBtn)saveClrBtn.style.display='none';
+ if(spotClrBtn)spotClrBtn.style.display='none';
+ // When a new location gets saved, also save its park number from the field
+ // above, same single Save button.
+ const npInp=document.getElementById('ulc_newpark');
+ const paddBtn2=document.getElementById('padd');
+ if(npInp && paddBtn2){
+  const prevOnclick=paddBtn2.onclick;
+  if(prevOnclick)paddBtn2.onclick=()=>{
+   const nameBefore=document.getElementById('pn')?document.getElementById('pn').value.trim():'';
+   prevOnclick();
+   const ref=npInp.value.trim().toUpperCase();
+   const pmsgEl=document.getElementById('pmsg');
+   const savedOk=pmsgEl && pmsgEl.className==='ok';
+   if(nameBefore && savedOk && LOCATIONS[nameBefore]){
+    // Keep this in the same 'locParks' localStorage entry the POTA feature
+    // already persists from, without reaching into that other script's own
+    // closure variables (this script can't see those directly).
+    let savedParks={};
+    try{savedParks=JSON.parse(localStorage.getItem('locParks')||'{}');}catch(e){}
+    if(ref){LOCATIONS[nameBefore].park=ref;savedParks[nameBefore]=ref;}
+    else{delete LOCATIONS[nameBefore].park;delete savedParks[nameBefore];}
+    localStorage.setItem('locParks',JSON.stringify(savedParks));
+    npInp.value='';
+   }
+  };
+ }
+
+ // Restyle the standalone "My POTA park tag" card to match the other blue
+ // boxed cards instead of plain grey, and use a real heading tag so the
+ // page's own blue-heading rule colors it automatically.
+ const pkCard=document.querySelector('.parkcard');
+ if(pkCard && !pkCard.dataset.ulcStyled){
+  pkCard.style.cssText='border:2px solid #1a5fb4;border-radius:8px;padding:10px;margin:10px 4px;background:#fff';
+  const b=pkCard.querySelector('b');
+  if(b && b.textContent==='My POTA park tag'){
+   const h=document.createElement('h3');h.textContent=b.textContent;
+   b.replaceWith(h);
+  }
+  pkCard.dataset.ulcStyled='1';
+ }
+
+ // Spot myself on POTA: read the park number from the chosen location
+ // instead of asking you to type it again. The field stays there so you can
+ // still override it, but it fills in by itself first.
+ function syncSpotPark(){
+  const sprf=document.getElementById('sprf');
+  const locSel=document.getElementById('loc');
+  if(!sprf||!locSel)return;
+  const L=LOCATIONS[locSel.value];
+  if(L&&L.park)sprf.value=L.park;
+ }
+ syncSpotPark();
+ const locSel2=document.getElementById('loc');
+ if(locSel2){
+  const prevLocChange=locSel2.onchange;
+  locSel2.onchange=()=>{if(prevLocChange)prevLocChange();syncSpotPark();};
+ }
+ // Also refresh it whenever a park tag is saved or cleared in Settings.
+ const pksaveBtn=document.getElementById('pksave');
+ if(pksaveBtn){
+  const prevPksave=pksaveBtn.onclick;
+  if(prevPksave)pksaveBtn.onclick=()=>{prevPksave();syncSpotPark();};
+ }
+})();
+</script>
