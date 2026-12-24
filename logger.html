@@ -4187,3 +4187,51 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // Fix-ups for the park-to-park feature:
+ // 1) refresh the park-reference location dropdown right away when a
+ //    portable location is added or removed, instead of only on next visit
+ //    to Settings.
+ // 2) add a one-tap "Clear" button next to "Save park reference" as an
+ //    explicit exit, instead of having to blank the box and save.
+ const sel=document.getElementById('pkloc');
+ if(!sel)return;
+ function refreshPkLoc(){
+  const cur=sel.value;
+  sel.innerHTML=Object.keys(LOCATIONS).map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
+  if(cur&&Array.from(sel.options).some(o=>o.value===cur))sel.value=cur;
+  else sel.dispatchEvent(new Event('change'));
+ }
+ const padd=document.getElementById('padd');
+ if(padd){
+  const oldPadd=padd.onclick;
+  padd.onclick=()=>{oldPadd();refreshPkLoc();};
+ }
+ const pdb=document.getElementById('pdb');
+ if(pdb){
+  const oldPdb=pdb.onclick;
+  pdb.onclick=()=>{oldPdb();refreshPkLoc();};
+ }
+
+ const pksave=document.getElementById('pksave');
+ const pkref=document.getElementById('pkref');
+ const pkmsg=document.getElementById('pkmsg');
+ if(pksave&&pkref&&!document.getElementById('pkclear')){
+  const btn=document.createElement('button');
+  btn.id='pkclear';btn.textContent='Clear park reference';
+  pksave.after(btn);
+  btn.onclick=()=>{
+   const n=sel.value;
+   if(!LOCATIONS[n])return;
+   delete LOCATIONS[n].park;
+   let LOCPARKS={};
+   try{LOCPARKS=JSON.parse(localStorage.getItem('locParks')||'{}');}catch(e){}
+   delete LOCPARKS[n];
+   localStorage.setItem('locParks',JSON.stringify(LOCPARKS));
+   pkref.value='';
+   if(pkmsg){pkmsg.className='ok';pkmsg.textContent='Cleared. '+n+' is no longer tagged as a park.';}
+  };
+ }
+})();
+</script>
