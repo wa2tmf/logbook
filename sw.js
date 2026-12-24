@@ -1,4 +1,4 @@
-const C='lotw-v1';
+const C='lotw-v2';
 const FILES=['./','./logger.html','./forge.min.js'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));
@@ -10,7 +10,7 @@ self.addEventListener('activate',e=>{
 function timed(req){
  return new Promise((res,rej)=>{
   const t=setTimeout(()=>rej('timeout'),3000);
-  fetch(req).then(r=>{clearTimeout(t);res(r);},er=>{clearTimeout(t);rej(er);});
+  fetch(req,{cache:'no-store'}).then(r=>{clearTimeout(t);res(r);},er=>{clearTimeout(t);rej(er);});
  });
 }
 self.addEventListener('fetch',e=>{
