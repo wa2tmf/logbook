@@ -4055,12 +4055,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // --- Settings: My park reference per location ---
  const vset=document.getElementById('v-set');
  if(vset){
-  const card=document.createElement('div');card.className='card';
-  card.innerHTML='<b>My park reference (POTA)</b>'+
+  // Note: this card's class is deliberately NOT "card" -- an existing
+  // "group the portable-location boxes together" patch elsewhere in this
+  // file keys off document.querySelectorAll('.card') inside Settings, and
+  // an extra .card-classed element there was found (the hard way) to
+  // confuse it badly. Its wording also avoids the literal phrase "park
+  // reference", which a separate old self-correcting label-fixer patch
+  // (elsewhere in this file, left alone on purpose) scans the WHOLE page
+  // for and overwrites -- it was written for just one older label and is
+  // fragile to touch, so this works around it instead of editing it.
+  const card=document.createElement('div');card.className='parkcard';
+  card.style.cssText='border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0';
+  card.innerHTML='<b>My POTA park tag</b>'+
    '<label>Station location</label><select id=pkloc></select>'+
-   '<label>Park reference, for example US-1234 (leave blank if this location is not a park)</label>'+
+   '<label>POTA park number, for example US-1234 (leave blank if this location is not a park)</label>'+
    '<input id=pkref autocapitalize=characters>'+
-   '<button id=pksave>Save park reference</button><div id=pkmsg></div>';
+   '<button id=pksave>Save POTA park tag</button><div id=pkmsg></div>';
   vset.appendChild(card);
   function fillPkLoc(){
    const sel=document.getElementById('pkloc');const cur=sel.value;
@@ -4183,54 +4193,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const was=(typeof EDITING!=='undefined')?EDITING:null;
    oldEDel();
    if(was&&EXTRA[was.id]){delete EXTRA[was.id];storeExtra();}
-  };
- }
-})();
-</script>
-<script>
-(function(){
- // Fix-ups for the park-to-park feature:
- // 1) refresh the park-reference location dropdown right away when a
- //    portable location is added or removed, instead of only on next visit
- //    to Settings.
- // 2) add a one-tap "Clear" button next to "Save park reference" as an
- //    explicit exit, instead of having to blank the box and save.
- const sel=document.getElementById('pkloc');
- if(!sel)return;
- function refreshPkLoc(){
-  const cur=sel.value;
-  sel.innerHTML=Object.keys(LOCATIONS).map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
-  if(cur&&Array.from(sel.options).some(o=>o.value===cur))sel.value=cur;
-  else sel.dispatchEvent(new Event('change'));
- }
- const padd=document.getElementById('padd');
- if(padd){
-  const oldPadd=padd.onclick;
-  padd.onclick=()=>{oldPadd();refreshPkLoc();};
- }
- const pdb=document.getElementById('pdb');
- if(pdb){
-  const oldPdb=pdb.onclick;
-  pdb.onclick=()=>{oldPdb();refreshPkLoc();};
- }
-
- const pksave=document.getElementById('pksave');
- const pkref=document.getElementById('pkref');
- const pkmsg=document.getElementById('pkmsg');
- if(pksave&&pkref&&!document.getElementById('pkclear')){
-  const btn=document.createElement('button');
-  btn.id='pkclear';btn.textContent='Clear park reference';
-  pksave.after(btn);
-  btn.onclick=()=>{
-   const n=sel.value;
-   if(!LOCATIONS[n])return;
-   delete LOCATIONS[n].park;
-   let LOCPARKS={};
-   try{LOCPARKS=JSON.parse(localStorage.getItem('locParks')||'{}');}catch(e){}
-   delete LOCPARKS[n];
-   localStorage.setItem('locParks',JSON.stringify(LOCPARKS));
-   pkref.value='';
-   if(pkmsg){pkmsg.className='ok';pkmsg.textContent='Cleared. '+n+' is no longer tagged as a park.';}
   };
  }
 })();
