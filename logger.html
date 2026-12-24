@@ -4064,6 +4064,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // (elsewhere in this file, left alone on purpose) scans the WHOLE page
   // for and overwrites -- it was written for just one older label and is
   // fragile to touch, so this works around it instead of editing it.
+  if(!document.getElementById('parkcardstyle')){
+   const pst=document.createElement('style');pst.id='parkcardstyle';
+   pst.textContent='.parkcard label{display:block;margin-top:8px}';
+   document.head.appendChild(pst);
+  }
   const card=document.createElement('div');card.className='parkcard';
   card.style.cssText='border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0';
   card.innerHTML='<b>My POTA park tag</b>'+
@@ -4097,6 +4102,18 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   };
   const navSet=document.getElementById('n-set');
   if(navSet)navSet.addEventListener('click',fillPkLoc);
+  // Refresh this dropdown right away when a portable location is added or
+  // removed, not just the next time Settings is opened.
+  const paddBtn=document.getElementById('padd');
+  if(paddBtn){
+   const oldPadd=paddBtn.onclick;
+   if(oldPadd)paddBtn.onclick=()=>{oldPadd();fillPkLoc();};
+  }
+  const pdbBtn=document.getElementById('pdb');
+  if(pdbBtn){
+   const oldPdb=pdbBtn.onclick;
+   if(oldPdb)pdbBtn.onclick=()=>{oldPdb();fillPkLoc();};
+  }
  }
 
  // --- Log tab: park-to-park field for the OTHER station's park ---
