@@ -4242,6 +4242,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // it creates no new .card, clears no card's innerHTML, and removes only
  // the now-empty box left behind.
  const pnField=document.getElementById('pn');
+ // autocapitalize=characters is only a hint to the on-screen keyboard; some
+ // phones/keyboard apps ignore it and leave lowercase letters as typed. Force
+ // the actual value to uppercase too, keeping the cursor where it was.
+ if(pnField && !pnField.dataset.ulcUpper){
+  pnField.addEventListener('input',()=>{
+   const pos=pnField.selectionStart;
+   pnField.value=pnField.value.toUpperCase();
+   try{pnField.setSelectionRange(pos,pos);}catch(e){}
+  });
+  pnField.dataset.ulcUpper='1';
+ }
  const paddBtnX=document.getElementById('padd');
  const addBox2=pnField&&pnField.parentElement;
  const saveBox2=paddBtnX&&paddBtnX.parentElement;
