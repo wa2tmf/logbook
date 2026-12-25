@@ -1329,10 +1329,33 @@ function bkCustomName(){
   $('call').value=s.call.toUpperCase();
   $('freq').value=s.mhz.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
   $('band').value=bandOf(s.mhz);
+  // DX cluster spots don't carry a mode field the way POTA spots do, but the
+  // comment sometimes names one (e.g. "FT8", "CW"). Use that when present;
+  // otherwise reset to SSB rather than leaving whatever mode was set by a
+  // previously-tapped spot, which would otherwise silently carry over.
+  const cm=(s.cm||'').toUpperCase();
+  const found=['FT8','FT4','RTTY','PSK31','CW','USB','LSB','SSB','AM','FM'].find(m=>new RegExp('(^|[^A-Z])'+m+'([^A-Z]|$)').test(cm));
+  const mm=({USB:'SSB',LSB:'SSB'}[found])||found||'SSB';
+  if(MODES.indexOf(mm)>=0)$('mode').value=mm;
   $('call').dispatchEvent(new Event('input'));
  };
  load();
  setInterval(()=>{if(!sp.classList.contains('hide'))load();},60000);
+})();
+</script>
+<script>
+(function(){
+ // Bigger, easier-to-tap text on the Spots tab's two tables (POTA/SOTA and
+ // DX cluster) only -- same columns, same number of rows, just larger type
+ // and more row spacing so a finger doesn't hit the wrong spot. Scoped to
+ // #stable/#dxt specifically so the Logbook's own table (left as-is on
+ // purpose) and everything else is untouched.
+ const st=document.createElement('style');
+ st.textContent='@media (max-width:700px){'+
+ '#stable table,#dxt table{font-size:15px!important}'+
+ '#stable td,#stable th,#dxt td,#dxt th{padding:7px 5px!important}'+
+ '}';
+ document.head.appendChild(st);
 })();
 </script>
 <script>
@@ -1782,7 +1805,20 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if($('sprf'))potaCard=$('sprf').closest('.card');
  const padd=$('padd');
  if(potaCard&&padd){
-  potaCard.querySelector('b').textContent='Spot myself on POTA (optional)';
+  const titleEl=potaCard.querySelector('b');
+  titleEl.textContent='Spot myself on POTA';
+  // Mark this as the real card title so the older removeTitle() cleanup
+  // script (added in an earlier session, further down the file) leaves it
+  // alone -- that script deletes any leaf element whose text exactly
+  // matches "Spot myself on POTA", which otherwise deletes this one too.
+  titleEl.dataset.ulcKeepTitle='1';
+  if(!potaCard.querySelector('[data-ulc-pota-desc]')){
+   const desc=document.createElement('div');
+   desc.dataset.ulcPotaDesc='1';
+   desc.style.cssText='font-size:13px;color:#555;margin:2px 0 8px';
+   desc.textContent='Posts you on the POTA spots board with your park, frequency and mode, so hunters can find you.';
+   titleEl.after(desc);
+  }
   padd.before(potaCard);
  }
 
@@ -2555,6 +2591,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!vset)return;
   const all=vset.querySelectorAll('*');
   for(const el of all){
+   if(el.dataset&&el.dataset.ulcKeepTitle)continue;
    if(el.children.length>0)continue;
    if(el.tagName==='BUTTON'||el.tagName==='INPUT')continue;
    if(el.textContent.trim()==='Spot myself on POTA'||el.textContent.trim()==='Spot me on POTA'){
@@ -4192,70 +4229,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  try{EXTRA=JSON.parse(localStorage.getItem('logExtra')||'{}');}catch(e){}
  function storeExtra(){localStorage.setItem('logExtra',JSON.stringify(EXTRA));}
 
- // --- Settings: My park reference per location ---
- const vset=document.getElementById('v-set');
- if(vset){
-  // Note: this card's class is deliberately NOT "card" -- an existing
-  // "group the portable-location boxes together" patch elsewhere in this
-  // file keys off document.querySelectorAll('.card') inside Settings, and
-  // an extra .card-classed element there was found (the hard way) to
-  // confuse it badly. Its wording also avoids the literal phrase "park
-  // reference", which a separate old self-correcting label-fixer patch
-  // (elsewhere in this file, left alone on purpose) scans the WHOLE page
-  // for and overwrites -- it was written for just one older label and is
-  // fragile to touch, so this works around it instead of editing it.
-  if(!document.getElementById('parkcardstyle')){
-   const pst=document.createElement('style');pst.id='parkcardstyle';
-   pst.textContent='.parkcard label{display:block;margin-top:8px}'+
-    '.parkcard input,.parkcard select{border:1px solid #888!important;border-radius:4px;background:#fff!important}';
-   document.head.appendChild(pst);
-  }
-  const card=document.createElement('div');card.className='parkcard';
-  card.style.cssText='border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0';
-  card.innerHTML='<b>My POTA park tag</b>'+
-   '<label>Pick a location</label><select id=pkloc></select>'+
-   '<label>Type its POTA park number here, like US-1234. Leave this box empty for a location that is not a park.</label>'+
-   '<input id=pkref autocapitalize=characters placeholder="e.g. US-1234">'+
-   '<button id=pksave>Save POTA park tag</button><div id=pkmsg></div>';
-  vset.appendChild(card);
-  function fillPkLoc(){
-   const sel=document.getElementById('pkloc');const cur=sel.value;
-   sel.innerHTML=Object.keys(LOCATIONS).map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
-   if(cur&&Array.from(sel.options).some(o=>o.value===cur))sel.value=cur;
-   showPk();
-  }
-  function showPk(){
-   const n=document.getElementById('pkloc').value;
-   document.getElementById('pkref').value=(LOCATIONS[n]||{}).park||'';
-  }
-  fillPkLoc();
-  document.getElementById('pkloc').onchange=showPk;
-  document.getElementById('pksave').onclick=()=>{
-   const n=document.getElementById('pkloc').value;
-   const ref=document.getElementById('pkref').value.trim().toUpperCase();
-   if(!LOCATIONS[n])return;
-   const m=document.getElementById('pkmsg');
-   if(ref){LOCATIONS[n].park=ref;LOCPARKS[n]=ref;}
-   else{delete LOCATIONS[n].park;delete LOCPARKS[n];}
-   storeParks();
-   m.className='ok';
-   m.textContent=ref?('Saved. Contacts logged from '+n+' will carry POTA park '+ref+'.'):'Cleared. That location is no longer tagged as a park.';
-  };
-  const navSet=document.getElementById('n-set');
-  if(navSet)navSet.addEventListener('click',fillPkLoc);
-  // Refresh this dropdown right away when a portable location is added or
-  // removed, not just the next time Settings is opened.
-  const paddBtn=document.getElementById('padd');
-  if(paddBtn){
-   const oldPadd=paddBtn.onclick;
-   if(oldPadd)paddBtn.onclick=()=>{oldPadd();fillPkLoc();};
-  }
-  const pdbBtn=document.getElementById('pdb');
-  if(pdbBtn){
-   const oldPdb=pdbBtn.onclick;
-   if(oldPdb)pdbBtn.onclick=()=>{oldPdb();fillPkLoc();};
-  }
- }
+ // The standalone "My POTA park tag" card used to live here. Removed: it
+ // duplicated the park-number field already in "Add a portable location",
+ // which is where every saved location's park number actually comes from.
+ // Nothing below depends on this card existing (the restyle patch and
+ // syncSpotPark() a bit further down both already guard for it being
+ // absent), so removing it doesn't touch POTA export, logging, backups or
+ // spotting -- those all read LOCATIONS[n].park directly.
 
  // --- Log tab: park-to-park field for the OTHER station's park ---
  const more=document.getElementById('more');
@@ -4566,13 +4546,21 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const label=head.textContent;
   const kids=Array.from(box.children).filter(el=>el!==head);
   if(!kids.length)return;
+  // Some of these kids may already be hidden on purpose by an earlier,
+  // unrelated script (e.g. a superseded button kept in the DOM but turned
+  // off) -- remember each one's own starting display value and restore
+  // that on open, rather than forcing an empty string, so opening this
+  // card never un-hides something that was deliberately hidden.
+  const origDisplay=kids.map(el=>el.style.display);
+  let isOpen=startOpen;
   function setOpen(open){
-   kids.forEach(el=>{el.style.display=open?'':'none';});
+   isOpen=open;
+   kids.forEach((el,i)=>{el.style.display=open?origDisplay[i]:'none';});
    head.textContent=(open?'\u25be ':'\u25b8 ')+label;
   }
   head.style.cursor='pointer';
   head.addEventListener('click',()=>{
-   setOpen(kids[0].style.display==='none');
+   setOpen(!isOpen);
   });
   setOpen(startOpen);
  }
