@@ -4449,6 +4449,30 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   });
   pnField.dataset.ulcUpper='1';
  }
+ // Typing the name of a location you already saved (built-in or custom) and
+ // then leaving the Name box fills in its other fields from what's already
+ // saved, so changing just one thing -- like the callsign suffix for a
+ // portable op -- doesn't mean retyping grid/state/county/zones from memory.
+ // Saving afterward still goes through the normal Save button, so a
+ // built-in location still can't be overwritten (that block is unchanged).
+ if(pnField && !pnField.dataset.ulcPrefill){
+  pnField.addEventListener('blur',()=>{
+   const n=pnField.value.trim();
+   const L=LOCATIONS[n];
+   if(!L)return;
+   const pc=document.getElementById('pc'),pg=document.getElementById('pg'),ps=document.getElementById('ps'),py=document.getElementById('py'),pq=document.getElementById('pq'),pi=document.getElementById('pi'),pd=document.getElementById('pd');
+   if(pc)pc.value=L.call||'';
+   if(pg)pg.value=L.grid||'';
+   if(ps)ps.value=L.state||'';
+   if(py)py.value=L.county||'';
+   if(pq)pq.value=L.cq||'5';
+   if(pi)pi.value=L.itu||'8';
+   if(pd)pd.value=L.dxcc||'291';
+   const np=document.getElementById('ulc_newpark');
+   if(np){np.value=L.park||'';np.dataset.auto='';}
+  });
+  pnField.dataset.ulcPrefill='1';
+ }
  const paddBtnX=document.getElementById('padd');
  const addBox2=pnField&&pnField.parentElement;
  const saveBox2=paddBtnX&&paddBtnX.parentElement;
