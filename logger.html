@@ -1521,6 +1521,26 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
  }
+ // Remember the state/county found for the position "Use my location" last
+ // used, so picking a park later (even after Clear, or after a save resets
+ // nothing but the boxes stay empty some other way) can still fill them in
+ // without needing a fresh GPS fix.
+ let lastState='',lastCounty='';
+ async function fillStateCounty(lat,lon){
+  const psf=$('ps'),pyf=$('py');
+  if(psf&&!psf.value.trim()&&lastState)psf.value=lastState;
+  if(pyf&&!pyf.value.trim()&&lastCounty)pyf.value=lastCounty;
+  if((psf&&!psf.value.trim())||(pyf&&!pyf.value.trim())){
+   try{
+    const r=await fetch('https://geo.fcc.gov/api/census/block/find?format=json&latitude='+lat+'&longitude='+lon,{cache:'no-store'});
+    const d=await r.json();
+    const cn=d.County&&d.County.name?String(d.County.name).replace(' County',''):'';
+    const sc=d.State&&d.State.code?d.State.code:'';
+    if(sc){lastState=sc;if(psf&&!psf.value.trim())psf.value=sc;}
+    if(cn){lastCounty=cn;if(pyf&&!pyf.value.trim())pyf.value=cn;}
+   }catch(e){/* leave state/county for the user to type */}
+  }
+ }
  // Nearest POTA parks: unofficial POTA API, a bounding-box park search
  // (see https://api.pota.app/park/grids/<minLat>/<minLon>/<maxLat>/<maxLon>/0),
  // reverse-geocoded one at a time via Nominatim (OpenStreetMap) for a city
@@ -1562,6 +1582,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     }
     const np=$('ulc_newpark');
     if(np){np.value=pk.ref;np.dataset.auto='';}
+    const pgf=$('pg');
+    if(pgf&&!pgf.value.trim())pgf.value=grid(lat,lon);
+    fillStateCounty(lat,lon);
     rows.forEach(x=>x.style.background='#fff');
     row.style.background='#dbe9fb';
    };
@@ -1595,8 +1618,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     const d=await r.json();
     const cn=d.County&&d.County.name?String(d.County.name).replace(' County',''):'';
     const sc=d.State&&d.State.code?d.State.code:'';
-    if(sc)$('ps').value=sc;
-    if(cn)$('py').value=cn;
+    if(sc){$('ps').value=sc;lastState=sc;}
+    if(cn){$('py').value=cn;lastCounty=cn;}
     msg+=cn?' State '+sc+' and county '+cn+' filled in. Check the county spelling against TQSL.':' No county found. Type the county yourself.';
    }catch(e){msg+=' The county lookup was blocked or has no network. Type the state and county yourself.';}
    say(msg,1);
