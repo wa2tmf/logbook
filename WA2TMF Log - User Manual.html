@@ -24,6 +24,16 @@
  td,th{border:1px solid #ddd;padding:6px 10px;text-align:left;font-size:0.95em}
  th{background:#f0f4f8}
  footer{margin-top:50px;color:#888;font-size:0.9em;text-align:center}
+ @media print{
+  body{background:#fff;max-width:100%;color:#000;font-size:11pt}
+  .toc{border:1px solid #999}
+  .card,.toc{border:1px solid #999;background:#fff;box-shadow:none}
+  .tip,.warn{background:#fff;border:1px solid #999;border-left-width:4px}
+  h2{page-break-before:always;color:#000;border-bottom-color:#000}
+  h2:first-of-type{page-break-before:avoid}
+  a{color:#000;text-decoration:underline}
+  footer{display:none}
+ }
 </style>
 </head>
 <body>
@@ -35,6 +45,7 @@
 <strong>Contents</strong>
 <ul>
  <li><a href="#overview">Overview</a></li>
+ <li><a href="#quickstart">Quick start (the routine you'll use most)</a></li>
  <li><a href="#log">Log tab</a></li>
  <li><a href="#logbook">Logbook tab</a></li>
  <li><a href="#sync">Sync tab (backups, LoTW, imports)</a></li>
@@ -59,6 +70,20 @@
   <li><strong>Grid square</strong> — a short code (like <code>FN20QF</code>) that stands in for a location.</li>
  </ul>
 </div>
+
+<h2 id="quickstart">Quick start</h2>
+<p>This is the routine you'll use almost every time you operate: log the contact, sign it, send it to LoTW, and keep a backup so nothing is ever lost.</p>
+<div class="card">
+ <ol>
+  <li>On <strong>Log</strong>, type the callsign — QRZ fills in the name, grid and other details on its own.</li>
+  <li>Fill in frequency, mode and signal reports, then tap <strong>Log contact</strong>.</li>
+  <li>When you're done operating, go to <strong>Sync</strong> and tap <strong>Sign unsent contacts and save .tq8</strong>.</li>
+  <li>Tap <strong>Open the LoTW upload page</strong> and upload the .tq8 file that was just saved.</li>
+  <li>Still on <strong>Sync</strong>, under <strong>Backup</strong>, pick <strong>Full backup</strong> and your device, then tap <strong>Backup</strong> — do this at least once a session.</li>
+  <li>Finish by picking <strong>Last session</strong> and your device, then tapping <strong>Backup</strong> again — that marks the end of this session and the start of the next one, so do it every time, even if that's more than once a day.</li>
+ </ol>
+</div>
+<p>That's the daily loop. Everything below goes into each tab in more detail.</p>
 
 <h2 id="log">Log tab</h2>
 <p>This is where you log contacts as you make them. It shows your current station location at the top, and logging a contact automatically uses the callsign, grid, state, county, CQ zone, ITU zone and DXCC entity tied to whichever location is currently selected.</p>
