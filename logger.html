@@ -739,7 +739,7 @@ $('markok').onclick=()=>{
   if(!n)return say('Nothing to delete.');
   if(LOG.some(q=>q.loc===n)){
    if(ARCHIVED[n])return say('Already hidden from the lists. It stays saved because contacts are still logged under it -- clear or move those first to delete it for real.');
-   if(!confirm('Contacts are logged under '+n+', so it can\'t be fully deleted without affecting them.\n\nHide it instead? It will disappear from the Log, Edit and Import location lists, but its logged contacts keep working normally.'))return;
+   if(!confirm('Can\'t delete '+n+' -- contacts are logged under it.\n\nHide it instead? It disappears from your lists; your logbook stays untouched.'))return;
    ARCHIVED[n]=1;storeArchived();
    for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
    $('loc').onchange();
@@ -4025,11 +4025,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <ol>
 <li>Tap <b>Save location</b> to store what you just filled in above \u2014 the Log tab automatically switches to logging from this new location right away, so there's nothing extra to do before you start.</li>
 <li>To remove one, choose it and tap <b>Delete selected</b> \u2014 if that location had a park reference showing in Spot myself on POTA, it's cleared out automatically so it can't be left there by mistake.</li>
-<li>To clear out every saved location at once, tap <b>Delete all saved locations</b> \u2014 any location that still has contacts logged under it is automatically kept, and the app tells you how many were kept.</li>
+<li>To clear out every saved location at once, tap <b>Delete all saved locations</b>.</li>
 <li>Tap <b>Export locations</b> to save your whole list as a file \u2014 useful before switching devices.</li>
 <li>Tap <b>Import locations</b> to bring that file back in.</li>
 <li>Tap <b>Clear</b> to reset the box.</li>
 </ol>
+<p><b>If contacts are already logged under a location you're deleting:</b> it can't be erased outright \u2014 those contacts get their station callsign, grid and state from that saved location, so deleting it would blank that information out everywhere it was used, including in an export of a contact logged months ago. Instead it's <b>hidden</b>: it disappears from the Log, Edit and Import ADIF lists so you won't see it again day to day, but your logbook itself doesn't change \u2014 every contact already logged under it keeps working exactly as before. Typing that same location's name into "Add a portable location" again brings it right back.</p>
 </div>
 
 <div class="help-box">
