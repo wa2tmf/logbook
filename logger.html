@@ -716,6 +716,7 @@ $('markok').onclick=()=>{
   if(!CUSTOM[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}
   CUSTOM[n]=L;LOCATIONS[n]=L;store();fillDel();
   $('loc').value=n;$('loc').onchange();
+  if(window.__refreshImportLocs)window.__refreshImportLocs();
   say('Saved. The Log screen now logs from '+n+'.',1);
  };
  $('pdb').onclick=()=>{
@@ -726,6 +727,7 @@ $('markok').onclick=()=>{
   delete CUSTOM[n];delete LOCATIONS[n];store();fillDel();
   for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
   $('loc').onchange();
+  if(window.__refreshImportLocs)window.__refreshImportLocs();
   say('Deleted.',1);
  };
  $('pdball').onclick=()=>{
@@ -748,6 +750,7 @@ $('markok').onclick=()=>{
   $('pn').value='';$('pc').value='WA2TMF';$('pg').value='';$('ps').value='';
   $('py').value='';$('pq').value='5';$('pi').value='8';$('pd').value='291';
   const np=$('ulc_newpark');if(np){np.value='';np.dataset.auto='';}
+  if(window.__refreshImportLocs)window.__refreshImportLocs();
   let done='Deleted '+removable.length+' location'+(removable.length===1?'':'s')+'.';
   if(inUse.length)done+=' Kept '+inUse.length+' that still have contacts.';
   say(done,1);
@@ -1490,6 +1493,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(keep&&LOCATIONS[keep])$('impl').value=keep;
  }
  fillLocs();
+ // Exposed so the Add/Delete-location handlers (a separate script block) can
+ // refresh this dropdown the moment a location is added or deleted, instead
+ // of only when you leave and come back to the Settings tab -- without this,
+ // deleting a location while already sitting on Settings left it showing
+ // here until you switched tabs and back, which looked like it hadn't
+ // actually been deleted.
+ window.__refreshImportLocs=fillLocs;
  const _v=view;
  view=function(v){_v(v);if(v==='set')fillLocs();};
  // Also refresh this list right away when a portable location is added or
