@@ -4570,3 +4570,41 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  makeCollapsible(document.querySelector('[data-qrzboxed-live]'),false);
 })();
 </script>
+<script>
+(function(){
+ // Backup: one button instead of four. This does NOT reimplement any of
+ // the backup/bookmark logic above -- it hides the four original buttons
+ // (Full to Mac/iPhone, Last session to Mac/iPhone) and, on tap, simply
+ // clicks whichever one of the four matches the two choices made here.
+ // Their click handlers, and the session bookmark they advance, are
+ // completely untouched.
+ const bk4=document.getElementById('bk4');
+ if(!bk4||document.getElementById('bkgo'))return;
+ const bf1=document.getElementById('bf1'),bf2=document.getElementById('bf2');
+ const bs1=document.getElementById('bs1'),bs2=document.getElementById('bs2');
+ if(!bf1||!bf2||!bs1||!bs2)return;
+
+ const whichSel=document.createElement('select');
+ whichSel.id='bkwhich';
+ whichSel.innerHTML='<option value="full">Full backup</option><option value="session">Last session</option>';
+
+ const devSel=document.createElement('select');
+ devSel.id='bkdevice';
+ devSel.innerHTML='<option value="mac">To Mac</option><option value="iphone">To iPhone</option>';
+
+ const goBtn=document.createElement('button');
+ goBtn.id='bkgo';goBtn.type='button';goBtn.textContent='Backup';
+ goBtn.style.cssText='grid-column:1/3';
+
+ bk4.insertBefore(whichSel,bf1);
+ bk4.insertBefore(devSel,bf1);
+ bk4.insertBefore(goBtn,bf1);
+ [bf1,bf2,bs1,bs2].forEach(b=>b.style.display='none');
+
+ goBtn.onclick=()=>{
+  const full=whichSel.value==='full';
+  const mac=devSel.value==='mac';
+  (full?(mac?bf1:bf2):(mac?bs1:bs2)).click();
+ };
+})();
+</script>
