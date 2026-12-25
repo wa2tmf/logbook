@@ -3696,8 +3696,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Fill in frequency, mode, and signal reports, then tap <b>Log contact</b>.</li>
 <li>When you're done operating, go to <b>Sync</b> and tap <b>Sign unsent contacts and save .tq8</b>.</li>
 <li>Tap <b>Open the LoTW upload page</b> and upload the .tq8 file that was just saved.</li>
-<li>Still on <b>Sync</b>, tap <b>Full to Mac</b> (or <b>Full to iPhone</b>) under Backup, at least once a session.</li>
-<li>Finish by tapping <b>Last session to Mac</b> (or <b>Last session to iPhone</b>) \u2014 that marks the end of this session and the start of the next one, so do it every time, even if that's more than once a day.</li>
+<li>Still on <b>Sync</b>, under <b>Backup</b>, choose <b>Full backup</b> and your device, then tap <b>Backup</b> \u2014 do this at least once a session.</li>
+<li>Finish by choosing <b>Last session</b> and your device, then tapping <b>Backup</b> again \u2014 that marks the end of this session and the start of the next one, so do it every time, even if that's more than once a day.</li>
 </ol>
 <p>That's the daily loop. The sections below go into each tab in more detail \u2014 and if you'd rather jump straight to one, the search box at the top of this manual narrows it down as you type, or tap the magnifying glass beside it to run the search directly. Matches are highlighted right in the text, and Prev/Next buttons step you through every one, saying "End" once you've reached the last.</p>
 </div>
@@ -3709,6 +3709,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <h3>One-time setup</h3>
 <p>Do these once, before your first session.</p>
 <ol>
+<li>In <b>Settings</b>, the <b>Certificates</b> and <b>QRZ</b> cards start folded shut, showing just their heading \u2014 tap a heading to open it, and tap again to fold it back once you're done.</li>
 <li>In <b>Settings</b>, under <b>Certificates</b>, tap <b>Choose File</b> and select your .p12 certificate, then tap <b>Unlock certificate</b> \u2014 this is what lets the app sign contacts in your name; nothing can be sent to LoTW until it's done.</li>
 <li>In <b>Settings</b>, under <b>QRZ</b>, enter your <b>QRZ username</b> and <b>QRZ password</b> \u2014 this lets the Log tab fill in a station's name, grid, and address automatically instead of you typing it in.</li>
 <li>In <b>Settings</b>, under <b>Add a portable location</b>, fill in each place you operate from and tap <b>Save location</b> \u2014 this way the right callsign, grid, and county are a dropdown pick instead of re-typed every time.</li>
@@ -3789,11 +3790,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> A copy of your log kept outside the app, so a lost or damaged phone or Mac never means a lost logbook.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Above the buttons, there's an optional <b>file name</b> box. Leave it blank and the app names the file automatically \u2014 now with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it, so every file stays unique.</li>
-<li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> to save your entire log \u2014 do this the first time, and every so often after.</li>
-<li>The rest of the time, <b>Last session to Mac</b> or <b>Last session to iPhone</b> is quicker \u2014 it only saves what's changed since your last backup. Each tap also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away, even if that happens several times in one day.</li>
-<li>Tapped <b>Last session</b> by mistake, or saved it and then spotted an error? Tap <b>Redo last session</b> right after \u2014 it puts the marker back to where it was before that backup, so the same contacts are included the next time you back up. Nothing is ever lost either way; every contact stays in your logbook regardless, this just affects which ones the next backup file picks up.</li>
-<li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first (as above), then copy that file over \u2014 don't tap <b>Last session</b> a second time for the same session, since the second tap will find nothing new to save.</li>
+<li>Above the choices, there's an optional <b>file name</b> box. Leave it blank and the app names the file automatically \u2014 with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it, so every file stays unique.</li>
+<li>Pick a <b>location</b> from the dropdown \u2014 <b>All locations</b> backs up everything; one specific location backs up only contacts logged from it.</li>
+<li>Pick <b>Full backup</b> or <b>Last session</b>, then pick <b>To Mac</b> or <b>To iPhone</b>, then tap the single <b>Backup</b> button.</li>
+<li><b>Full backup</b> saves your entire log, ignoring the location choice above \u2014 do this the first time, and every so often after.</li>
+<li><b>Last session</b> is quicker the rest of the time \u2014 it only saves what's changed since your last backup. If the location choice is <b>All locations</b> when you do this, it also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away, even if that happens several times in one day. Narrowed to one location, it doesn't move that marker.</li>
+<li>Picked <b>Last session</b> by mistake, or saved it and then spotted an error? Tap <b>Redo last session</b> right after \u2014 it puts the marker back to where it was before that backup, so the same contacts are included the next time you back up. Nothing is ever lost either way; every contact stays in your logbook regardless, this just affects which ones the next backup file picks up.</li>
+<li>When it finishes, the message below the button confirms it, such as \"Backed up 6 contacts.\"</li>
+<li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first (as above), then copy that file over \u2014 don't tap <b>Backup</b> a second time with <b>Last session</b> for the same session, since the second tap will find nothing new to save.</li>
 <li>Check that the cable or adapter you're using matches your phone \u2014 an iPhone needs a Lightning connector; other phones may need a different one.</li>
 <li>Tap <b>Clear message</b> to dismiss the backup status note once you've seen it.</li>
 </ol>
@@ -3822,6 +3826,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> Your LoTW certificate is what lets the app sign contacts in your name. Nothing can be signed until it's unlocked here.</p>
 <p><b>How it's done:</b></p>
 <ol>
+<li>This card starts folded shut, showing just the <b>Certificates</b> heading \u2014 tap the heading to open it.</li>
 <li>Tap <b>Choose File</b> and select your .p12 certificate file.</li>
 <li>Enter its password, or leave it blank if the certificate has none.</li>
 <li>Tap <b>Unlock certificate</b>.</li>
@@ -3834,6 +3839,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> Lets the Log tab fill in a station's name, address, and grid automatically instead of you typing it in.</p>
 <p><b>How it's done:</b></p>
 <ol>
+<li>This card starts folded shut, showing just the <b>QRZ</b> heading \u2014 tap the heading to open it.</li>
 <li>Enter your <b>QRZ username</b>.</li>
 <li>Enter your <b>QRZ password</b>.</li>
 </ol>
@@ -3845,9 +3851,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> If you operate from more than one place \u2014 home, a park, a friend's station \u2014 each place can be saved here with its own grid, state, and county, so you don't re-type it every time.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Fill in the location's <b>name</b>, the <b>callsign you operate under</b> there, <b>grid</b>, <b>state</b>, and <b>county</b>.</li>
+<li>Fill in the location's <b>name</b>, the <b>callsign you operate under</b> there, <b>grid</b>, <b>state</b>, and <b>county</b>. The name box forces capital letters as you type, so a park reference like <b>us1903</b> comes out as <b>US1903</b> without needing to hold Shift.</li>
+<li>Already know the park reference? Type the whole thing (like <b>US-1903</b>) into the name box or the park-number box, and the app looks it up and fills in grid, state, and county on its own \u2014 no need to use your location first.</li>
+<li>Or tap <b>Use my location</b> to fill grid, state, and county from your phone's GPS. This also shows the <b>5 nearest POTA parks</b>, each with its distance in miles, nearest city, and a <b>Directions</b> link that opens your maps app with a route there. Tap a park in that list to fill in its reference and location for you.</li>
+<li>After tapping <b>Directions</b>, your maps app opens full-screen. To get back to the logger, tap the small back arrow in the top-left corner of the maps screen \u2014 that's the simplest way back.</li>
 <li>Tap <b>Save location</b>.</li>
-<li>If you make a mistake partway through, tap <b>Clear</b> to start the box over.</li>
+<li>If you make a mistake partway through, tap <b>Clear</b> to start the box over \u2014 this also clears the nearby-parks list.</li>
 </ol>
 </div>
 
@@ -3856,8 +3865,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> Once a location is saved, this is where you switch which one is selected, remove one, or move your list to another device.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Tap <b>Save location</b> to store what you just filled in above.</li>
+<li>Tap <b>Save location</b> to store what you just filled in above \u2014 the Log tab automatically switches to logging from this new location right away, so there's nothing extra to do before you start.</li>
 <li>To remove one, choose it and tap <b>Delete selected</b>.</li>
+<li>To clear out every saved location at once, tap <b>Delete all saved locations</b> \u2014 any location that still has contacts logged under it is automatically kept, and the app tells you how many were kept.</li>
 <li>Tap <b>Export locations</b> to save your whole list as a file \u2014 useful before switching devices.</li>
 <li>Tap <b>Import locations</b> to bring that file back in.</li>
 <li>Tap <b>Clear</b> to reset the box.</li>
@@ -3965,7 +3975,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1 \u00b7 December 19, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1 \u00b7 December 24, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
