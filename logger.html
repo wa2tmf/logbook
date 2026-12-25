@@ -2081,10 +2081,23 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const vset=document.getElementById('v-set');
   if(!vset)return;
   const headTags={H1:1,H2:1,H3:1,H4:1,LEGEND:1,SUMMARY:1};
+  // These specific labels are deliberately recolored to look like section
+  // titles by other scripts further down the file (fixTitle, matchTitleStyle,
+  // matchAddLabel). Painting them back to plain #222 here fought with those
+  // -- both sides kept reasserting their color on every page mutation
+  // (anywhere on the page, not just Settings), which is what caused the
+  // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
+  // these here, so only the other scripts ever touch their color, ends the
+  // race instead of just hiding it.
+  const blueLabels=['Save location','Delete selected','Export locations','Import locations','Spot me on POTA','Spot myself on POTA'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
-   if(headTags[el.tagName])el.style.setProperty('color','#1a5fb4','important');
-   else el.style.setProperty('color','#222','important');
+   if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
+   if(el.children.length===0){
+    const t=el.textContent.trim();
+    if(blueLabels.indexOf(t)>=0||t.indexOf('Add a portable location')>=0||t==='Portable locations')continue;
+   }
+   el.style.setProperty('color','#222','important');
   }
  }
  fixColors();
@@ -2183,12 +2196,20 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <script>
 (function(){
  function fixSentence(){
+  // Writing el.textContent replaces the text node even when the new text is
+  // identical to what's already there -- that still counts as a DOM mutation,
+  // which keeps retriggering every MutationObserver-based fixer on the page
+  // forever (this is what was quietly running every ~150ms in the
+  // background, and is part of what let the Settings label colors race and
+  // visibly blink). Skipping the write once it's already correct stops that.
+  const target='Uses the frequency and mode from the Log screen, and the station location from this screen.';
   const all=document.querySelectorAll('*');
   for(const el of all){
    if(el.children.length>0)continue;
    const t=el.textContent;
+   if(t===target)continue;
    if(t.indexOf('frequency')>=0 && t.indexOf('station location')>=0 && (t.indexOf('Log screen')>=0||t.indexOf('log screen')>=0)){
-    el.textContent='Uses the frequency and mode from the Log screen, and the station location from this screen.';
+    el.textContent=target;
    }
   }
  }
