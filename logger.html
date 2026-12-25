@@ -3996,7 +3996,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }
   hits=[];hitIdx=-1;
  }
- function highlightMatches(q){
+ function highlightMatches(q,autoScroll){
   clearHighlights();
   if(hitStatus)hitStatus.textContent='';
   if(!q)return;
@@ -4032,24 +4032,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     }
    }
   }
-  if(hits.length){hitIdx=0;setCurrent();}
+  if(hits.length){hitIdx=0;setCurrent(autoScroll);}
  }
- function setCurrent(){
+ function setCurrent(scroll){
   for(const h of hits)h.classList.remove('cur');
   if(hitIdx>=0&&hitIdx<hits.length){
    const h=hits[hitIdx];
    h.classList.add('cur');
-   h.scrollIntoView({block:'center',behavior:'smooth'});
+   if(scroll)h.scrollIntoView({block:'center',behavior:'smooth'});
   }
  }
  function gotoHit(delta){
   if(!hits.length)return;
   const next=hitIdx+delta;
-  if(next>=hits.length){hitIdx=hits.length-1;setCurrent();if(hitStatus)hitStatus.textContent='End';return;}
-  if(next<0){hitIdx=0;setCurrent();if(hitStatus)hitStatus.textContent='Start';return;}
-  hitIdx=next;setCurrent();if(hitStatus)hitStatus.textContent='';
+  if(next>=hits.length){hitIdx=hits.length-1;setCurrent(true);if(hitStatus)hitStatus.textContent='End';return;}
+  if(next<0){hitIdx=0;setCurrent(true);if(hitStatus)hitStatus.textContent='Start';return;}
+  hitIdx=next;setCurrent(true);if(hitStatus)hitStatus.textContent='';
  }
- function applyFilter(){
+ function applyFilter(autoScroll){
   const q=search.value.trim().toLowerCase();
   for(const sec of secs){
    const boxes=Array.from(sec.querySelectorAll('.help-box'));
@@ -4066,14 +4066,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     sec.style.display=match?'':'none';
    }
   }
-  highlightMatches(q);
+  highlightMatches(q,autoScroll);
  }
- search.addEventListener('input',applyFilter);
- search.addEventListener('keyup',applyFilter);
- search.addEventListener('change',applyFilter);
- search.addEventListener('search',applyFilter);
+ search.addEventListener('input',()=>applyFilter(false));
+ search.addEventListener('keyup',()=>applyFilter(false));
+ search.addEventListener('change',()=>applyFilter(true));
+ search.addEventListener('search',()=>applyFilter(true));
  const searchBtn=root.querySelector('#helpSearchBtn');
- if(searchBtn)searchBtn.addEventListener('click',applyFilter);
+ if(searchBtn)searchBtn.addEventListener('click',()=>applyFilter(true));
  const prevBtn=root.querySelector('#helpPrev');
  const nextBtn=root.querySelector('#helpNext');
  if(prevBtn)prevBtn.addEventListener('click',()=>gotoHit(-1));
