@@ -1766,6 +1766,25 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  sp.insertBefore(card,sp.firstChild);
  $('sprf').value=localStorage.getItem('potapark')||'';
  function say(t,good){const m=$('spmsg');m.className=good?'ok':'bad';m.textContent=t;}
+ // Typing a park reference here and leaving the field, or spotting with one
+ // filled in, attaches it to whichever location is chosen on the Log screen
+ // -- this works for a built-in location too, not just one added through
+ // "Add a portable location" (that form has no way to edit a built-in).
+ // Kept self-contained (reads/writes the 'locParks' localStorage entry
+ // fresh each time) rather than reaching into another script's closure.
+ function commitLocPark(){
+  const locName=$('loc')&&$('loc').value;
+  if(!locName||!LOCATIONS[locName])return;
+  const ref=$('sprf').value.trim().toUpperCase();
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('locParks')||'{}');}catch(e){}
+  if(ref&&/^[A-Z]{1,3}-\d{3,6}$/.test(ref)){LOCATIONS[locName].park=ref;saved[locName]=ref;}
+  else if(!ref){delete LOCATIONS[locName].park;delete saved[locName];}
+  else return;
+  localStorage.setItem('locParks',JSON.stringify(saved));
+ }
+ $('sprf').addEventListener('change',commitLocPark);
+ $('sprf').addEventListener('blur',commitLocPark);
  $('spgo').onclick=async()=>{
   const ref=$('sprf').value.trim().toUpperCase();
   const mhz=parseFloat($('freq').value);
@@ -1776,6 +1795,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const mode=$('mode').value,khz=String(Math.round(mhz*10000)/10);
   if(!confirm('Send this public POTA spot?\n'+L.call+' at '+ref+'\n'+khz+' kHz '+mode))return;
   localStorage.setItem('potapark',ref);
+  commitLocPark();
   say('Sending...',1);
   try{
    const r=await fetch('https://api.pota.app/spot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activator:L.call,spotter:L.call,frequency:khz,reference:ref,mode:mode,source:'Web',comments:$('spcm').value.trim()})});
@@ -3696,6 +3716,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if($('spotFreq'))$('spotFreq').value='';
    if($('spotMode'))$('spotMode').value='';
    spmsg.textContent='';spmsg.className='';
+   $('sprf').dispatchEvent(new Event('change'));
   };
  }
 })();
