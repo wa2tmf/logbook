@@ -740,6 +740,11 @@ $('markok').onclick=()=>{
   }
   store();fillDel();
   $('loc').onchange();
+  // Clear the Add-location boxes too, so nothing stale from a deleted
+  // location is left showing above.
+  $('pn').value='';$('pc').value='WA2TMF';$('pg').value='';$('ps').value='';
+  $('py').value='';$('pq').value='5';$('pi').value='8';$('pd').value='291';
+  const np=$('ulc_newpark');if(np){np.value='';np.dataset.auto='';}
   let done='Deleted '+removable.length+' location'+(removable.length===1?'':'s')+'.';
   if(inUse.length)done+=' Kept '+inUse.length+' that still have contacts.';
   say(done,1);
