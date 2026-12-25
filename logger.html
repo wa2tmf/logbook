@@ -698,8 +698,22 @@ $('markok').onclick=()=>{
 (function(){
  let CUSTOM={};
  try{CUSTOM=JSON.parse(localStorage.getItem('customlocs')||'{}');}catch(e){}
+ // A location with contacts logged under it can't be fully deleted (every
+ // contact's station info -- callsign, grid, state -- comes from
+ // LOCATIONS[q.loc], so removing it would blank that out in every export,
+ // including LoTW and POTA, for contacts already logged). "Archived" is the
+ // middle ground: the location's data stays exactly as it was, so existing
+ // contacts keep working, but it's taken out of every picker so it stops
+ // cluttering the Log screen, Edit screen, and Import ADIF dropdowns for new
+ // use. Archiving happens automatically when you try to delete a location
+ // that still has contacts; a location with none is still deleted outright,
+ // same as before.
+ let ARCHIVED={};
+ try{ARCHIVED=JSON.parse(localStorage.getItem('archivedlocs')||'{}');}catch(e){}
+ function storeArchived(){localStorage.setItem('archivedlocs',JSON.stringify(ARCHIVED));}
+ window.__isArchivedLoc=n=>!!ARCHIVED[n];
  function addOpt(sel,n){const o=document.createElement('option');o.textContent=n;sel.appendChild(o);}
- for(const n in CUSTOM){LOCATIONS[n]=CUSTOM[n];addOpt($('loc'),n);addOpt($('e_loc'),n);}
+ for(const n in CUSTOM){LOCATIONS[n]=CUSTOM[n];if(!ARCHIVED[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}}
  const d=document.createElement('div');d.className='card';
  d.innerHTML='<b>Add a portable location</b><label>Name, for example POTA K-0123</label><input id=pn autocapitalize=characters><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Delete a saved portable location</label><select id=pdel></select><button id=pdb>Delete selected</button> <button id=pdball>Delete all saved locations</button>';
  $('v-set').appendChild(d);
@@ -713,7 +727,8 @@ $('markok').onclick=()=>{
   if(!n||!L.call||!L.state||!L.county||!L.cq||!L.itu||!L.dxcc)return say('Fill in every box.');
   if(!/^[A-R]{2}[0-9]{2}[A-X]{2}$/.test(L.grid))return say('The grid must be 6 characters, like EL96DH.');
   if(LOCATIONS[n]&&!CUSTOM[n])return say('That name is already used by a built-in location.');
-  if(!CUSTOM[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}
+  if(!CUSTOM[n]||ARCHIVED[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}
+  if(ARCHIVED[n]){delete ARCHIVED[n];storeArchived();}
   CUSTOM[n]=L;LOCATIONS[n]=L;store();fillDel();
   $('loc').value=n;$('loc').onchange();
   if(window.__refreshImportLocs)window.__refreshImportLocs();
@@ -722,9 +737,19 @@ $('markok').onclick=()=>{
  $('pdb').onclick=()=>{
   const n=$('pdel').value;
   if(!n)return say('Nothing to delete.');
-  if(LOG.some(q=>q.loc===n))return say('Contacts use that location, so it stays.');
+  if(LOG.some(q=>q.loc===n)){
+   if(ARCHIVED[n])return say('Already hidden from the lists. It stays saved because contacts are still logged under it -- clear or move those first to delete it for real.');
+   if(!confirm('Contacts are logged under '+n+', so it can\'t be fully deleted without affecting them.\n\nHide it instead? It will disappear from the Log, Edit and Import location lists, but its logged contacts keep working normally.'))return;
+   ARCHIVED[n]=1;storeArchived();
+   for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
+   $('loc').onchange();
+   if(window.__refreshImportLocs)window.__refreshImportLocs();
+   return say('Hidden. '+n+' is out of the lists, but its contacts are untouched.',1);
+  }
   if(!confirm('Delete location '+n+'?'))return;
-  delete CUSTOM[n];delete LOCATIONS[n];store();fillDel();
+  delete CUSTOM[n];delete LOCATIONS[n];
+  if(ARCHIVED[n]){delete ARCHIVED[n];storeArchived();}
+  store();fillDel();
   for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
   $('loc').onchange();
   if(window.__refreshImportLocs)window.__refreshImportLocs();
@@ -733,17 +758,22 @@ $('markok').onclick=()=>{
  $('pdball').onclick=()=>{
   const names=Object.keys(CUSTOM);
   if(!names.length)return say('No saved locations to delete.');
-  const inUse=names.filter(n=>LOG.some(q=>q.loc===n));
-  const removable=names.filter(n=>!inUse.includes(n));
-  if(!removable.length)return say('Every saved location has contacts logged under it, so none can be deleted.');
+  const inUse=names.filter(n=>LOG.some(q=>q.loc===n)&&!ARCHIVED[n]);
+  const removable=names.filter(n=>!LOG.some(q=>q.loc===n));
+  if(!removable.length&&!inUse.length)return say('Every saved location still in use is already hidden.');
   let warn='Delete '+removable.length+' saved location'+(removable.length===1?'':'s')+'?';
-  if(inUse.length)warn+=' ('+inUse.length+' kept because contacts use '+(inUse.length===1?'it':'them')+'.)';
+  if(inUse.length)warn+=' ('+inUse.length+' in use will be hidden instead of deleted, so '+(inUse.length===1?'its':'their')+' contacts keep working.)';
   if(!confirm(warn))return;
   for(const n of removable){
    delete CUSTOM[n];delete LOCATIONS[n];
+   if(ARCHIVED[n])delete ARCHIVED[n];
    for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
   }
-  store();fillDel();
+  for(const n of inUse){
+   ARCHIVED[n]=1;
+   for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
+  }
+  store();storeArchived();fillDel();
   $('loc').onchange();
   // Clear the Add-location boxes too, so nothing stale from a deleted
   // location is left showing above.
@@ -752,7 +782,7 @@ $('markok').onclick=()=>{
   const np=$('ulc_newpark');if(np){np.value='';np.dataset.auto='';}
   if(window.__refreshImportLocs)window.__refreshImportLocs();
   let done='Deleted '+removable.length+' location'+(removable.length===1?'':'s')+'.';
-  if(inUse.length)done+=' Kept '+inUse.length+' that still have contacts.';
+  if(inUse.length)done+=' Hid '+inUse.length+' that still have contacts -- those contacts still work, the location is just out of the lists now.';
   say(done,1);
  };
 })();
@@ -1489,8 +1519,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  $('v-set').appendChild(card);
  function fillLocs(){
   const keep=$('impl').value;
-  $('impl').innerHTML=Object.keys(LOCATIONS).map(n=>'<option>'+esc(n)+'</option>').join('');
-  if(keep&&LOCATIONS[keep])$('impl').value=keep;
+  const names=Object.keys(LOCATIONS).filter(n=>!(window.__isArchivedLoc&&window.__isArchivedLoc(n)));
+  $('impl').innerHTML=names.map(n=>'<option>'+esc(n)+'</option>').join('');
+  if(keep&&LOCATIONS[keep]&&!(window.__isArchivedLoc&&window.__isArchivedLoc(keep)))$('impl').value=keep;
  }
  fillLocs();
  // Exposed so the Add/Delete-location handlers (a separate script block) can
