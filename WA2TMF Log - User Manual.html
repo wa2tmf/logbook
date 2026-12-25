@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WA2TMF Log - User Manual</title>
+<style>
+ body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 80px;color:#1a1a1a;line-height:1.5;background:#fafafa}
+ h1{font-size:1.6em;color:#13395e;margin-bottom:0}
+ .sub{color:#555;margin-top:4px;margin-bottom:28px}
+ h2{font-size:1.25em;color:#13395e;border-bottom:2px solid #1a5fb4;padding-bottom:4px;margin-top:40px}
+ h3{font-size:1.05em;color:#1a5fb4;margin-top:22px;margin-bottom:6px}
+ .card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 18px;margin:14px 0}
+ .tip{background:#eef6ff;border-left:4px solid #1a5fb4;padding:10px 14px;border-radius:4px;margin:14px 0}
+ .warn{background:#fff6e6;border-left:4px solid #d08700;padding:10px 14px;border-radius:4px;margin:14px 0}
+ code{background:#eee;padding:1px 6px;border-radius:4px;font-size:0.95em}
+ ul{padding-left:22px}
+ li{margin:6px 0}
+ .toc{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 20px}
+ .toc a{color:#1a5fb4;text-decoration:none}
+ .toc a:hover{text-decoration:underline}
+ .step{font-weight:600;color:#13395e}
+ table{border-collapse:collapse;width:100%;margin:10px 0}
+ td,th{border:1px solid #ddd;padding:6px 10px;text-align:left;font-size:0.95em}
+ th{background:#f0f4f8}
+ footer{margin-top:50px;color:#888;font-size:0.9em;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>WA2TMF Log</h1>
+<div class="sub">User manual — last updated December 24, 2026</div>
+
+<div class="toc">
+<strong>Contents</strong>
+<ul>
+ <li><a href="#overview">Overview</a></li>
+ <li><a href="#log">Log tab</a></li>
+ <li><a href="#logbook">Logbook tab</a></li>
+ <li><a href="#sync">Sync tab (backups, LoTW, imports)</a></li>
+ <li><a href="#settings">Settings tab</a></li>
+ <li><a href="#map">Map tab</a></li>
+ <li><a href="#spots">Spots tab</a></li>
+ <li><a href="#tips">Tips &amp; troubleshooting</a></li>
+</ul>
+</div>
+
+<h2 id="overview">Overview</h2>
+<p>WA2TMF Log is your personal logbook app. It lives in a web page — nothing to install — and works on your phone or your laptop. It keeps track of every contact you make, and has extra help built in for activating POTA parks (Parks on the Air): it can find the nearest parks, give you directions, and build the file you need to submit an activation.</p>
+<p>The app has six tabs across the bottom of the screen: <strong>Log, Logbook, Sync, Settings, Map, Spots.</strong> This manual covers each one, plus a few common questions at the end.</p>
+
+<div class="tip">
+ <strong>A few terms used in this manual:</strong>
+ <ul>
+  <li><strong>LoTW</strong> — ARRL's Logbook of the World, the official way two stations confirm they made contact.</li>
+  <li><strong>ADIF</strong> — the standard file format logbooks use to save or exchange contacts.</li>
+  <li><strong>POTA</strong> — Parks on the Air, the program for activating (operating from) and hunting (contacting) parks.</li>
+  <li><strong>QRZ</strong> — a callsign lookup website; logging into it here lets the app fill in a station's details for you.</li>
+  <li><strong>Grid square</strong> — a short code (like <code>FN20QF</code>) that stands in for a location.</li>
+ </ul>
+</div>
+
+<h2 id="log">Log tab</h2>
+<p>This is where you log contacts as you make them. It shows your current station location at the top, and logging a contact automatically uses the callsign, grid, state, county, CQ zone, ITU zone and DXCC entity tied to whichever location is currently selected.</p>
+<div class="tip">When you save a new portable location in Settings, the Log tab automatically switches to logging from that new location — you don't need to do anything extra. If you tap Clear in Settings, the Log tab's station location does <em>not</em> change, so you can clear the Add-location form without disturbing what you're actively logging under.</div>
+
+<h2 id="logbook">Logbook tab</h2>
+<p>Shows every contact you've logged, in a scrollable table with 15 columns (date, UTC, call, band, mode, and so on). It's wide on purpose — scroll sideways to see it all. This is intentionally left as-is; it's a lot of information worth keeping visible rather than condensing.</p>
+
+<h2 id="sync">Sync tab</h2>
+<p>This tab handles getting your log out to LoTW, and backing up or restoring your data.</p>
+
+<h3>LoTW signing and upload</h3>
+<div class="card">
+ <ul>
+  <li><strong>Sign unsent contacts and save .tq8</strong> — signs contacts you haven't sent yet and saves the signed file.</li>
+  <li><strong>Open the LoTW upload page</strong> — takes you to ARRL's site to upload that file.</li>
+  <li><strong>LoTW accepted them: mark as sent</strong> — tap this after a successful upload, so those contacts aren't offered again next time.</li>
+  <li><strong>Forget this signing (clear)</strong> — undoes the "unsent" tracking if something went wrong before upload.</li>
+ </ul>
+</div>
+
+<h3>Import LoTW confirmations</h3>
+<div class="card">Lets you import a confirmation report from LoTW (the file LoTW gives you showing which contacts the other station also logged) and mark those matching contacts as confirmed.</div>
+
+<h3>Backup</h3>
+<div class="card">
+ <p>One Backup card now replaces what used to be four separate buttons. To make a backup:</p>
+ <ol>
+  <li>(Optional) Type a file name, or leave it blank for an automatic name.</li>
+  <li>Choose a location from the dropdown — <strong>All locations</strong> backs up everything; choosing one specific location backs up only contacts logged from that location.</li>
+  <li>Choose <strong>Full backup</strong> (every contact, regardless of location filter above) or <strong>Last session</strong> (only contacts logged since your last backup).</li>
+  <li>Choose <strong>To Mac</strong> or <strong>To iPhone</strong>.</li>
+  <li>Tap <strong>Backup</strong>.</li>
+ </ol>
+ <p>On iPhone, this opens the normal "save/share" screen so you can save the file wherever you like (the Files app, for example). When it's done, a message appears below the button confirming it — it now says <strong>"Backed up N contacts"</strong> (it used to say "Shared," which sounded like you were sharing with another person).</p>
+ <div class="tip">
+  <strong>Full backup</strong> always saves <em>every</em> contact, no matter what you picked in the location dropdown — so a Full backup is always complete.<br><br>
+  <strong>Last session</strong> only saves contacts logged since your last backup. If you leave the location dropdown on "All locations" when you do this, the app remembers where it left off, so next time it only grabs what's new since then. If you narrow it to one location, it does <em>not</em> move that marker — this keeps things safe so a later backup of a different location won't accidentally skip contacts.
+ </div>
+ <p><strong>Redo last session</strong> — if a "Last session" backup didn't actually make it off your phone or laptop, tap this to back out that marker and run the backup again.</p>
+ <p><strong>Clear message</strong> — just clears the confirmation text under the button.</p>
+</div>
+
+<h3>Import contacts</h3>
+<div class="card">Lets you pick a station location to apply to imported contacts that don't already specify one, with an option to mark them as already sent to LoTW. Useful for bringing in contacts logged elsewhere.</div>
+
+<h3>POTA export</h3>
+<div class="card">Pick a day (UTC) and tap <strong>Export POTA log for that day</strong> to get a file formatted for POTA activation submission.</div>
+
+<h2 id="settings">Settings tab</h2>
+<p>This is where you manage station locations — especially portable/POTA locations — plus your callsign/QRZ login and certificate unlocking.</p>
+
+<h3>Certificates and QRZ login (now collapsible)</h3>
+<div class="card">
+ <p>Since these are each really only set up once, both cards now start <strong>collapsed</strong> to just their heading (<strong>Certificates</strong>, <strong>QRZ</strong>). This is just a visual change — nothing about how they work was touched. To get to them:</p>
+ <p class="step">Tap the heading to open the card back up. Tap it again to collapse it.</p>
+ <p>Once open, everything inside works exactly as it always has:</p>
+ <ul>
+  <li><strong>Certificates</strong> — tap <strong>Choose File</strong> and pick your .p12 certificate, enter its password (leave blank if it has none), then tap <strong>Unlock certificate</strong>. This is what lets the app sign contacts in your name — nothing can be sent to LoTW until it's unlocked. If you ever want to remove a saved certificate from the device, there's a <strong>Forget saved certificates</strong> option — your original .p12 file itself is never touched.</li>
+  <li><strong>QRZ</strong> — enter your <strong>QRZ username</strong> and <strong>QRZ password</strong>. This lets the Log tab automatically fill in a station's name, address and grid instead of you typing it in. It's saved on this device and used automatically from then on; there's a <strong>Forget QRZ password</strong> option if you want to clear it.</li>
+ </ul>
+ <p>You only need to open these cards again if you're setting up on a new device or changing a saved credential — day to day, leaving them collapsed is the point.</p>
+</div>
+
+<h3>Add a portable location</h3>
+<div class="card">
+ <p>Fill in Name, Call, Grid, State, County, CQ zone, ITU zone, DXCC, then tap <strong>Save location</strong>.</p>
+ <p><strong>What happens when you save:</strong> the new location is added to your saved-locations list, and the <strong>Log tab automatically switches to logging from that new location</strong> right away — you don't need to go pick it from a dropdown yourself. Settings shows a message confirming this, something like "Saved. The Log screen now logs from US-1903."</p>
+ <p><strong>Name box:</strong> typing forces the letters to uppercase automatically as you type (so <code>us1903</code> becomes <code>US1903</code> without you needing to hold Shift).</p>
+ <p><strong>Typing a park reference directly:</strong> if you already know the park reference (like <code>US-1903</code>) and type the whole thing into the Name box or the park-number box, the app looks it up for you and fills in Grid/State/County automatically — you don't need to tap "Use my location" first.</p>
+ <p><strong>Clear button:</strong> empties this whole form (Name, Grid, State, County, zones, DXCC) back to its defaults, and also clears the nearby-parks list below it, so you're ready to start fresh with a different location. Clearing this form does <em>not</em> change what the Log tab is currently using — if you're in the middle of an activation, tapping Clear here won't knock you off the location you're logging under.</p>
+</div>
+
+<h3>Use my location (nearby POTA parks)</h3>
+<div class="card">
+ <p>Tapping <strong>Use my location</strong> does two things: it fills in your Grid/State/County from your phone's GPS, and it shows a list of the <strong>5 nearest POTA parks</strong>, each with its distance in miles and nearest city, plus a <strong>Directions</strong> link that opens Apple Maps with a route to that park.</p>
+ <p>Tap a park in the list to select it: it fills the Name box with that park's reference (without overwriting a name you've already typed), and fills Grid/State/County to match — even if you'd previously cleared those fields or tapped a different park first.</p>
+ <div class="tip">Tapping <strong>Clear</strong> empties the form fields and also removes the nearby-parks list, so you get a clean slate.</div>
+</div>
+
+<h3>Delete saved locations</h3>
+<div class="card">
+ <ul>
+  <li><strong>Delete selected</strong> — deletes the one location picked in the dropdown, unless contacts are logged under it.</li>
+  <li><strong>Delete all saved locations</strong> — deletes every saved location in one tap, except any that still have contacts logged under them (those are kept automatically, and you're told how many were kept).</li>
+ </ul>
+</div>
+
+<h2 id="map">Map tab</h2>
+<p>Shows your logged contacts plotted on a map.</p>
+
+<h2 id="spots">Spots tab</h2>
+<p>Shows POTA spots so you can see what's currently being activated.</p>
+
+<h2 id="tips">Tips &amp; troubleshooting</h2>
+
+<h3>Returning from Apple Maps after tapping Directions</h3>
+<div class="tip">
+ <p>After tapping <strong>Directions</strong> on a nearby park, Apple Maps opens to show the route. To get back to the logger:</p>
+ <p class="step">Tap the small back arrow in the top-left corner of the Maps screen.</p>
+ <p>This is the simplest, most reliable way back. Using the iPhone app-switcher (swipe up and pause) also works but can be fiddly — the back arrow is the recommended method.</p>
+</div>
+
+<h3>After reloading the app</h3>
+<div class="warn">If you've just uploaded a new version to GitHub, give it a minute or two, then reload the page using the version-number address bar that ends in something like <code>?v=22</code>, bumping the number each time, so your phone/browser doesn't show you a cached, older copy.</div>
+
+<h3>"Fill in every box" message when saving a location</h3>
+<p>This means one of the required fields (state, county, CQ zone, ITU zone, or DXCC) is empty. Tap "Use my location" or type a park reference to auto-fill them, or fill the box it's complaining about by hand.</p>
+
+<footer>Built for WA2TMF — this manual will be updated as new features are added.</footer>
+
+</body>
+</html>
