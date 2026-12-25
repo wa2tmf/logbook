@@ -1507,19 +1507,89 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(!$('padd'))return;
  const b=document.createElement('button');b.id='pgeo';b.type='button';b.textContent='Use my location';
  $('pn').previousElementSibling.before(b);
+ const parkList=document.createElement('div');parkList.id='pgeolist';parkList.style.marginTop='6px';
+ b.after(parkList);
  function say(t,good){const m=$('pmsg');m.className=good?'ok':'bad';m.textContent=t;}
  function grid(lat,lon){
   lon+=180;lat+=90;
   const A=c=>String.fromCharCode(65+c);
   return A(Math.floor(lon/20))+A(Math.floor(lat/10))+Math.floor((lon%20)/2)+Math.floor(lat%10)+A(Math.floor((lon%2)*12))+A(Math.floor((lat%1)*24));
  }
+ function miles(lat1,lon1,lat2,lon2){
+  const R=3958.8,toRad=x=>x*Math.PI/180;
+  const dLat=toRad(lat2-lat1),dLon=toRad(lon2-lon1);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+ }
+ // Nearest POTA parks: unofficial POTA API, a bounding-box park search
+ // (see https://api.pota.app/park/grids/<minLat>/<minLon>/<maxLat>/<maxLon>/0),
+ // reverse-geocoded one at a time via Nominatim (OpenStreetMap) for a city
+ // name, spaced out to respect Nominatim's 1-request-per-second policy.
+ async function nearbyParks(lat,lon){
+  parkList.textContent='Looking up nearby parks...';
+  let top;
+  try{
+   const d=0.5;
+   const url='https://api.pota.app/park/grids/'+(lat-d)+'/'+(lon-d)+'/'+(lat+d)+'/'+(lon+d)+'/0';
+   const r=await fetch(url,{cache:'no-store'});
+   const j=await r.json();
+   const feats=(j&&j.features)||[];
+   const parks=feats.map(f=>{
+    const c=f.geometry&&f.geometry.coordinates;
+    const p=f.properties||{};
+    if(!c||!p.reference)return null;
+    return{ref:p.reference,name:p.name||'',lat:c[1],lon:c[0],mi:miles(lat,lon,c[1],c[0])};
+   }).filter(Boolean);
+   parks.sort((a,b)=>a.mi-b.mi);
+   top=parks.slice(0,5);
+  }catch(e){
+   parkList.textContent='Could not look up nearby parks (no network, or the POTA site is unreachable).';
+   return;
+  }
+  if(!top.length){parkList.textContent='No POTA parks found within about 35 miles.';return;}
+  parkList.innerHTML='';
+  const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap one to use it):';hdr.style.fontWeight='bold';hdr.style.marginBottom='4px';
+  parkList.appendChild(hdr);
+  const rows=top.map(pk=>{
+   const row=document.createElement('button');row.type='button';
+   row.style.cssText='display:block;width:100%;text-align:left;margin:3px 0;padding:6px;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
+   row.textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi';
+   row.onclick=()=>{
+    const pnf=$('pn');
+    if(pnf && !pnf.value.trim()){
+     pnf.value=pk.ref;
+     pnf.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    const np=$('ulc_newpark');
+    if(np){np.value=pk.ref;np.dataset.auto='';}
+    rows.forEach(x=>x.style.background='#fff');
+    row.style.background='#dbe9fb';
+   };
+   parkList.appendChild(row);
+   return row;
+  });
+  // Fill in each row's city in the background, one request per second.
+  for(let i=0;i<top.length;i++){
+   try{
+    const pk=top[i];
+    const gr=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&lat='+pk.lat+'&lon='+pk.lon,{cache:'no-store'});
+    const gj=await gr.json();
+    const a=gj&&gj.address||{};
+    const city=a.city||a.town||a.village||a.hamlet||a.county||'';
+    if(city)rows[i].textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi \u2014 near '+city;
+   }catch(e){/* leave the row without a city */}
+   if(i<top.length-1)await new Promise(res=>setTimeout(res,1100));
+  }
+ }
  b.onclick=()=>{
   if(!navigator.geolocation){say('This browser cannot give a location.');return;}
   say('Finding your position...',1);
+  parkList.textContent='';
   navigator.geolocation.getCurrentPosition(async p=>{
    const lat=p.coords.latitude,lon=p.coords.longitude;
    $('pg').value=grid(lat,lon);
    let msg='Grid '+$('pg').value+' filled in.';
+   nearbyParks(lat,lon);
    try{
     const r=await fetch('https://geo.fcc.gov/api/census/block/find?format=json&latitude='+lat+'&longitude='+lon,{cache:'no-store'});
     const d=await r.json();
