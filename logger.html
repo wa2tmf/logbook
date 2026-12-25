@@ -621,7 +621,10 @@ $('markok').onclick=()=>{
   if(!s)return;
   view('log');
   $('call').value=s.call.toUpperCase();
-  $('freq').value=s.mhz.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  // Keep the standard 3-decimal ham notation (18.130, not 18.13) -- only
+  // drop the 4th decimal digit when it's a trailing zero, never any of the
+  // first 3, which the old blanket "strip all trailing zeros" regex did.
+  {let fv=s.mhz.toFixed(4);if(fv.endsWith('0'))fv=fv.slice(0,-1);$('freq').value=fv;}
   $('band').value=bandOf(s.mhz);
   const mm=({USB:'SSB',LSB:'SSB'}[s.mode])||s.mode;
   if(MODES.indexOf(mm)>=0)$('mode').value=mm;
@@ -1327,7 +1330,10 @@ function bkCustomName(){
   const s=DX[parseInt(tr.getAttribute('data-k'))];if(!s)return;
   view('log');
   $('call').value=s.call.toUpperCase();
-  $('freq').value=s.mhz.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  // Keep the standard 3-decimal ham notation (18.130, not 18.13) -- only
+  // drop the 4th decimal digit when it's a trailing zero, never any of the
+  // first 3, which the old blanket "strip all trailing zeros" regex did.
+  {let fv=s.mhz.toFixed(4);if(fv.endsWith('0'))fv=fv.slice(0,-1);$('freq').value=fv;}
   $('band').value=bandOf(s.mhz);
   // DX cluster spots don't carry a mode field the way POTA spots do, but the
   // comment sometimes names one (e.g. "FT8", "CW"). Use that when present;
