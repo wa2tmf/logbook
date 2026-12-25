@@ -3878,6 +3878,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Tap <b>Clear</b> to dismiss the import status note once you've seen it.</li>
 </ol>
 </div>
+
+<div class="help-box">
+<h3>POTA export</h3>
+<p><b>What it's for:</b> Builds the file POTA wants for crediting an activation, and gets you to their site to turn it in.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Pick the <b>day (UTC)</b> you activated.</li>
+<li>Tap <b>Export POTA log for that day</b> to get the file.</li>
+<li>Tap <b>Open POTA website</b> to go straight to POTA's log upload page and submit it \u2014 you sign in there yourself; the app doesn't store your POTA login.</li>
+</ol>
+</div>
 </div>
 
 <div class="help-sec">
@@ -3929,7 +3940,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>How it's done:</b></p>
 <ol>
 <li>Tap <b>Save location</b> to store what you just filled in above \u2014 the Log tab automatically switches to logging from this new location right away, so there's nothing extra to do before you start.</li>
-<li>To remove one, choose it and tap <b>Delete selected</b>.</li>
+<li>To remove one, choose it and tap <b>Delete selected</b> \u2014 if that location had a park reference showing in Spot myself on POTA, it's cleared out automatically so it can't be left there by mistake.</li>
 <li>To clear out every saved location at once, tap <b>Delete all saved locations</b> \u2014 any location that still has contacts logged under it is automatically kept, and the app tells you how many were kept.</li>
 <li>Tap <b>Export locations</b> to save your whole list as a file \u2014 useful before switching devices.</li>
 <li>Tap <b>Import locations</b> to bring that file back in.</li>
@@ -4001,7 +4012,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <ol>
 <li>Set the <b>band</b> filter as you like.</li>
 <li>Tap <b>Refresh DX spots</b>.</li>
-<li>Tap any spot in the table to fill in the callsign on the Log tab, the same as a POTA/SOTA spot.</li>
+<li>Tap any spot in the table to fill in the callsign, frequency, and band on the Log tab, the same as a POTA/SOTA spot. Unlike a POTA/SOTA spot, a DX cluster spot doesn't say what mode the station is using \u2014 the app reads the spotter's comment for a clue (like \"CW\" or \"FT8\") and fills that in if it finds one, or sets mode to SSB if it doesn't, so you're never left with a leftover mode from a spot you tapped earlier. You can always change it by hand afterward.</li>
 </ol>
 </div>
 </div>
@@ -4038,7 +4049,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1 \u00b7 December 24, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 2 \u00b7 December 25, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
