@@ -1595,8 +1595,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap one to use it):';hdr.style.fontWeight='bold';hdr.style.marginBottom='4px';
   parkList.appendChild(hdr);
   const rows=top.map(pk=>{
+   const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:4px;margin:3px 0';
    const row=document.createElement('button');row.type='button';
-   row.style.cssText='display:block;width:100%;text-align:left;margin:3px 0;padding:6px;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
+   row.style.cssText='flex:1;min-width:0;text-align:left;padding:6px;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
    row.textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi';
    row.onclick=()=>{
     const pnf=$('pn');
@@ -1612,7 +1613,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     rows.forEach(x=>x.style.background='#fff');
     row.style.background='#dbe9fb';
    };
-   parkList.appendChild(row);
+   const dir=document.createElement('a');
+   dir.textContent='Directions';
+   dir.target='_blank';dir.rel='noopener';
+   dir.href='https://maps.apple.com/?daddr='+pk.lat+','+pk.lon;
+   dir.style.cssText='flex:0 0 auto;display:flex;align-items:center;padding:6px 8px;border:1px solid #1a5fb4;border-radius:4px;background:#eef4fc;color:#1a5fb4;text-decoration:none;font:inherit;font-size:0.9em';
+   wrap.append(row,dir);
+   parkList.appendChild(wrap);
    return row;
   });
   // Fill in each row's city in the background, one request per second.
