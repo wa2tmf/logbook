@@ -2371,13 +2371,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    n.nodeValue=n.nodeValue.replace(/\(\s*optional\s*\)/gi,'').replace(/\s{2,}/g,' ');
   }
  }
- function tick(){
-  fixLabels();
-  fixCertLines();
-  stripOptional();
-  requestAnimationFrame(tick);
- }
- tick();
+ function runAll(){fixLabels();fixCertLines();stripOptional();}
+ runAll();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;runAll();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2396,11 +2398,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     .replace(/\s{2,}/g,' ');
   }
  }
- function tick(){
-  stripOptional2();
-  requestAnimationFrame(tick);
- }
- tick();
+ stripOptional2();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;stripOptional2();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2507,12 +2512,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    },400);
   },false);
  }
- function tick(){
-  ensureFields();
-  wireIntercept();
-  requestAnimationFrame(tick);
- }
- tick();
+ function runAll(){ensureFields();wireIntercept();}
+ runAll();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;runAll();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2529,11 +2537,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
   }
  }
- function tick(){
-  fixLabel();
-  requestAnimationFrame(tick);
- }
- tick();
+ fixLabel();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;fixLabel();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2552,11 +2563,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     .replace(/\s{2,}/g,' ');
   }
  }
- function tick(){
-  stripOptional3();
-  requestAnimationFrame(tick);
- }
- tick();
+ stripOptional3();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;stripOptional3();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2577,11 +2591,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
   }
  }
- function tick(){
-  removeEmptyBackup();
-  requestAnimationFrame(tick);
- }
- tick();
+ removeEmptyBackup();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;removeEmptyBackup();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script><script>
 (function(){
@@ -2601,11 +2618,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
   }
  }
- function tick(){
-  removeEmptyBackup();
-  requestAnimationFrame(tick);
- }
- tick();
+ removeEmptyBackup();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;removeEmptyBackup();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2623,11 +2643,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
   }
  }
- function tick(){
-  removeTitle();
-  requestAnimationFrame(tick);
- }
- tick();
+ removeTitle();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;removeTitle();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2651,11 +2674,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
   }
  }
- function tick(){
-  matchTitleStyle();
-  requestAnimationFrame(tick);
- }
- tick();
+ matchTitleStyle();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;matchTitleStyle();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
@@ -2759,11 +2785,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
   }
  }
- function tick(){
-  matchAddLabel();
-  requestAnimationFrame(tick);
- }
- tick();
+ matchAddLabel();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;matchAddLabel();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 <script>
