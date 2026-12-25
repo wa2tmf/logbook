@@ -1278,7 +1278,7 @@ function bkCustomName(){
   if(!list.length){m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(kind),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});m.textContent='Shared '+list.length+' contacts.';}catch(e){}
+   try{await navigator.share({files:[f]});m.textContent='Backed up '+list.length+' contacts.';}catch(e){}
   }else toMac(kind);
  }
  $('bf1').onclick=()=>toMac('full');
@@ -3230,7 +3230,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});if(m)m.textContent='Shared '+list.length+' contacts.';}catch(e){}
+   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts.';}catch(e){}
   }else toMac();
  }
  const b1=document.getElementById('bs1'),b2=document.getElementById('bs2');
@@ -3274,7 +3274,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});if(m)m.textContent='Shared '+list.length+' contacts.';}catch(e){}
+   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts.';}catch(e){}
   }else{toMac();return;}
   setBookmark(Date.now());
  }
@@ -4157,7 +4157,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});if(m)m.textContent='Shared '+list.length+' contacts'+labelSuffix()+'.';}catch(e){}
+   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts'+labelSuffix()+'.';}catch(e){}
   }else{toMac();return;}
   maybeAdvance();
  }
