@@ -2600,33 +2600,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  });
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
-</script><script>
-(function(){
- function removeEmptyBackup(){
-  const vset=document.getElementById('v-set');
-  if(!vset)return;
-  const all=vset.querySelectorAll('*');
-  for(const el of all){
-   if(el.children.length>0)continue;
-   if(el.textContent.trim()==='Backup'){
-    const box=el.closest('.card')||el.parentElement;
-    if(box && box.textContent.trim()==='Backup'){
-     box.remove();
-    }else{
-     el.remove();
-    }
-   }
-  }
- }
- removeEmptyBackup();
- let pending=false;
- const obs=new MutationObserver(function(){
-  if(pending)return;
-  pending=true;
-  setTimeout(function(){pending=false;removeEmptyBackup();},150);
- });
- obs.observe(document.body,{childList:true,subtree:true,characterData:true});
-})();
 </script>
 <script>
 (function(){
@@ -4357,7 +4330,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const card=document.createElement('div');card.className='card';card.id='potacard';
   card.innerHTML='<b>POTA export</b>'+
    '<label>Day (UTC)</label><input id=potaday type=date>'+
-   '<button id=potaexp>Export POTA log for that day</button><div id=potamsg></div>';
+   '<button id=potaexp>Export POTA log for that day</button><div id=potamsg></div>'+
+   '<a id=potasite href="https://pota.app/#/user/logs" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;padding:9px;background:#eee;border-radius:6px;color:#222;text-decoration:none;font-weight:bold">Open POTA website</a>';
   if(bk4&&bk4.nextSibling)bk4.parentElement.insertBefore(card,bk4.nextSibling);
   else syncHost.appendChild(card);
   document.getElementById('potaday').value=new Date().toISOString().slice(0,10);
