@@ -4395,12 +4395,47 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    // keep typing (so "US-130" updates to "US-1300" rather than freezing
    // after the first match), but stops following along the moment you type
    // into the park number box yourself.
+   // Typing a complete park number (whether via the Name box above or
+   // directly in this box) looks that one park up by itself -- its own
+   // fetch, independent of the "Use my location" lookup, since that
+   // lookup's helpers are scoped to a different script block.
+   function ulcGrid(lat,lon){
+    lon+=180;lat+=90;
+    const A=c=>String.fromCharCode(65+c);
+    return A(Math.floor(lon/20))+A(Math.floor(lat/10))+Math.floor((lon%20)/2)+Math.floor(lat%10)+A(Math.floor((lon%2)*12))+A(Math.floor((lat%1)*24));
+   }
+   let ulcLookupTimer=null;
+   function maybeLookupPark(){
+    clearTimeout(ulcLookupTimer);
+    const ref=inp.value.trim().toUpperCase();
+    if(!/^[A-Z]{1,3}-\d{3,6}$/.test(ref))return;
+    const pgf=document.getElementById('pg'),psf=document.getElementById('ps'),pyf=document.getElementById('py');
+    if((pgf&&pgf.value.trim())&&(psf&&psf.value.trim())&&(pyf&&pyf.value.trim()))return;
+    ulcLookupTimer=setTimeout(async()=>{
+     if(inp.value.trim().toUpperCase()!==ref)return;
+     try{
+      const r=await fetch('https://api.pota.app/park/'+ref,{cache:'no-store'});
+      const d=await r.json();
+      const lat=d&&d.latitude,lon=d&&d.longitude;
+      if(typeof lat!=='number'||typeof lon!=='number')return;
+      if(pgf&&!pgf.value.trim())pgf.value=ulcGrid(lat,lon);
+      if((psf&&!psf.value.trim())||(pyf&&!pyf.value.trim())){
+       const fr=await fetch('https://geo.fcc.gov/api/census/block/find?format=json&latitude='+lat+'&longitude='+lon,{cache:'no-store'});
+       const fd=await fr.json();
+       const cn=fd.County&&fd.County.name?String(fd.County.name).replace(' County',''):'';
+       const sc=fd.State&&fd.State.code?fd.State.code:'';
+       if(sc&&psf&&!psf.value.trim())psf.value=sc;
+       if(cn&&pyf&&!pyf.value.trim())pyf.value=cn;
+      }
+     }catch(e){/* no network, or the park wasn't found -- leave the boxes for the user to fill by hand */}
+    },700);
+   }
    if(pnField){
-    inp.addEventListener('input',()=>{inp.dataset.auto='';});
+    inp.addEventListener('input',()=>{inp.dataset.auto='';maybeLookupPark();});
     pnField.addEventListener('input',()=>{
      if(inp.value.trim() && inp.dataset.auto!=='1')return;
      const v=pnField.value.trim().toUpperCase();
-     if(/^[A-Z]{1,3}-\d{3,6}$/.test(v)){inp.value=v;inp.dataset.auto='1';}
+     if(/^[A-Z]{1,3}-\d{3,6}$/.test(v)){inp.value=v;inp.dataset.auto='1';maybeLookupPark();}
      else if(inp.dataset.auto==='1'){inp.value='';}
     });
    }
@@ -4426,6 +4461,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if(saveClrBtn&&saveClrBtn.onclick)saveClrBtn.onclick();
    if(spotClrBtn&&spotClrBtn.onclick)spotClrBtn.onclick();
    const np=document.getElementById('ulc_newpark');if(np)np.value='';
+   const pl=document.getElementById('pgeolist');if(pl)pl.innerHTML='';
   };
   paddClrBtn.dataset.ulcCombined='1';
  }
