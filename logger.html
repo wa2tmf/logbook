@@ -4530,7 +4530,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const locSel=document.getElementById('loc');
   if(!sprf||!locSel)return;
   const L=LOCATIONS[locSel.value];
+  // Clear the field when the now-current location has no park number of its
+  // own, not just fill it in when one is present -- otherwise a park
+  // reference left over from a previous location (or one just deleted)
+  // lingers here instead of being replaced or emptied.
   if(L&&L.park)sprf.value=L.park;
+  else sprf.value='';
  }
  syncSpotPark();
  const locSel2=document.getElementById('loc');
