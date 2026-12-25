@@ -4672,3 +4672,37 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
 })();
 </script>
+<script>
+(function(){
+ // A one-tap way to wipe the whole logbook (all logged contacts), for
+ // starting fresh after test/beta data. Does NOT touch saved locations,
+ // certificates, or the QRZ login -- those stay put. Placed next to
+ // "Delete all saved locations" since it's the same kind of danger-zone
+ // cleanup action.
+ const pdballBtn=document.getElementById('pdball');
+ if(!pdballBtn||document.getElementById('clearlog'))return;
+ const br=document.createElement('br');
+ const warn=document.createElement('div');
+ warn.textContent='Warning: deletes every logged contact in the whole logbook. Cannot be undone.';
+ warn.style.cssText='color:#b00020;font-weight:bold;margin-top:10px;font-size:13px';
+ const btn=document.createElement('button');
+ btn.id='clearlog';btn.type='button';btn.textContent='Clear entire logbook';
+ btn.style.cssText='margin-top:6px;background:#b00020;color:#fff;border:none;border-radius:6px;padding:8px 12px';
+ pdballBtn.parentElement.appendChild(br);
+ pdballBtn.parentElement.appendChild(warn);
+ pdballBtn.parentElement.appendChild(btn);
+ const msg=document.getElementById('pmsg');
+ function say(t,good){if(!msg)return;msg.className=good?'ok':'bad';msg.textContent=t;}
+ btn.onclick=()=>{
+  if(!LOG.length)return say('The logbook is already empty.');
+  if(!confirm('Delete all '+LOG.length+' logged contact'+(LOG.length===1?'':'s')+'? This cannot be undone, and nothing is backed up by this button -- back up first if you want to keep a copy.'))return;
+  const n=LOG.length;
+  LOG.length=0;
+  persist();
+  try{localStorage.setItem('logExtra','{}');}catch(e){}
+  if(typeof renderRecent==='function')try{renderRecent();}catch(e){}
+  if(typeof render==='function')try{render();}catch(e){}
+  say('Cleared '+n+' contact'+(n===1?'':'s')+' from the logbook.',1);
+ };
+})();
+</script>
