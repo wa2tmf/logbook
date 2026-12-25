@@ -738,13 +738,13 @@ $('markok').onclick=()=>{
   const n=$('pdel').value;
   if(!n)return say('Nothing to delete.');
   if(LOG.some(q=>q.loc===n)){
-   if(ARCHIVED[n])return say('Already hidden from the lists. It stays saved because contacts are still logged under it -- clear or move those first to delete it for real.');
-   if(!confirm('Can\'t delete '+n+' -- contacts are logged under it.\n\nHide it instead? It disappears from your lists; your logbook stays untouched.'))return;
+   if(ARCHIVED[n])return say('Already removed. Your logbook is unchanged.');
+   if(!confirm('Remove '+n+' from your lists? Your logbook won\'t change.'))return;
    ARCHIVED[n]=1;storeArchived();
    for(const id of ['loc','e_loc'])Array.from($(id).options).forEach(o=>{if(o.textContent===n)o.remove();});
    $('loc').onchange();
    if(window.__refreshImportLocs)window.__refreshImportLocs();
-   return say('Hidden. '+n+' is out of the lists, but its contacts are untouched.',1);
+   return say(n+' removed from your lists. Your logbook is unchanged.',1);
   }
   if(!confirm('Delete location '+n+'?'))return;
   delete CUSTOM[n];delete LOCATIONS[n];
@@ -760,9 +760,9 @@ $('markok').onclick=()=>{
   if(!names.length)return say('No saved locations to delete.');
   const inUse=names.filter(n=>LOG.some(q=>q.loc===n)&&!ARCHIVED[n]);
   const removable=names.filter(n=>!LOG.some(q=>q.loc===n));
-  if(!removable.length&&!inUse.length)return say('Every saved location still in use is already hidden.');
+  if(!removable.length&&!inUse.length)return say('Every saved location still in use is already removed from the lists.');
   let warn='Delete '+removable.length+' saved location'+(removable.length===1?'':'s')+'?';
-  if(inUse.length)warn+=' ('+inUse.length+' in use will be hidden instead of deleted, so '+(inUse.length===1?'its':'their')+' contacts keep working.)';
+  if(inUse.length)warn+=' ('+inUse.length+' in use will be removed from the lists instead, so '+(inUse.length===1?'its':'their')+' contacts keep working.)';
   if(!confirm(warn))return;
   for(const n of removable){
    delete CUSTOM[n];delete LOCATIONS[n];
@@ -782,7 +782,7 @@ $('markok').onclick=()=>{
   const np=$('ulc_newpark');if(np){np.value='';np.dataset.auto='';}
   if(window.__refreshImportLocs)window.__refreshImportLocs();
   let done='Deleted '+removable.length+' location'+(removable.length===1?'':'s')+'.';
-  if(inUse.length)done+=' Hid '+inUse.length+' that still have contacts -- those contacts still work, the location is just out of the lists now.';
+  if(inUse.length)done+=' Removed '+inUse.length+' from the lists that still have contacts -- those contacts still work, the location is just out of the lists now.';
   say(done,1);
  };
 })();
@@ -4030,7 +4030,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Tap <b>Import locations</b> to bring that file back in.</li>
 <li>Tap <b>Clear</b> to reset the box.</li>
 </ol>
-<p><b>If contacts are already logged under a location you're deleting:</b> it can't be erased outright \u2014 those contacts get their station callsign, grid and state from that saved location, so deleting it would blank that information out everywhere it was used, including in an export of a contact logged months ago. Instead it's <b>hidden</b>: it disappears from the Log, Edit and Import ADIF lists so you won't see it again day to day, but your logbook itself doesn't change \u2014 every contact already logged under it keeps working exactly as before. Typing that same location's name into "Add a portable location" again brings it right back.</p>
+<p><b>If contacts are already logged under a location you're deleting:</b> it's removed from the Log, Edit and Import ADIF lists so you won't see it again day to day, but your logbook itself doesn't change \u2014 every contact already logged under it keeps working exactly as before. Typing that same location's name into "Add a portable location" again brings it right back.</p>
 </div>
 
 <div class="help-box">
