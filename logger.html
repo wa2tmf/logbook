@@ -1576,7 +1576,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     const gj=await gr.json();
     const a=gj&&gj.address||{};
     const city=a.city||a.town||a.village||a.hamlet||a.county||'';
-    if(city)rows[i].textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi \u2014 near '+city;
+    if(city)rows[i].textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi \u2014 '+city;
    }catch(e){/* leave the row without a city */}
    if(i<top.length-1)await new Promise(res=>setTimeout(res,1100));
   }
