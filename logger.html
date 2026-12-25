@@ -4539,3 +4539,34 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // Collapse Certificates and QRZ closed by default in Settings, since both
+ // are typically set up once and then left alone -- this shortens the
+ // scroll to reach the portable-location boxes you use every time. This
+ // only toggles style.display on each box's EXISTING children; it moves
+ // nothing, wraps nothing new, and clears no element's innerHTML, so it
+ // can't collide with the boxing/unwrap scripts above that built these
+ // boxes in the first place.
+ function makeCollapsible(box,startOpen){
+  if(!box)return;
+  const head=box.firstElementChild;
+  if(!head||head.dataset.ulcCollapsible)return;
+  head.dataset.ulcCollapsible='1';
+  const label=head.textContent;
+  const kids=Array.from(box.children).filter(el=>el!==head);
+  if(!kids.length)return;
+  function setOpen(open){
+   kids.forEach(el=>{el.style.display=open?'':'none';});
+   head.textContent=(open?'\u25be ':'\u25b8 ')+label;
+  }
+  head.style.cursor='pointer';
+  head.addEventListener('click',()=>{
+   setOpen(kids[0].style.display==='none');
+  });
+  setOpen(startOpen);
+ }
+ makeCollapsible(document.querySelector('[data-certboxed]'),false);
+ makeCollapsible(document.querySelector('[data-qrzboxed-live]'),false);
+})();
+</script>
