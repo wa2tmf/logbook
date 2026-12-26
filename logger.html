@@ -4039,7 +4039,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <div class="help-box">
 <h3>Clear entire logbook</h3>
 <p><b>What it's for:</b> A one-tap way to wipe every logged contact in the whole logbook \u2014 not just one location's \u2014 for starting fresh after test or beta data. It does not touch saved locations, certificates, or your QRZ login.</p>
-<p><b>How it's done:</b> At the very bottom of Settings, below a red warning, tap <b>Clear entire logbook</b>. You'll be asked to confirm, with the exact number of contacts about to be deleted shown in the confirmation. Once confirmed, a message appears right under the button reading "Cleared N contacts from the logbook."</p>
+<p><b>How it's done:</b> At the very bottom of Settings, below a red warning, tap <b>Clear entire logbook</b>. You'll be asked to confirm, with the exact number of contacts about to be deleted shown in the confirmation. Once confirmed, a message appears right under the button reading "Logbook cleared. Removed N contacts."</p>
 <p><b>This cannot be undone,</b> and nothing is backed up automatically \u2014 back up first if you want to keep a copy before clearing.</p>
 </div>
 
@@ -4801,7 +4801,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   try{localStorage.setItem('logExtra','{}');}catch(e){}
   if(typeof renderRecent==='function')try{renderRecent();}catch(e){}
   if(typeof render==='function')try{render();}catch(e){}
-  say('Cleared '+n+' contact'+(n===1?'':'s')+' from the logbook.',1);
+  say('Logbook cleared. Removed '+n+' contact'+(n===1?'':'s')+'.',1);
  };
 })();
 </script>
