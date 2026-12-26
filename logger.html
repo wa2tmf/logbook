@@ -4029,20 +4029,16 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
 <div class="help-box">
 <h3>Import LoTW confirmations</h3>
-<p><b>What it's for:</b> Checks which contacts the other operators have confirmed, and highlights them yellow in the Logbook tab.</p>
-<p><b>How it's done, start to finish:</b></p>
+<p>Marks which contacts LoTW has confirmed, and turns those rows yellow in the Logbook.</p>
 <ol>
-<li>Log your contacts and, right here on Sync, <b>Sign unsent contacts and save .tq8</b>, then <b>Open the LoTW upload page</b> and upload that file \u2014 same as every session.</li>
-<li>Wait. A contact only becomes confirmed once the <i>other</i> station also uploads their side of it and it matches yours \u2014 hours to weeks, depending on them.</li>
-<li>Ready to check? Log into <b>lotw.arrl.org</b> on a browser (your LoTW username and password, not QRZ).</li>
-<li>Open the <b>Your QSOs</b> tab. Pick your callsign from the dropdown (not "any"), set a "QSLs received since" date if you only want recent ones.</li>
-<li>Download the report \u2014 an ADIF file of confirmed QSOs only, normally named <b>lotwreport.adi</b>, saved to your phone's usual downloads spot.</li>
-<li>Back here, tap <b>Choose File</b>, pick that downloaded file, then tap <b>Import report</b>.</li>
-<li>Matches by callsign, band, date, and mode. Matched contacts are marked confirmed.</li>
-<li>Go to <b>Logbook</b>: every contact that just got confirmed now has a pale yellow row, so confirmed contacts stand out without reading the LoTW column.</li>
-<li>Tap <b>Clear</b> to start over.</li>
+<li>Sign and upload as usual (Sign unsent contacts, then Open the LoTW upload page).</li>
+<li>Wait for the other station to upload their side \u2014 hours to weeks.</li>
+<li>Log into <b>lotw.arrl.org</b> \u2192 <b>Your QSOs</b> tab \u2192 pick your callsign \u2192 download the report (<b>lotwreport.adi</b>).</li>
+<li>Here, tap <b>Choose File</b>, pick it, tap <b>Import report</b>.</li>
+<li>Matched contacts (by call, band, date, mode) are marked confirmed and turn yellow in <b>Logbook</b>.</li>
+<li><b>Clear</b> to start over.</li>
 </ol>
-<p>Safe to repeat any time \u2014 each import only marks newly-confirmed contacts, so running it again later just catches the ones that came in since.</p>
+<p>Safe to re-run any time \u2014 only newly-confirmed contacts get marked.</p>
 </div>
 
 <div class="help-box">
@@ -4257,7 +4253,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 3 \u00b7 December 26, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 4 \u00b7 December 26, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
