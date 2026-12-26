@@ -3886,8 +3886,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Fill in frequency, mode, and signal reports, then tap <b>Log contact</b>.</li>
 <li>When you're done operating, go to <b>Sync</b> and tap <b>Sign unsent contacts and save .tq8</b>.</li>
 <li>Tap <b>Open the LoTW upload page</b> and upload the .tq8 file that was just saved.</li>
-<li>Still on <b>Sync</b>, under <b>Backup</b>, choose <b>Full backup</b> and your device, then tap <b>Backup</b> \u2014 do this at least once a session.</li>
-<li>Finish by choosing <b>Last session</b> and your device, then tapping <b>Backup</b> again \u2014 that marks the end of this session and the start of the next one, so do it every time, even if that's more than once a day.</li>
+<li>On <b>Sync</b>, under <b>Backup</b>, choose <b>Full backup</b> and your device, then tap <b>Backup</b>. Do this at least once a session.</li>
+<li>Choose <b>Last session</b> and your device, then tap <b>Backup</b> again. This marks the end of one session and the start of the next, so do it every time \u2014 even more than once a day.</li>
 </ol>
 <p>That's the daily loop. The sections below go into each tab in more detail \u2014 and if you'd rather jump straight to one, the search box at the top of this manual narrows it down as you type, or tap the magnifying glass beside it to run the search directly. Matches are highlighted right in the text, and Prev/Next buttons step you through every one, saying "End" once you've reached the last.</p>
 </div>
@@ -3980,15 +3980,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> A copy of your log kept outside the app, so a lost or damaged phone or Mac never means a lost logbook.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Above the choices, there's an optional <b>file name</b> box. Leave it blank and the app names the file automatically \u2014 with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it, so every file stays unique.</li>
-<li>Pick a <b>location</b> from the dropdown \u2014 <b>All locations</b> backs up everything; one specific location backs up only contacts logged from it.</li>
+<li>There's an optional <b>file name</b> box above the choices. Leave it blank and the app names the file automatically, with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it.</li>
+<li>Pick a <b>location</b> from the dropdown. <b>All locations</b> backs up everything; one specific location backs up only its own contacts.</li>
 <li>Pick <b>Full backup</b> or <b>Last session</b>, then pick <b>To Mac</b> or <b>To iPhone</b>, then tap the single <b>Backup</b> button.</li>
-<li><b>Full backup</b> saves your entire log, ignoring the location choice above \u2014 do this the first time, and every so often after.</li>
-<li><b>Last session</b> is quicker the rest of the time \u2014 it only saves what's changed since your last backup. If the location choice is <b>All locations</b> when you do this, it also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away, even if that happens several times in one day. Narrowed to one location, it doesn't move that marker.</li>
-<li>Picked <b>Last session</b> by mistake, or saved it and then spotted an error? Tap <b>Redo last session</b> right after \u2014 it puts the marker back to where it was before that backup, so the same contacts are included the next time you back up. Nothing is ever lost either way; every contact stays in your logbook regardless, this just affects which ones the next backup file picks up.</li>
+<li><b>Full backup</b> saves your entire log, ignoring the location choice above. Do this the first time, and every so often after.</li>
+<li><b>Last session</b> only saves what's changed since your last backup. If the location choice is <b>All locations</b>, it also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away \u2014 even if that happens several times in one day. Narrowed to one location, it doesn't move that marker.</li>
+<li>Tap <b>Redo last session</b> if you picked <b>Last session</b> by mistake, or spotted an error right after saving it. It puts the marker back to where it was before that backup, so the same contacts are included next time. Every contact stays in your logbook either way \u2014 this only affects which ones the next backup file picks up.</li>
 <li>When it finishes, the message below the button confirms it, such as \"Backed up 6 contacts.\"</li>
-<li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first (as above), then copy that file over \u2014 don't tap <b>Backup</b> a second time with <b>Last session</b> for the same session, since the second tap will find nothing new to save.</li>
-<li>Check that the cable or adapter you're using matches your phone \u2014 an iPhone needs a Lightning connector; other phones may need a different one.</li>
+<li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first, then copy that file over. Don't tap <b>Backup</b> a second time with <b>Last session</b> for the same session \u2014 it will find nothing new to save.</li>
+<li>Check that the cable or adapter you're using matches your phone: an iPhone needs a Lightning connector; other phones may need a different one.</li>
 <li>Tap <b>Clear message</b> to dismiss the backup status note once you've seen it.</li>
 </ol>
 </div>
@@ -4080,8 +4080,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <div class="help-box">
 <h3>Clear entire logbook</h3>
 <p><b>What it's for:</b> A one-tap way to wipe every logged contact in the whole logbook \u2014 not just one location's \u2014 for starting fresh after test or beta data. It does not touch saved locations, certificates, or your QRZ login.</p>
-<p><b>How it's done:</b> At the very bottom of Settings, below a red warning, tap <b>Clear entire logbook</b>. You'll be asked to confirm, with the exact number of contacts about to be deleted shown in the confirmation. Once confirmed, a message appears right under the button reading "Logbook cleared." with a small \u2715 next to it to dismiss it once you've seen it.</p>
-<p><b>This cannot be undone,</b> and nothing is backed up automatically \u2014 back up first if you want to keep a copy before clearing.</p>
+<p><b>How it's done:</b> At the very bottom of Settings, below a red warning, tap <b>Clear entire logbook</b>. A box asks <b>"Back up your log before clearing?"</b> with three choices: <b>Back up, then clear</b> (the safe default \u2014 saves a full ADIF backup first, then clears), <b>Clear without backup</b>, and <b>Cancel</b>. Once cleared, a message appears right under the button reading "Logbook cleared." with a small \u2715 next to it to dismiss it once you've seen it.</p>
+<p><b>This cannot be undone.</b></p>
 </div>
 
 <div class="help-box">
@@ -4094,7 +4094,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Tap <b>Spot me on POTA</b>. It uses the frequency, mode, and location already set on the Log tab, so set those first.</li>
 <li>Tap <b>Clear</b> to reset the box.</li>
 </ol>
-<p><b>Important:</b> the park reference typed here gets attached to whichever location is selected on the Log tab at the time \u2014 not to the park by itself. Select your park's own saved location on the Log tab <i>before</i> typing the park reference here. If a home location (not a park) is selected instead, that home location gets tagged as a park, and its regular contacts could get swept into the POTA export by mistake. If that happens, select the wrongly-tagged location on the Log tab, come back here, and tap <b>Clear</b> to remove it.</p>
+<p><b>Important:</b> the park reference typed here gets attached to whichever location is selected on the Log tab at the time, not to the park itself. Select your park's own saved location on the Log tab <i>before</i> typing the park reference here. If a home location is selected instead, that location gets tagged as a park, and its regular contacts could get swept into the POTA export by mistake. If that happens, select the wrongly-tagged location on the Log tab, come back here, and tap <b>Clear</b> to remove it.</p>
 </div>
 
 <div class="help-box">
@@ -4149,7 +4149,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <ol>
 <li>Set the <b>band</b> filter as you like.</li>
 <li>Tap <b>Refresh DX spots</b>.</li>
-<li>Tap any spot in the table to fill in the callsign, frequency, and band on the Log tab, the same as a POTA/SOTA spot. Unlike a POTA/SOTA spot, a DX cluster spot doesn't say what mode the station is using \u2014 the app reads the spotter's comment for a clue (like \"CW\" or \"FT8\") and fills that in if it finds one, or sets mode to SSB if it doesn't, so you're never left with a leftover mode from a spot you tapped earlier. You can always change it by hand afterward.</li>
+<li>Tap any spot in the table to fill in the callsign, frequency, and band on the Log tab, the same as a POTA/SOTA spot. A DX cluster spot doesn't say what mode the station is using, so the app reads the spotter's comment for a clue (like \"CW\" or \"FT8\") and fills that in if it finds one, or sets mode to SSB if it doesn't \u2014 so you're never left with a leftover mode from an earlier spot. You can always change it by hand afterward.</li>
 </ol>
 </div>
 </div>
