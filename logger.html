@@ -717,7 +717,7 @@ $('markok').onclick=()=>{
  function addOpt(sel,n){const o=document.createElement('option');o.textContent=n;sel.appendChild(o);}
  for(const n in CUSTOM){LOCATIONS[n]=CUSTOM[n];if(!ARCHIVED[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}}
  const d=document.createElement('div');d.className='card';
- d.innerHTML='<b>Add a portable location</b><label>Name, for example POTA K-0123</label><input id=pn autocapitalize=characters><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Delete a saved portable location</label><select id=pdel></select><button id=pdb>Delete selected location</button> <button id=pdball><b>Delete all saved locations</b></button>';
+ d.innerHTML='<b>Add a portable location</b><label>Name, for example POTA K-0123</label><input id=pn autocapitalize=characters><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Choose a location to delete</label><select id=pdel></select><button id=pdb>Delete location</button> <button id=pdball><b>Delete all saved locations</b></button>';
  $('v-set').appendChild(d);
  function fillDel(){$('pdel').innerHTML='';for(const n in CUSTOM)if(!ARCHIVED[n])addOpt($('pdel'),n);}
  fillDel();
@@ -2106,7 +2106,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
   // these here, so only the other scripts ever touch their color, ends the
   // race instead of just hiding it.
-  const blueLabels=['Save location','Delete selected location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations','Clear entire logbook'];
+  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations','Clear entire logbook'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
    if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
@@ -2360,7 +2360,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const labels=['Save location','Delete selected location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
+ const labels=['Save location','Delete location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
  function fixLabels(){
   const vset=document.getElementById('v-set');
   if(!vset)return;
@@ -2385,7 +2385,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const labels=['Save location','Delete selected location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
+ const labels=['Save location','Delete location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
  function fixLabels(){
   const vset=document.getElementById('v-set');
   if(!vset)return;
@@ -2688,7 +2688,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const labels=['Save location','Delete selected location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA'];
+ const labels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA'];
  function matchTitleStyle(){
   const vset=document.getElementById('v-set');
   if(!vset)return;
@@ -4081,7 +4081,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>How it's done:</b></p>
 <ol>
 <li>Tap <b>Save location</b> to store the form. The Log tab switches to it right away.</li>
-<li>Tap <b>Delete selected location</b> to remove one. Clears any park reference it had in Spot myself on POTA.</li>
+<li>Choose one under <b>Choose a location to delete</b>, then tap <b>Delete location</b> to remove it. Clears any park reference it had in Spot myself on POTA.</li>
 <li>Tap <b>Delete all saved locations</b> to clear them all.</li>
 <li>Tap <b>Export locations</b> to save your list as a file.</li>
 <li>Tap <b>Import locations</b> to bring it back.</li>
