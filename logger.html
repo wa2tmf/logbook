@@ -2360,7 +2360,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const labels=['Save location','Delete location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
+ const labels=['Save location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
  function fixLabels(){
   const vset=document.getElementById('v-set');
   if(!vset)return;
@@ -2385,7 +2385,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const labels=['Save location','Delete location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
+ const labels=['Save location','Export locations','Import locations','Spot myself on POTA','Spot me on POTA'];
  function fixLabels(){
   const vset=document.getElementById('v-set');
   if(!vset)return;
@@ -2688,7 +2688,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const labels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA'];
+ const labels=['Save location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA'];
  function matchTitleStyle(){
   const vset=document.getElementById('v-set');
   if(!vset)return;
@@ -2743,6 +2743,37 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(pending)return;
   pending=true;
   setTimeout(function(){pending=false;matchDeleteAllStyle();},150);
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script>
+(function(){
+ // "Delete location" is a delete too, just the milder one (a location with
+ // logged contacts is only removed from the lists -- the logbook itself
+ // never changes), so it gets the same red-not-blue treatment as "Delete
+ // all saved locations". It's deliberately left out of the blue-setting
+ // label lists above (fixLabels/matchTitleStyle) so nothing else ever
+ // fights this script over its color -- same "one owner, no race" approach
+ // as matchDeleteAllStyle(), just sized off the section heading directly
+ // instead of off #pdb (since #pdb is itself the element being styled here).
+ function matchDeleteOneStyle(){
+  const b=document.getElementById('pdb');
+  const vset=document.getElementById('v-set');
+  const realTitle=vset&&vset.querySelector('h2,h3,h4,legend,summary');
+  if(!b||!realTitle)return;
+  const cs=getComputedStyle(realTitle);
+  b.style.setProperty('font-size',cs.fontSize,'important');
+  b.style.setProperty('font-weight',cs.fontWeight,'important');
+  b.style.setProperty('font-family',cs.fontFamily,'important');
+  b.style.setProperty('color','#b00020','important');
+ }
+ matchDeleteOneStyle();
+ let pending=false;
+ const obs=new MutationObserver(function(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;matchDeleteOneStyle();},150);
  });
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
@@ -4436,7 +4467,25 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const col1=document.createElement('div');col1.style.flex='3';col1.appendChild(inp);
   const col2=document.createElement('div');col2.style.flex='1';col2.appendChild(clr);
   const rowDiv=document.createElement('div');rowDiv.className='row';rowDiv.append(col1,col2);
-  more.appendChild(lbl);more.appendChild(rowDiv);
+  // "Keep park" -- off by default, so the field clears after every save
+  // exactly like before. Turn it on at a multi-operator park (one park,
+  // several callsigns handing off the mic) so the same park reference
+  // carries forward to each operator's contact instead of retyping it
+  // every time. The field is highlighted while it's on, as a reminder it
+  // won't clear itself, and switching it off clears the field right away
+  // so a stale park number can't silently carry into an unrelated contact.
+  const keepWrap=document.createElement('label');
+  keepWrap.style.cssText='display:flex;align-items:center;gap:6px;font-size:14px;margin:4px 0 0';
+  const keepBox=document.createElement('input');keepBox.type='checkbox';keepBox.id='p2pkeep';keepBox.style.cssText='width:auto;margin:0';
+  keepWrap.append(keepBox,document.createTextNode('Keep park for next contact (multi-operator park)'));
+  const keepStyle=document.createElement('style');
+  keepStyle.textContent='#p2p.p2p-keep{background:#fff3cd!important;border-color:#e0a800!important}';
+  document.head.appendChild(keepStyle);
+  keepBox.onchange=()=>{
+   inp.classList.toggle('p2p-keep',keepBox.checked);
+   if(!keepBox.checked)inp.value='';
+  };
+  more.appendChild(lbl);more.appendChild(rowDiv);more.appendChild(keepWrap);
  }
  const saveBtn=document.getElementById('save');
  if(saveBtn){
@@ -4447,9 +4496,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if(LOG.length&&LOG[0].id!==prevTop){
     const id=LOG[0].id;
     const p2p=document.getElementById('p2p');
+    const keep=document.getElementById('p2pkeep');
     const other=p2p?p2p.value.trim().toUpperCase():'';
     if(other){EXTRA[id]={otherPark:other};storeExtra();}
-    if(p2p)p2p.value='';
+    if(p2p&&!(keep&&keep.checked))p2p.value='';
    }
   };
  }
