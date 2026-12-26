@@ -258,7 +258,7 @@ $('export').onclick=()=>{
  let o='LoTW Logger export<eoh>\n';
  for(const q of LOG){
   const L=LOCATIONS[q.loc]||{};
-  o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+  o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
  }
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
@@ -1098,7 +1098,7 @@ $('markok').onclick=()=>{
   let o='LoTW Logger export<eoh>\n';
   for(const q of LOG){
    const L=LOCATIONS[q.loc]||{};
-   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
   }
   const f=new File([o],'logbook-'+new Date().toISOString().slice(0,10)+'.adi',{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
@@ -1256,7 +1256,7 @@ function bkCustomName(){
   let o='LoTW Logger export<eoh>\n';
   for(const q of list){
    const L=LOCATIONS[q.loc]||{};
-   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
   }
   return o;
  }
@@ -1555,7 +1555,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     if(isNaN(id))id=1;
     while(used.has(id))id++;
     used.add(id);
-    LOG.push({id:id,loc:place(r,dflt),date:date,time:time,call:call,band:band,freq:freq,mode:mode,rsts:r.RST_SENT||'',rstr:r.RST_RCVD||'',name:r.NAME||'',qth:r.QTH||'',state:r.STATE||'',county:r.CNTY||'',grid:(r.GRIDSQUARE||'').toUpperCase(),dxcc:r.COUNTRY||'',pwr:r.TX_PWR||'',notes:r.COMMENT||'',sent:sent,rcvd:false});
+    // A file with its own QSL_SENT/QSL_RCVD (like one of this app's own
+    // backups) wins over the "mark as already sent" checkbox; a file
+    // without them (QRZ, another logger) falls back to the checkbox for
+    // sent, and rcvd defaults to false -- exactly today's behavior.
+    const impSent=r.QSL_SENT!==undefined?r.QSL_SENT.toUpperCase()==='Y':sent;
+    const impRcvd=(r.QSL_RCVD||'').toUpperCase()==='Y';
+    LOG.push({id:id,loc:place(r,dflt),date:date,time:time,call:call,band:band,freq:freq,mode:mode,rsts:r.RST_SENT||'',rstr:r.RST_RCVD||'',name:r.NAME||'',qth:r.QTH||'',state:r.STATE||'',county:r.CNTY||'',grid:(r.GRIDSQUARE||'').toUpperCase(),dxcc:r.COUNTRY||'',pwr:r.TX_PWR||'',notes:r.COMMENT||'',sent:impSent,rcvd:impRcvd});
     add++;
    }
    LOG.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
@@ -3396,7 +3402,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   let o='LoTW Logger export<eoh>\n';
   for(const q of list){
    const L=LOCATIONS[q.loc]||{};
-   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
   }
   return o;
  }
@@ -3439,7 +3445,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   let o='LoTW Logger export<eoh>\n';
   for(const q of list){
    const L=LOCATIONS[q.loc]||{};
-   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
   }
   return o;
  }
@@ -3958,7 +3964,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>. Signs everything logged since last time \u2014 LoTW requires this before crediting you.</li>
 <li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file. This is what gets you into LoTW's system.</li>
 <li>A day or two later, once LoTW shows them accepted, tap <b>LoTW accepted them: mark as sent</b>. Keeps the count accurate.</li>
-<li>Use <b>Import report</b> under Import LoTW confirmations when LoTW sends one. Shows which contacts the other station confirmed.</li>
+<li>When you want to check who's confirmed you back, download your confirmations report from lotw.arrl.org yourself, then under <b>Import LoTW confirmations</b>, choose that file and tap <b>Import report</b>. Confirmed contacts turn yellow in the Logbook.</li>
 <li>Tap <b>Last session to Mac</b> or <b>Last session to iPhone</b> under Backup. Saves everything since the last tap, marks session end. Do this every time.</li>
 <li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time, and occasionally after. Your complete safety copy.</li>
 </ol>
@@ -4023,13 +4029,20 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
 <div class="help-box">
 <h3>Import LoTW confirmations</h3>
-<p><b>What it's for:</b> Matches LoTW's confirmation report back to your log.</p>
-<p><b>How it's done:</b></p>
+<p><b>What it's for:</b> Checks which contacts the other operators have confirmed, and highlights them yellow in the Logbook tab.</p>
+<p><b>How it's done, start to finish:</b></p>
 <ol>
-<li>Tap <b>Choose File</b>, pick the report LoTW sent.</li>
-<li>Tap <b>Import report</b>.</li>
+<li>Log your contacts and, right here on Sync, <b>Sign unsent contacts and save .tq8</b>, then <b>Open the LoTW upload page</b> and upload that file \u2014 same as every session.</li>
+<li>Wait. A contact only becomes confirmed once the <i>other</i> station also uploads their side of it and it matches yours \u2014 hours to weeks, depending on them.</li>
+<li>Ready to check? Log into <b>lotw.arrl.org</b> on a browser (your LoTW username and password, not QRZ).</li>
+<li>Open the <b>Your QSOs</b> tab. Pick your callsign from the dropdown (not "any"), set a "QSLs received since" date if you only want recent ones.</li>
+<li>Download the report \u2014 an ADIF file of confirmed QSOs only, normally named <b>lotwreport.adi</b>, saved to your phone's usual downloads spot.</li>
+<li>Back here, tap <b>Choose File</b>, pick that downloaded file, then tap <b>Import report</b>.</li>
+<li>Matches by callsign, band, date, and mode. Matched contacts are marked confirmed.</li>
+<li>Go to <b>Logbook</b>: every contact that just got confirmed now has a pale yellow row, so confirmed contacts stand out without reading the LoTW column.</li>
 <li>Tap <b>Clear</b> to start over.</li>
 </ol>
+<p>Safe to repeat any time \u2014 each import only marks newly-confirmed contacts, so running it again later just catches the ones that came in since.</p>
 </div>
 
 <div class="help-box">
@@ -4401,7 +4414,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   let o='LoTW Logger export<eoh>\n';
   for(const q of list){
    const L=LOCATIONS[q.loc]||{};
-   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+'<eor>\n';
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
   }
   return o;
  }
@@ -4596,7 +4609,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    for(const q of list){
     const L=LOCATIONS[q.loc]||{};
     const extra=EXTRA[q.id]||{};
-    o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('MY_SIG','POTA')+fld('MY_SIG_INFO',L.park)+(extra.otherPark?(fld('SIG','POTA')+fld('SIG_INFO',extra.otherPark)):'')+'<eor>\n';
+    o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+fld('MY_SIG','POTA')+fld('MY_SIG_INFO',L.park)+(extra.otherPark?(fld('SIG','POTA')+fld('SIG_INFO',extra.otherPark)):'')+'<eor>\n';
    }
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
@@ -5103,6 +5116,31 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const oldClr=b.onclick;
    b.onclick=function(e){const r=oldClr.call(this,e);refreshBtn();return r;};
   }
+ }
+})();
+</script>
+<script>
+(function(){
+ // --- Logbook tab: highlight LoTW-confirmed contacts in yellow ---
+ // The LoTW column already says "Conf", but that's easy to miss scanning
+ // a long list. This colors the whole row instead, so confirmed contacts
+ // stand out at a glance. Wraps whatever render() currently is (it's
+ // already been wrapped more than once by earlier scripts to add the
+ // DXCC column) rather than touching that code, so this keeps working
+ // no matter what order future changes add more wraps in.
+ function paintConfirmed(root){
+  if(!root)return;
+  const t=root.querySelector('table');if(!t)return;
+  t.querySelectorAll('tr[data-id]').forEach(tr=>{
+   const q=LOG.find(o=>String(o.id)===tr.getAttribute('data-id'));
+   tr.style.background=(q&&q.rcvd)?'#fff9c4':'';
+  });
+ }
+ if(typeof render==='function'){
+  const _render3=render;
+  render=function(){_render3();paintConfirmed($('list'));};
+  const qEl=$('q');
+  if(qEl)qEl.oninput=render;
  }
 })();
 </script>
