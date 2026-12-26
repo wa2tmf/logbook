@@ -3742,10 +3742,20 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // Box 1: Add a portable location.
  const pd=$('pd');
  if(pd&&!$('paddclr')){
-  const row=pd.closest('.row')||pd;
   const btn=document.createElement('button');
-  btn.id='paddclr';btn.type='button';btn.textContent='Clear';
-  row.after(btn);
+  btn.id='paddclr';btn.type='button';btn.textContent='Clear all';
+  // Sit beside Save location, not in a new wrapping element -- a wrapper
+  // here would change #padd's parentElement, which the box-merge script
+  // further down uses to detect whether Add/Save are still separate boxes.
+  btn.style.cssText='background:#eee;color:#222;border:1px solid #ccc;border-radius:6px;width:48%;display:inline-block;margin-left:4%;vertical-align:top';
+  const saveBtn=$('padd');
+  if(saveBtn&&saveBtn.parentElement){
+   saveBtn.style.width='48%';saveBtn.style.display='inline-block';saveBtn.style.verticalAlign='top';
+   saveBtn.after(btn);
+  }else{
+   const row=pd.closest('.row')||pd;
+   row.after(btn);
+  }
   btn.onclick=()=>{
    $('pn').value='';
    $('pc').value='WA2TMF';
