@@ -1767,7 +1767,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const sp=$('v-spots');if(!sp)return;
  const card=document.createElement('div');card.className='card';
- card.innerHTML='<b>Spot myself on POTA</b><label>Park reference, like US-1234</label><input id=sprf autocapitalize=characters autocorrect=off><label>Comment (optional)</label><input id=spcm><button id=spgo>Spot me on POTA</button><div id=spmsg></div><small style="font-size:13px!important;color:#555!important;display:block;margin-top:6px">Uses the frequency, mode and station location from the Log screen.</small>';
+ card.innerHTML='<b>Spot myself on POTA</b><label>Park reference, like US-1234</label><input id=sprf autocapitalize=characters autocorrect=off><label>Comment (optional)</label><input id=spcm><button id=spgo>Spot me on POTA</button><div id=spmsg></div><small style="font-size:15.5px!important;display:block;margin-top:6px">Uses the frequency, mode and station location from the Log screen.</small>';
  sp.insertBefore(card,sp.firstChild);
  $('sprf').value=localStorage.getItem('potapark')||'';
  function say(t,good){const m=$('spmsg');m.className=good?'ok':'bad';m.textContent=t;}
@@ -1846,13 +1846,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!potaCard.querySelector('[data-ulc-pota-desc]')){
    const desc=document.createElement('div');
    desc.dataset.ulcPotaDesc='1';
-   // !important on both properties, because this card lives inside
-   // #v-set, which has a blanket "#v-set div{font-size:15.5px!important;
-   // color:#1a5fb4!important}" rule (see the <style> block further down)
-   // that would otherwise force this caption to the same big blue text
-   // as everything else -- it's meant to read as a small, muted caption,
-   // not a label or a title.
-   desc.style.cssText='font-size:13px!important;color:#555!important;margin:2px 0 8px';
+   // Same size as the rest of the card's text (15.5px, set everywhere
+   // inside #v-set by a blanket rule further down) -- not a smaller,
+   // separate caption style, so it reads as the same weight of text as
+   // everything around it, including the "Uses the frequency..." line
+   // under the Spot button.
+   desc.style.cssText='font-size:15.5px!important;margin:2px 0 8px';
    desc.textContent='Posts you on the POTA spots board with your park, frequency and mode, so hunters can find you.';
    titleEl.after(desc);
   }
@@ -2100,7 +2099,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
   // these here, so only the other scripts ever touch their color, ends the
   // race instead of just hiding it.
-  const blueLabels=['Save location','Delete selected location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations','Posts you on the POTA spots board with your park, frequency and mode, so hunters can find you.','Uses the frequency and mode from the Log screen, and the station location from this screen.','Uses the frequency, mode and station location from the Log screen.'];
+  const blueLabels=['Save location','Delete selected location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
    if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
