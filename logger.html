@@ -4474,18 +4474,38 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // every time. The field is highlighted while it's on, as a reminder it
   // won't clear itself, and switching it off clears the field right away
   // so a stale park number can't silently carry into an unrelated contact.
+  // Styled as a big tappable row, not a bare checkbox: thumbs need a real
+  // target, and a clear gap above/below so it can't be mistaken for the
+  // Log contact button that follows it.
+  // The page has a blanket "main label{margin:0!important}" rule, so any
+  // margin set directly on this label gets overridden -- the spacing has
+  // to live on a plain wrapping div instead, which that rule doesn't touch.
+  const keepOuter=document.createElement('div');
+  keepOuter.style.cssText='margin:14px 0 16px;';
   const keepWrap=document.createElement('label');
-  keepWrap.style.cssText='display:flex;align-items:center;gap:6px;font-size:14px;margin:4px 0 0';
-  const keepBox=document.createElement('input');keepBox.type='checkbox';keepBox.id='p2pkeep';keepBox.style.cssText='width:auto;margin:0';
-  keepWrap.append(keepBox,document.createTextNode('Keep park for next contact (multi-operator park)'));
+  keepWrap.id='p2pkeeprow';
+  keepWrap.style.cssText='display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.3;'
+   +'margin:0;padding:10px 12px;border:1px solid #bbb;border-radius:8px;'
+   +'background:#f5f5f5;min-height:44px;box-sizing:border-box;-webkit-tap-highlight-color:transparent;';
+  const keepBox=document.createElement('input');keepBox.type='checkbox';keepBox.id='p2pkeep';
+  keepBox.style.cssText='width:28px;height:28px;margin:0;flex:none;accent-color:#e0a800;';
+  // A page-wide rule forces padding on every input/button (even a checkbox)
+  // with !important, which shrinks the visible box inside the width/height
+  // above -- only another !important can beat that.
+  keepBox.style.setProperty('padding','0','important');
+  const keepTxt=document.createElement('span');keepTxt.textContent='Keep park for next contact (multi-operator park)';
+  keepWrap.append(keepBox,keepTxt);
   const keepStyle=document.createElement('style');
-  keepStyle.textContent='#p2p.p2p-keep{background:#fff3cd!important;border-color:#e0a800!important}';
+  keepStyle.textContent='#p2p.p2p-keep{background:#fff3cd!important;border-color:#e0a800!important}'
+   +'#p2pkeeprow.p2p-keep-on{background:#fff3cd!important;border-color:#e0a800!important}';
   document.head.appendChild(keepStyle);
   keepBox.onchange=()=>{
    inp.classList.toggle('p2p-keep',keepBox.checked);
+   keepWrap.classList.toggle('p2p-keep-on',keepBox.checked);
    if(!keepBox.checked)inp.value='';
   };
-  more.appendChild(lbl);more.appendChild(rowDiv);more.appendChild(keepWrap);
+  keepOuter.appendChild(keepWrap);
+  more.appendChild(lbl);more.appendChild(rowDiv);more.appendChild(keepOuter);
  }
  const saveBtn=document.getElementById('save');
  if(saveBtn){
@@ -4999,5 +5019,70 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }
   if(oldInput)oldInput.call(freqEl,e);
  };
+})();
+</script>
+<script>
+(function(){
+ // --- Log tab: Notes becomes a tap-to-open box instead of a permanent 3-row field ---
+ // Notes was a fixed, always-visible 3-row box inside More, taking the
+ // same space whether or not it had anything in it. This swaps it for one
+ // "Notes" button in the same spot; tapping it opens the EXACT SAME #notes
+ // textarea (moved, never cloned, so every other script that reads or
+ // writes #notes.value -- Save, the Clear-callsign X, drafts, spot-tap
+ // autofill, ADIF/POTA export, the Edit screen -- keeps working untouched)
+ // in a box that overlaps the page while typing. Close, or tap outside it,
+ // puts it away again without losing anything typed.
+ const notesTa=document.getElementById('notes');
+ if(!notesTa||notesTa.dataset.popup)return;
+ notesTa.dataset.popup='1';
+ const oldLabel=notesTa.previousElementSibling;
+ if(oldLabel&&oldLabel.tagName==='LABEL')oldLabel.style.display='none';
+
+ const slot=document.createElement('div');
+ notesTa.parentNode.insertBefore(slot,notesTa);
+
+ const btn=document.createElement('button');btn.type='button';btn.id='notesBtn';
+ function refreshBtn(){
+  const v=notesTa.value.trim();
+  btn.innerHTML=v?'<b>Notes \u2713</b> (tap to view/edit)':'Notes (optional \u2014 tap to add)';
+ }
+ refreshBtn();
+ slot.appendChild(btn);
+
+ const backdrop=document.createElement('div');backdrop.id='notesBackdrop';
+ backdrop.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999';
+ const overlay=document.createElement('div');overlay.id='notesOverlay';
+ overlay.style.cssText='display:none;position:fixed;left:5%;right:5%;top:18%;background:#fff;'
+  +'border:2px solid #12355b;border-radius:10px;padding:14px;z-index:1000;'
+  +'box-shadow:0 6px 24px rgba(0,0,0,.35);flex-direction:column;gap:10px;'
+  +'box-sizing:border-box;max-height:64vh;overflow:auto';
+ const title=document.createElement('div');title.innerHTML='<b style="font-size:18px">Notes</b>';
+ const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='Close';
+ closeBtn.style.cssText='background:#12355b;color:#fff;font-weight:bold';
+ notesTa.style.width='100%';notesTa.style.boxSizing='border-box';notesTa.style.fontSize='16px';
+ overlay.append(title,notesTa,closeBtn);
+ document.body.append(backdrop,overlay);
+
+ function openNotes(){backdrop.style.display='block';overlay.style.display='flex';notesTa.focus();}
+ function closeNotes(){backdrop.style.display='none';overlay.style.display='none';refreshBtn();}
+ btn.onclick=openNotes;
+ closeBtn.onclick=closeNotes;
+ backdrop.onclick=closeNotes;
+ notesTa.addEventListener('input',refreshBtn);
+
+ // Two places clear #notes.value directly (not via typing), so 'input'
+ // never fires for them -- catch both so the button's label never goes
+ // stale after a save or a Clear-callsign tap.
+ const saveBtn=document.getElementById('save');
+ if(saveBtn){
+  const oldSave=saveBtn.onclick;
+  saveBtn.onclick=function(e){const r=oldSave.call(this,e);refreshBtn();return r;};
+ }
+ for(const b of document.querySelectorAll('button')){
+  if(b.title==='Clear callsign'){
+   const oldClr=b.onclick;
+   b.onclick=function(e){const r=oldClr.call(this,e);refreshBtn();return r;};
+  }
+ }
 })();
 </script>
