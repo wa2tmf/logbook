@@ -30,13 +30,11 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-log'>
 <div id='banner'></div>
 <label>Station location</label><select id='loc'></select>
-<div class='row'><div><label>Date (UTC)</label><input id='date' type='date'></div><div><label>Time (UTC)</label><input id='time' type='time' step='1'></div></div>
-<button id='now'>Set to now (UTC)</button>
+<div class='row'><div><label>Date (UTC)</label><input id='date' type='date'></div><div><label>Time (UTC)</label><input id='time' type='time' step='1'></div><div><label>&nbsp;</label><button id='now'>Now</button></div></div>
 <label>Callsign</label><input id='call' autocapitalize='characters' autocorrect='off' placeholder='Callsign'>
 <div id='wb'></div>
 <button id='look'>Look up on QRZ</button>
 <div id='lookmsg'></div>
-<div style='border-top:1px solid #ddd;margin:12px 0 6px'></div>
 <div class='row'><div><label>Frequency MHz</label><input id='freq' inputmode='decimal'></div><div><label>Band</label><input id='band' readonly></div></div>
 <div class='row'><div><label>Mode</label><select id='mode'></select></div><div><label>Sent</label><input id='rsts'></div><div><label>Rcvd</label><input id='rstr'></div></div>
 <label>Name</label><input id='name'>
@@ -1458,8 +1456,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <script>
 (function(){
  const st=document.createElement('style');
- st.textContent='nav{padding-bottom:max(env(safe-area-inset-bottom),6px)!important;background:#eee!important}'+
- 'nav button{padding:12px 0!important;font-size:15px!important;line-height:1.2!important}';
+ st.textContent='nav{padding-bottom:max(env(safe-area-inset-bottom),14px)!important;background:#eee!important}'+
+ 'nav button{padding:18px 0!important;font-size:15px!important;line-height:1.2!important}';
  document.head.appendChild(st);
 })();
 </script>
@@ -1694,8 +1692,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- $('more').classList.remove('hide');
- $('moreb').style.display='none';
  function pair(x,y,before){
   const r=document.createElement('div');r.className='row';
   const a=document.createElement('div'),b=document.createElement('div');
@@ -3227,7 +3223,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const st=document.createElement('style');
  st.textContent='@media (max-width:700px){'+
- 'nav button{padding:9px 0!important;font-size:13px!important;line-height:1.1!important}'+
+ 'nav button{padding:11px 0!important;font-size:14px!important;line-height:1.15!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3925,7 +3921,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>How it's done:</b></p>
 <ol>
 <li>Pick <b>Station location</b>. Sets the callsign, grid, and county for the contact.</li>
-<li>Date/time fill in automatically. Tap <b>Set to now (UTC)</b> if drifted.</li>
+<li>Date/time fill in automatically. Tap <b>Now</b> if drifted.</li>
 <li>Type the <b>Callsign</b>. QRZ looks it up after a pause and fills Name, QTH, State, County, Grid. Tap <b>Look up on QRZ</b> to trigger it yourself.</li>
 <li>Worked that station before? A note shows when, band, mode.</li>
 <li>Enter <b>Frequency</b>, <b>Mode</b>, signal reports (<b>Sent</b>/<b>Rcvd</b>). Band fills in from the frequency.</li>
