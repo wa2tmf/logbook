@@ -3,7 +3,7 @@
 <meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>LoTW Logger</title>
 <style>
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overflow:hidden}
 body{font-family:-apple-system,sans-serif;margin:0;padding:0;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{background:#12355b;color:#fff;padding:10px 12px;flex:0 0 auto}
 main{padding:10px 12px;max-width:760px;margin:auto;width:100%;box-sizing:border-box;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -1401,7 +1401,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  'h3{margin:8px 0 4px;font-size:15px}'+
  'table{font-size:11px}td,th{padding:3px}'+
  'nav button{padding:9px 2px;font-size:13px}'+
- 'body{padding-bottom:48px}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -1412,7 +1411,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  st.textContent='@media (max-width:700px){'+
  'nav button{flex:1;min-width:0;padding:5px 0;font-size:12px;line-height:1.1;width:auto}'+
  'nav{padding-bottom:env(safe-area-inset-bottom)}'+
- 'body{padding-bottom:40px}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -1460,9 +1458,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <script>
 (function(){
  const st=document.createElement('style');
- st.textContent='nav{padding-bottom:max(env(safe-area-inset-bottom),14px)!important;background:#eee!important}'+
- 'nav button{padding:18px 0!important;font-size:15px!important;line-height:1.2!important}'+
- 'body{padding-bottom:96px!important}';
+ st.textContent='nav{padding-bottom:max(env(safe-area-inset-bottom),6px)!important;background:#eee!important}'+
+ 'nav button{padding:12px 0!important;font-size:15px!important;line-height:1.2!important}';
  document.head.appendChild(st);
 })();
 </script>
@@ -1733,7 +1730,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  '#now{padding:3px 6px!important;font-size:13px!important}'+
  '#banner{padding:3px 6px!important;font-size:12px!important}'+
  '#entry{padding:4px!important;margin:3px 0!important}'+
- '#save{padding:14px!important;font-size:17px!important}'+
+ '#save{padding:10px!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -1817,7 +1814,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  'header{font-size:19px!important;padding:8px 10px!important}'+
  '#banner{font-size:15px!important;padding:6px 8px!important}'+
  '#prop{font-size:14px!important;padding:6px 8px!important}'+
- 'body{padding-bottom:120px!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3231,7 +3227,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const st=document.createElement('style');
  st.textContent='@media (max-width:700px){'+
- 'nav button{padding:11px 0!important;font-size:14px!important;line-height:1.15!important}'+
+ 'nav button{padding:9px 0!important;font-size:13px!important;line-height:1.1!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3257,7 +3253,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <style>
 @media (max-width:700px){
- header{padding-top:calc(env(safe-area-inset-top) + 26px)!important}
+ header{padding-top:calc(env(safe-area-inset-top) + 6px)!important;padding-bottom:6px!important}
 }
 </style>
 <script>
