@@ -2099,7 +2099,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
   // these here, so only the other scripts ever touch their color, ends the
   // race instead of just hiding it.
-  const blueLabels=['Save location','Delete selected location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations'];
+  const blueLabels=['Save location','Delete selected location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations','Clear entire logbook'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
    if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
@@ -4826,7 +4826,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  warn.style.cssText='color:#b00020;font-weight:bold;margin-top:10px;font-size:13px';
  const btn=document.createElement('button');
  btn.id='clearlog';btn.type='button';btn.textContent='Clear entire logbook';
- btn.style.cssText='margin-top:6px;background:#b00020;color:#fff;border:none;border-radius:6px;padding:8px 12px';
+ // !important on color, because this button lives inside #v-set, which
+ // has a script further down that force-paints every non-excluded leaf's
+ // text #222 (black) -- that was quietly overriding this button's white
+ // text, which is why it looked hard to read against the red background.
+ btn.style.cssText='margin-top:6px;background:#c62b44;color:#fff!important;border:none;border-radius:6px;padding:8px 12px';
  const msg=document.createElement('span');msg.id='clearlogmsg';
  const msgRow=document.createElement('div');msgRow.style.cssText='margin-top:6px;display:flex;align-items:center;gap:8px';
  const msgX=document.createElement('button');msgX.type='button';msgX.textContent='\u2715';
