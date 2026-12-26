@@ -1300,14 +1300,24 @@ function bkCustomName(){
 (function(){
  const sp=$('v-spots');if(!sp)return;
  const card=document.createElement('div');
- card.innerHTML='<h3>DX cluster</h3><div class=row><select id=dxb><option value="">All bands</option>'+BANDS.map(b=>'<option>'+b[0]+'</option>').join('')+'</select><button id=dxr>Refresh DX spots</button></div><div id=dxm></div><div class=tw id=dxt></div><small>Data provided by HamQTH.com</small>';
+ card.innerHTML='<h3>DX cluster</h3><div class=row><select id=dxb><option value="">All bands</option>'+BANDS.map(b=>'<option>'+b[0]+'</option>').join('')+'</select><select id=dxmd><option value="">All modes</option>'+MODES.map(m=>'<option>'+m+'</option>').join('')+'</select><button id=dxr>Refresh DX spots</button></div><div id=dxm></div><div class=tw id=dxt></div><small>Data provided by HamQTH.com</small>';
  sp.appendChild(card);
  let DX=[];
  function age(t){const d=Date.parse(t);return isNaN(d)?'':Math.max(0,Math.round((Date.now()-d)/60000))+'m';}
+ // DX cluster spots don't carry a mode field the way POTA spots do, but the
+ // comment sometimes names one (e.g. "FT8", "CW"). Pull that out once per
+ // spot so both the Mode filter/column and tapping a spot can use it.
+ function modeOf(cm){
+  const cmU=(cm||'').toUpperCase();
+  const found=['FT8','FT4','RTTY','PSK31','CW','USB','LSB','SSB','AM','FM'].find(m=>new RegExp('(^|[^A-Z])'+m+'([^A-Z]|$)').test(cmU));
+  return ({USB:'SSB',LSB:'SSB'}[found])||found||'';
+ }
  function draw(){
-  let h='<table><tr><th>Call</th><th>MHz</th><th>Band</th><th>By</th><th>Comment</th><th>Age</th></tr>';
-  DX.forEach((s,i)=>{h+='<tr data-k='+i+'><td><b>'+esc(s.call)+'</b></td><td>'+s.mhz.toFixed(3)+'</td><td>'+esc(bandOf(s.mhz))+'</td><td>'+esc(s.by)+'</td><td>'+esc(s.cm.slice(0,24))+'</td><td>'+esc(s.age)+'</td></tr>';});
-  $('dxt').innerHTML=h+'</table>';
+  const md=$('dxmd').value;
+  const list=DX.filter((s,i)=>!md||s.mode===md).map((s,i)=>({s,i:DX.indexOf(s)}));
+  let h='<table><tr><th>Call</th><th>MHz</th><th>Band</th><th>Mode</th><th>By</th><th>Comment</th><th>Age</th></tr>';
+  list.forEach(({s,i})=>{h+='<tr data-k='+i+'><td><b>'+esc(s.call)+'</b></td><td>'+s.mhz.toFixed(3)+'</td><td>'+esc(bandOf(s.mhz))+'</td><td>'+esc(s.mode)+'</td><td>'+esc(s.by)+'</td><td>'+esc(s.cm.slice(0,24))+'</td><td>'+esc(s.age)+'</td></tr>';});
+  $('dxt').innerHTML=h+'</table>'+(list.length?'':'<p>No spots match.</p>');
  }
  async function load(){
   const m=$('dxm');m.className='';m.textContent='Loading DX spots...';
@@ -1316,12 +1326,12 @@ function bkCustomName(){
    const r=await fetch('https://www.hamqth.com/api/v2/spots?limit=60'+(b?'&bands='+b:''),{cache:'no-store'});
    const d=await r.json();
    const arr=Array.isArray(d)?d:(d.spots||[]);
-   DX=arr.map(s=>({call:String(s.dxcall||s.call||''),mhz:parseFloat(s.freq)/1000,by:String(s.spotter||''),cm:String(s.comment||''),age:age(s.time)})).filter(s=>s.call&&s.mhz>0);
+   DX=arr.map(s=>{const cm=String(s.comment||'');return{call:String(s.dxcall||s.call||''),mhz:parseFloat(s.freq)/1000,by:String(s.spotter||''),cm:cm,mode:modeOf(cm),age:age(s.time)};}).filter(s=>s.call&&s.mhz>0);
    m.className='ok';m.textContent=DX.length+' DX spots.';
    draw();
   }catch(e){m.className='bad';m.textContent='DX spots unavailable (blocked or no network). This may need a relay.';}
  }
- $('dxr').onclick=load;$('dxb').onchange=load;
+ $('dxr').onclick=load;$('dxb').onchange=load;$('dxmd').onchange=draw;
  $('dxt').onclick=e=>{
   const tr=e.target.closest('tr[data-k]');if(!tr)return;
   const s=DX[parseInt(tr.getAttribute('data-k'))];if(!s)return;
@@ -1332,13 +1342,10 @@ function bkCustomName(){
   // first 3, which the old blanket "strip all trailing zeros" regex did.
   {let fv=s.mhz.toFixed(4);if(fv.endsWith('0'))fv=fv.slice(0,-1);$('freq').value=fv;}
   $('band').value=bandOf(s.mhz);
-  // DX cluster spots don't carry a mode field the way POTA spots do, but the
-  // comment sometimes names one (e.g. "FT8", "CW"). Use that when present;
-  // otherwise reset to SSB rather than leaving whatever mode was set by a
-  // previously-tapped spot, which would otherwise silently carry over.
-  const cm=(s.cm||'').toUpperCase();
-  const found=['FT8','FT4','RTTY','PSK31','CW','USB','LSB','SSB','AM','FM'].find(m=>new RegExp('(^|[^A-Z])'+m+'([^A-Z]|$)').test(cm));
-  const mm=({USB:'SSB',LSB:'SSB'}[found])||found||'SSB';
+  // Use the mode pulled from the comment when there is one; otherwise reset
+  // to SSB rather than leaving whatever mode was set by a previously-tapped
+  // spot, which would otherwise silently carry over.
+  const mm=s.mode||'SSB';
   if(MODES.indexOf(mm)>=0)$('mode').value=mm;
   $('call').dispatchEvent(new Event('input'));
  };
