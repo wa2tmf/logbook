@@ -3,26 +3,18 @@
 <meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>LoTW Logger</title>
 <style>
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{font-family:-apple-system,sans-serif;margin:0;padding:0;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;touch-action:none}
-header{background:#12355b;color:#fff;padding:10px 12px;flex:0 0 auto;touch-action:none}
-main{padding:10px 12px;max-width:760px;margin:auto;width:100%;box-sizing:border-box;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y}
-main.no-scroll{overflow:hidden!important;touch-action:none!important}
-#v-log{display:flex;flex-direction:column;min-height:100%}
-#entry{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
-#save{margin-top:auto!important}
+body{font-family:-apple-system,sans-serif;margin:0;padding:0 0 70px}
+header{background:#12355b;color:#fff;padding:10px 12px}
+main{padding:10px 12px;max-width:760px;margin:auto}
 input,select,textarea,button{font-size:17px;padding:9px;margin:4px 0;width:100%;box-sizing:border-box}
 .row{display:flex;gap:8px}.row>*{flex:1}
-nav{flex:0 0 auto;display:flex;background:#eee;border-top:1px solid #ccc;touch-action:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#eee;border-top:1px solid #ccc}
 nav button{border:0;background:none;padding:14px 4px;margin:0}
 nav button.on{font-weight:bold;color:#12355b}
 .card{border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0}
-#save{background:#12355b;color:#fff;border:0;font-weight:bold;padding:14px!important;font-size:18px!important}
+#save{background:#12355b;color:#fff;border:0;font-weight:bold}
 .bad{color:#b00020}.ok{color:#0a7d2c}.hide{display:none}
 label{font-size:15px;color:#333}
-#savemsg:not(:empty){display:block!important;position:fixed;left:12px;right:12px;z-index:60;background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25);font-weight:bold;text-align:center}
-#savemsg.ok{border:1px solid #0a7d2c}
-#savemsg.bad{border:1px solid #b00020}
 #banner{background:#fff3cd;padding:8px;font-weight:bold;border-radius:6px}
 .wbx{background:#e8f1fb;padding:8px;border-radius:6px;margin:6px 0;font-size:14px}
 .nb{color:#555;font-size:14px;margin:6px 0}
@@ -33,15 +25,17 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 #signall b,#limp b,#impb b{color:#1a5fb4;font-weight:700}
 </style></head><body>
 <header><b>LoTW Logger</b></header>
-<main class='no-scroll'>
+<main>
 <section id='v-log'>
 <div id='banner'></div>
 <label>Station location</label><select id='loc'></select>
-<div class='row'><div><label>Date (UTC)</label><input id='date' type='date'></div><div><label>Time (UTC)</label><input id='time' type='time' step='1'></div><div><label>&nbsp;</label><button id='now'>Now</button></div></div>
+<div class='row'><div><label>Date (UTC)</label><input id='date' type='date'></div><div><label>Time (UTC)</label><input id='time' type='time' step='1'></div></div>
+<button id='now'>Set to now (UTC)</button>
 <label>Callsign</label><input id='call' autocapitalize='characters' autocorrect='off' placeholder='Callsign'>
 <div id='wb'></div>
 <button id='look'>Look up on QRZ</button>
 <div id='lookmsg'></div>
+<div style='border-top:1px solid #ddd;margin:12px 0 6px'></div>
 <div class='row'><div><label>Frequency MHz</label><input id='freq' inputmode='decimal'></div><div><label>Band</label><input id='band' readonly></div></div>
 <div class='row'><div><label>Mode</label><select id='mode'></select></div><div><label>Sent</label><input id='rsts'></div><div><label>Rcvd</label><input id='rstr'></div></div>
 <label>Name</label><input id='name'>
@@ -105,35 +99,15 @@ $('loc').onchange=banner;
 function defRst(){const m=$('mode').value;const v=(m=='CW'||m=='RTTY')?'599':(m=='FT8'||m=='FT4')?'-10':'59';$('rsts').value=v;$('rstr').value=v;}
 function setNow(){const d=new Date().toISOString();$('date').value=d.slice(0,10);$('time').value=d.slice(11,19);}
 $('now').onclick=setNow;
-$('moreb').onclick=()=>{
- const nowHidden=$('more').classList.toggle('hide');
- // Expanded, More adds enough height that the Log tab may no longer fit
- // on screen -- let it scroll again while open, and re-lock once closed.
- const mn=document.querySelector('main');
- if(mn)mn.classList.toggle('no-scroll',nowHidden);
-};
+$('moreb').onclick=()=>$('more').classList.toggle('hide');
 $('quser').value=localStorage.getItem('qrzuser')||'';
 $('quser').onchange=()=>localStorage.setItem('qrzuser',$('quser').value.trim());
-
-// "Logged <call> from <location>" confirms as a floating banner just above
-// the tab bar -- the Log form now fills the screen with no room below the
-// Save button, so this can no longer sit in the normal flow under it.
-(function(){
- const sm=$('savemsg'),nav=document.querySelector('nav');
- if(!sm||!nav)return;
- function place(){sm.style.bottom=(window.innerHeight-nav.getBoundingClientRect().top+8)+'px';}
- new MutationObserver(place).observe(sm,{childList:true,characterData:true,subtree:true});
- window.addEventListener('resize',place);
- place();
-})();
 
 let CUR='log',BACK='log',EDITING=null;
 const SECS=['log','book','up','set','edit'];
 function view(v){
  CUR=v;
  for(const k of SECS){$('v-'+k).classList.toggle('hide',k!==v);if($('n-'+k))$('n-'+k).classList.toggle('on',k===v);}
- const mn=document.querySelector('main');
- if(mn)mn.classList.toggle('no-scroll',v==='log'&&$('more').classList.contains('hide'));
  if(v==='log'){renderRecent();wb();}
  if(v==='book')render();
  if(v==='up')upInfo();
@@ -1426,6 +1400,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  'h3{margin:8px 0 4px;font-size:15px}'+
  'table{font-size:11px}td,th{padding:3px}'+
  'nav button{padding:9px 2px;font-size:13px}'+
+ 'body{padding-bottom:48px}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -1436,6 +1411,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  st.textContent='@media (max-width:700px){'+
  'nav button{flex:1;min-width:0;padding:5px 0;font-size:12px;line-height:1.1;width:auto}'+
  'nav{padding-bottom:env(safe-area-inset-bottom)}'+
+ 'body{padding-bottom:40px}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -1484,7 +1460,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const st=document.createElement('style');
  st.textContent='nav{padding-bottom:max(env(safe-area-inset-bottom),14px)!important;background:#eee!important}'+
- 'nav button{padding:18px 0!important;font-size:15px!important;line-height:1.2!important}';
+ 'nav button{padding:18px 0!important;font-size:15px!important;line-height:1.2!important}'+
+ 'body{padding-bottom:96px!important}';
  document.head.appendChild(st);
 })();
 </script>
@@ -1719,6 +1696,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
+ $('more').classList.remove('hide');
+ $('moreb').style.display='none';
  function pair(x,y,before){
   const r=document.createElement('div');r.className='row';
   const a=document.createElement('div'),b=document.createElement('div');
@@ -1837,6 +1816,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  'header{font-size:19px!important;padding:8px 10px!important}'+
  '#banner{font-size:15px!important;padding:6px 8px!important}'+
  '#prop{font-size:14px!important;padding:6px 8px!important}'+
+ 'body{padding-bottom:120px!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3251,6 +3231,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const st=document.createElement('style');
  st.textContent='@media (max-width:700px){'+
  'nav button{padding:11px 0!important;font-size:14px!important;line-height:1.15!important}'+
+ 'body{padding-bottom:88px!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3259,14 +3240,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  function showLogContact(){
   const nav=document.querySelector('nav');
-  const main=document.querySelector('main');
   const btn=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Log contact');
-  if(!nav||!btn||!main)return;
+  if(!nav||!btn)return;
   const navTop=nav.getBoundingClientRect().top;
   const btnBottom=btn.getBoundingClientRect().bottom;
   const over=btnBottom-(navTop-8);
   if(over>0){
-   main.scrollTo({top:main.scrollTop+over,behavior:'instant'});
+   window.scrollTo({top:window.scrollY+over,behavior:'instant'});
   }
  }
  window.addEventListener('load',()=>setTimeout(showLogContact,60));
@@ -3276,25 +3256,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <style>
 @media (max-width:700px){
- header{padding-top:calc(env(safe-area-inset-top) + 6px)!important;padding-bottom:6px!important}
+ header{padding-top:calc(env(safe-area-inset-top) + 26px)!important}
 }
 </style>
 <script>
 (function(){
  const freq=document.getElementById('freq');
  if(!freq)return;
- const main=document.querySelector('main');
  let lock=null;
  function hold(){
-  if(lock===null||!main)return;
-  if(main.scrollTop!==lock)main.scrollTo({top:lock,behavior:'instant'});
+  if(lock===null)return;
+  if(window.scrollY!==lock)window.scrollTo({top:lock,behavior:'instant'});
  }
  freq.addEventListener('focus',()=>{
-  lock=main?main.scrollTop:0;
+  lock=window.scrollY;
   let n=0;
   const iv=setInterval(()=>{hold();if(++n>20)clearInterval(iv);},25);
  });
- if(main)main.addEventListener('scroll',()=>{if(document.activeElement===freq)hold();});
+ window.addEventListener('scroll',()=>{if(document.activeElement===freq)hold();});
  if(window.visualViewport)window.visualViewport.addEventListener('resize',hold);
  freq.addEventListener('blur',()=>{lock=null;});
 })();
@@ -3948,11 +3927,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>How it's done:</b></p>
 <ol>
 <li>Pick <b>Station location</b>. Sets the callsign, grid, and county for the contact.</li>
-<li>Date/time fill in automatically. Tap <b>Now</b> if drifted.</li>
+<li>Date/time fill in automatically. Tap <b>Set to now (UTC)</b> if drifted.</li>
 <li>Type the <b>Callsign</b>. QRZ looks it up after a pause and fills Name, QTH, State, County, Grid. Tap <b>Look up on QRZ</b> to trigger it yourself.</li>
 <li>Worked that station before? A note shows when, band, mode.</li>
 <li>Enter <b>Frequency</b>, <b>Mode</b>, signal reports (<b>Sent</b>/<b>Rcvd</b>). Band fills in from the frequency.</li>
-<li>Park-to-park contact? Enter the other station's park under <b>Park-to-park</b> -- always visible.</li>
 <li>Tap <b>More</b> for DXCC entity, TX power, notes.</li>
 <li>Tap <b>Log contact</b> to save.</li>
 </ol>
@@ -4434,14 +4412,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // spotting -- those all read LOCATIONS[n].park directly.
 
  // --- Log tab: park-to-park field for the OTHER station's park ---
- // Lives on the main Log screen, not tucked behind "More" -- Cliff logs
- // park-to-park contacts often enough that it needs to stay visible
- // without an extra tap.
- const moreBtn=document.getElementById('moreb');
- if(moreBtn&&!document.getElementById('p2p')){
+ const more=document.getElementById('more');
+ if(more&&!document.getElementById('p2p')){
   const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
   const inp=document.createElement('input');inp.id='p2p';inp.autocapitalize='characters';inp.placeholder='e.g. US-5678';
-  moreBtn.before(lbl,inp);
+  more.appendChild(lbl);more.appendChild(inp);
  }
  const saveBtn=document.getElementById('save');
  if(saveBtn){
