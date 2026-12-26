@@ -3328,6 +3328,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const btn=document.createElement('button');
  btn.id='limpclear';
  btn.textContent='Clear';
+ // Red, bold, same size as the card's "Import report" text, per Cliff's request.
+ btn.style.cssText='color:#b00020;font-weight:bold;font-size:17px';
  imp.parentNode.insertBefore(btn,imp.nextSibling);
  btn.onclick=()=>{
   const f=document.getElementById('lrep');
@@ -3484,6 +3486,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(bkmsg&&!document.getElementById('bkclr')){
    const clr=document.createElement('button');
    clr.id='bkclr';clr.textContent='Clear message';
+   // Red, bold, same size as the Backup card's heading text, per Cliff's request.
+   clr.style.cssText='color:#b00020;font-weight:bold;font-size:17px';
    bkmsg.before(clr);
    clr.onclick=()=>{bkmsg.textContent='';bkmsg.className='nb';};
   }
@@ -3508,6 +3512,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(impm&&!document.getElementById('impmclr')){
   const clr=document.createElement('button');
   clr.id='impmclr';clr.textContent='Clear message';
+  // Red, bold, same size as the Import ADIF card's "Import contacts" text, per Cliff's request.
+  clr.style.cssText='color:#b00020;font-weight:bold;font-size:17px';
   impm.before(clr);
   clr.onclick=()=>{impm.textContent='';impm.className='';};
  }
@@ -4416,7 +4422,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(more&&!document.getElementById('p2p')){
   const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
   const inp=document.createElement('input');inp.id='p2p';inp.autocapitalize='characters';inp.placeholder='e.g. US-5678';
-  more.appendChild(lbl);more.appendChild(inp);
+  // Small "x" button so a mistyped park number can be cleared without
+  // selecting and deleting the text by hand.
+  const clr=document.createElement('button');clr.id='p2pclr';clr.type='button';clr.textContent='\u00d7 Clear';
+  clr.onclick=()=>{inp.value='';inp.focus();};
+  const col1=document.createElement('div');col1.style.flex='3';col1.appendChild(inp);
+  const col2=document.createElement('div');col2.style.flex='1';col2.appendChild(clr);
+  const rowDiv=document.createElement('div');rowDiv.className='row';rowDiv.append(col1,col2);
+  more.appendChild(lbl);more.appendChild(rowDiv);
  }
  const saveBtn=document.getElementById('save');
  if(saveBtn){
