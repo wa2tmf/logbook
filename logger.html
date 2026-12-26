@@ -3879,277 +3879,277 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const HELP_HTML=`
 <div class="help-sec">
 <h2>Quick start</h2>
-<p><b>What it's for:</b> This is the routine you'll use almost every time you operate \u2014 log the contact, sign it, send it to LoTW, and keep a backup so nothing is ever lost.</p>
+<p><b>What it's for:</b> Routine for almost every session: log the contact, sign it, send it to LoTW, back it up.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>On <b>Log</b>, type the callsign. QRZ fills in the name, grid, and other details on its own.</li>
-<li>Fill in frequency, mode, and signal reports, then tap <b>Log contact</b>.</li>
-<li>When you're done operating, go to <b>Sync</b> and tap <b>Sign unsent contacts and save .tq8</b>.</li>
-<li>Tap <b>Open the LoTW upload page</b> and upload the .tq8 file that was just saved.</li>
-<li>On <b>Sync</b>, under <b>Backup</b>, choose <b>Full backup</b> and your device, then tap <b>Backup</b>. Do this at least once a session.</li>
-<li>Choose <b>Last session</b> and your device, then tap <b>Backup</b> again. This marks the end of one session and the start of the next, so do it every time \u2014 even more than once a day.</li>
+<li>On <b>Log</b>, type the callsign. QRZ fills in the rest.</li>
+<li>Fill in frequency, mode, and signal reports. Tap <b>Log contact</b>.</li>
+<li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>.</li>
+<li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file.</li>
+<li>On <b>Sync</b>, under <b>Backup</b>, pick <b>Full backup</b> and your device, tap <b>Backup</b>. Do this once a session.</li>
+<li>Pick <b>Last session</b> and your device, tap <b>Backup</b> again. Marks the end of one session, start of the next. Do it every time.</li>
 </ol>
-<p>That's the daily loop. The sections below go into each tab in more detail \u2014 and if you'd rather jump straight to one, the search box at the top of this manual narrows it down as you type, or tap the magnifying glass beside it to run the search directly. Matches are highlighted right in the text, and Prev/Next buttons step you through every one, saying "End" once you've reached the last.</p>
+<p>That's the daily loop. Sections below cover each tab. Use the search box to jump to one, or tap the magnifying glass. Matches highlight in the text; Prev/Next step through them.</p>
 </div>
 
 <div class="help-sec">
 <h2>Start to finish</h2>
-<p>This walks through the whole process in order, from first-time setup through a single operating session, with a short reason behind each step. New to the app? Follow this section top to bottom. Already know the flow? Quick start above is the short version, and each tab's own section further down is where to look something up.</p>
+<p>Setup, then a full session, with the reason for each step. New? Start at the top. Know the flow? Quick start above is shorter; each tab's section below is for lookups.</p>
 <div class="help-box">
 <h3>One-time setup</h3>
-<p>Do these once, before your first session.</p>
+<p>Do once, before your first session.</p>
 <ol>
-<li>In <b>Settings</b>, the <b>Certificates</b> and <b>QRZ</b> cards start folded shut, showing just their heading \u2014 tap a heading to open it, and tap again to fold it back once you're done.</li>
-<li>In <b>Settings</b>, under <b>Certificates</b>, tap <b>Choose File</b> and select your .p12 certificate, then tap <b>Unlock certificate</b> \u2014 this is what lets the app sign contacts in your name; nothing can be sent to LoTW until it's done.</li>
-<li>In <b>Settings</b>, under <b>QRZ</b>, enter your <b>QRZ username</b> and <b>QRZ password</b> \u2014 this lets the Log tab fill in a station's name, grid, and address automatically instead of you typing it in.</li>
-<li>In <b>Settings</b>, under <b>Add a portable location</b>, fill in each place you operate from and tap <b>Save location</b> \u2014 this way the right callsign, grid, and county are a dropdown pick instead of re-typed every time.</li>
+<li>In <b>Settings</b>, <b>Certificates</b> and <b>QRZ</b> start folded shut. Tap a heading to open it, tap again to close.</li>
+<li>In <b>Settings</b>, under <b>Certificates</b>, tap <b>Choose File</b>, pick your .p12, tap <b>Unlock certificate</b>. Required before LoTW can receive anything signed in your name.</li>
+<li>In <b>Settings</b>, under <b>QRZ</b>, enter your <b>QRZ username</b> and password. Lets Log auto-fill a station's name, grid, and address.</li>
+<li>In <b>Settings</b>, under <b>Add a portable location</b>, fill in each place you operate from, tap <b>Save location</b>. Makes callsign, grid, and county a dropdown pick instead of retyped.</li>
 </ol>
 </div>
 <div class="help-box">
 <h3>Each operating session</h3>
-<p>Do these every time you get on the air.</p>
+<p>Do every time you get on the air.</p>
 <ol>
-<li>On <b>Log</b>, pick your <b>Station location</b>, then type the callsign for each contact \u2014 QRZ fills in the rest, so you can log quickly between contacts.</li>
-<li>Fill in frequency, mode, and signal reports, then tap <b>Log contact</b> \u2014 this saves the contact right away, so nothing is lost if you close the app mid-session.</li>
-<li>When you're done operating, go to <b>Sync</b> and tap <b>Sign unsent contacts and save .tq8</b> \u2014 this digitally signs every contact logged since you last did this, which LoTW requires before it will credit you.</li>
-<li>Tap <b>Open the LoTW upload page</b> and upload that .tq8 file \u2014 this is the step that actually gets your contacts into LoTW's system.</li>
-<li>A day or two later, once LoTW shows them accepted, come back to <b>Sync</b> and tap <b>LoTW accepted them: mark as sent</b> \u2014 this keeps the app's own count accurate, so it only flags contacts still waiting to go out.</li>
-<li>Also on <b>Sync</b>, use <b>Import report</b> under Import LoTW confirmations whenever LoTW sends you one \u2014 this shows which of your contacts the other station has confirmed too, so you can see what's actually been credited both ways.</li>
-<li>Finish by tapping <b>Last session to Mac</b> or <b>Last session to iPhone</b> under Backup \u2014 this saves everything logged since your last tap, and marks the end of this session, so the next one starts fresh. Do this every time, even if that's more than once a day.</li>
-<li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time you use the app, and every so often after \u2014 this is your complete safety copy, separate from the per-session file.</li>
+<li>On <b>Log</b>, pick <b>Station location</b>, type the callsign. QRZ fills in the rest.</li>
+<li>Fill in frequency, mode, signal reports. Tap <b>Log contact</b>. Saves immediately.</li>
+<li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>. Signs everything logged since last time \u2014 LoTW requires this before crediting you.</li>
+<li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file. This is what gets you into LoTW's system.</li>
+<li>A day or two later, once LoTW shows them accepted, tap <b>LoTW accepted them: mark as sent</b>. Keeps the count accurate.</li>
+<li>Use <b>Import report</b> under Import LoTW confirmations when LoTW sends one. Shows which contacts the other station confirmed.</li>
+<li>Tap <b>Last session to Mac</b> or <b>Last session to iPhone</b> under Backup. Saves everything since the last tap, marks session end. Do this every time.</li>
+<li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time, and occasionally after. Your complete safety copy.</li>
 </ol>
 </div>
 </div>
 
 <div class="help-sec">
 <h2>Log</h2>
-<p><b>What it's for:</b> This is where every contact gets entered as it happens, and QRZ lookups save you from typing in a station's details by hand.</p>
+<p><b>What it's for:</b> Every contact entered as it happens. QRZ lookups save you from typing it in.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Pick your <b>Station location</b> from the dropdown \u2014 this sets which callsign, grid, and county go on the contact.</li>
-<li>Date and time fill in automatically; tap <b>Set to now (UTC)</b> if the clock has drifted.</li>
-<li>Type the <b>Callsign</b>. After a short pause, QRZ looks it up on its own and fills in Name, QTH, State, County, and Grid. If you'd rather trigger it yourself, tap <b>Look up on QRZ</b>.</li>
-<li>If you've worked that station before, a note appears showing when and on what band/mode.</li>
-<li>Enter <b>Frequency</b>, <b>Mode</b>, and the signal reports (<b>Sent</b>/<b>Rcvd</b>). Band fills in from the frequency.</li>
-<li>Tap <b>More</b> if you need DXCC entity, TX power, or notes.</li>
-<li>Tap <b>Log contact</b> to save it.</li>
+<li>Pick <b>Station location</b>. Sets the callsign, grid, and county for the contact.</li>
+<li>Date/time fill in automatically. Tap <b>Set to now (UTC)</b> if drifted.</li>
+<li>Type the <b>Callsign</b>. QRZ looks it up after a pause and fills Name, QTH, State, County, Grid. Tap <b>Look up on QRZ</b> to trigger it yourself.</li>
+<li>Worked that station before? A note shows when, band, mode.</li>
+<li>Enter <b>Frequency</b>, <b>Mode</b>, signal reports (<b>Sent</b>/<b>Rcvd</b>). Band fills in from the frequency.</li>
+<li>Tap <b>More</b> for DXCC entity, TX power, notes.</li>
+<li>Tap <b>Log contact</b> to save.</li>
 </ol>
-<p>If you lose the app mid-entry \u2014 a pull-to-refresh, a call coming in \u2014 whatever you've typed is kept and waiting when you come back, as long as you haven't tapped Log contact or cleared the callsign.</p>
+<p>App interrupted mid-entry? What you typed is kept, unless you tapped Log contact or cleared the callsign.</p>
 </div>
 
 <div class="help-sec">
 <h2>Logbook</h2>
-<p><b>What it's for:</b> This is every contact you've ever logged, searchable, so you can find and fix a record without digging through LoTW or ADIF files.</p>
+<p><b>What it's for:</b> Every contact you've logged, searchable.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Type in the search box \u2014 call, name, QTH, band, or notes all match.</li>
-<li>Tap a line in the table to open it.</li>
-<li>Make your changes and save, or delete the contact if it was entered in error.</li>
+<li>Type in the search box. Matches call, name, QTH, band, notes.</li>
+<li>Tap a line to open it.</li>
+<li>Edit and save, or delete.</li>
 </ol>
 </div>
 
 <div class="help-sec">
 <h2>Sync</h2>
-<p><b>What it's for:</b> This is how your contacts actually reach LoTW, and how you confirm others have credited you back, plus the backup and ADIF import tools. If you only ever use one box here, make it Sign unsent contacts \u2014 the rest support it.</p>
+<p><b>What it's for:</b> Gets contacts to LoTW, confirms credit, handles backup and ADIF import. Main one: Sign unsent contacts.</p>
 
 <div class="help-box">
 <h3>Sign unsent contacts</h3>
-<p><b>What it's for:</b> Digitally signs every contact you haven't sent to LoTW yet, so it can be uploaded and credited to you. Do this each time you finish operating.</p>
+<p><b>What it's for:</b> Signs everything unsent. Do this each time you finish operating.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Tap <b>Sign unsent contacts and save .tq8</b>. This signs every unsent contact with your unlocked certificate and saves one file with all of them.</li>
-<li>Tap <b>Open the LoTW upload page</b>, then upload that .tq8 file there.</li>
-<li>A day or two later, once LoTW shows them accepted, come back and tap <b>LoTW accepted them: mark as sent</b>, so the log stops counting them as unsent.</li>
-<li>If a signing attempt went wrong partway through, tap <b>Forget this signing (clear)</b> to start over \u2014 nothing gets re-logged, just re-signed.</li>
+<li>Tap <b>Sign unsent contacts and save .tq8</b>. Signs with your unlocked certificate, saves one file.</li>
+<li>Tap <b>Open the LoTW upload page</b>. Upload the file.</li>
+<li>A day or two later, once accepted, tap <b>LoTW accepted them: mark as sent</b>.</li>
+<li>Signing went wrong? Tap <b>Forget this signing (clear)</b> and redo. Nothing re-logged, just re-signed.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>Import LoTW confirmations</h3>
-<p><b>What it's for:</b> LoTW also tells you when the other station has confirmed your contact. Importing that report matches those confirmations back to your log, so you can see at a glance what's been credited.</p>
+<p><b>What it's for:</b> Matches LoTW's confirmation report back to your log.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Tap <b>Choose File</b> and select the confirmation report LoTW sent you.</li>
+<li>Tap <b>Choose File</b>, pick the report LoTW sent.</li>
 <li>Tap <b>Import report</b>.</li>
-<li>Tap <b>Clear</b> if you need to start over.</li>
+<li>Tap <b>Clear</b> to start over.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>Backup</h3>
-<p><b>What it's for:</b> A copy of your log kept outside the app, so a lost or damaged phone or Mac never means a lost logbook.</p>
+<p><b>What it's for:</b> Keeps a copy of your log outside the app.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>There's an optional <b>file name</b> box above the choices. Leave it blank and the app names the file automatically, with the time as well as the date, so backups made more than once in a day each get their own name. Type something instead, like \"Field Day Saturday,\" and the app uses that name, with the date and time still added after it.</li>
-<li>Pick a <b>location</b> from the dropdown. <b>All locations</b> backs up everything; one specific location backs up only its own contacts.</li>
-<li>Pick <b>Full backup</b> or <b>Last session</b>, then pick <b>To Mac</b> or <b>To iPhone</b>, then tap the single <b>Backup</b> button.</li>
-<li><b>Full backup</b> saves your entire log, ignoring the location choice above. Do this the first time, and every so often after.</li>
-<li><b>Last session</b> only saves what's changed since your last backup. If the location choice is <b>All locations</b>, it also marks the end of one session and the start of the next, so make it the last thing you do before putting the radio away \u2014 even if that happens several times in one day. Narrowed to one location, it doesn't move that marker.</li>
-<li>Tap <b>Redo last session</b> if you picked <b>Last session</b> by mistake, or spotted an error right after saving it. It puts the marker back to where it was before that backup, so the same contacts are included next time. Every contact stays in your logbook either way \u2014 this only affects which ones the next backup file picks up.</li>
-<li>When it finishes, the message below the button confirms it, such as \"Backed up 6 contacts.\"</li>
-<li>To copy a backup onto a thumb drive or other external drive, back up to your phone or Mac first, then copy that file over. Don't tap <b>Backup</b> a second time with <b>Last session</b> for the same session \u2014 it will find nothing new to save.</li>
-<li>Check that the cable or adapter you're using matches your phone: an iPhone needs a Lightning connector; other phones may need a different one.</li>
-<li>Tap <b>Clear message</b> to dismiss the backup status note once you've seen it.</li>
+<li>Optional <b>file name</b> box. Blank: automatic name with date and time. Typed name still gets date/time appended.</li>
+<li>Pick a <b>location</b>. <b>All locations</b> backs up everything; one location backs up only its own contacts.</li>
+<li>Pick <b>Full backup</b> or <b>Last session</b>, then <b>To Mac</b> or <b>To iPhone</b>. Tap <b>Backup</b>.</li>
+<li><b>Full backup</b>: saves everything, ignores the location filter. Do this the first time, and occasionally after.</li>
+<li><b>Last session</b>: saves only what changed since your last backup. <b>All locations</b> also moves the session marker; one location doesn't.</li>
+<li>Picked the wrong one? Tap <b>Redo last session</b> to undo the marker.</li>
+<li>Done: message confirms, like "Backed up 6 contacts."</li>
+<li>Copying to a thumb drive: back up to phone or Mac first, then copy that file. Don't tap <b>Backup</b> twice with <b>Last session</b> in one sitting \u2014 nothing new to save.</li>
+<li>Match the cable to your phone: Lightning for iPhone.</li>
+<li>Tap <b>Clear message</b> to dismiss the status note.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>Import ADIF</h3>
-<p><b>What it's for:</b> Brings contacts in from another logging program, if you've used one before this app or alongside it.</p>
+<p><b>What it's for:</b> Brings in contacts from another program.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Tap <b>Choose File</b> and select the ADIF file.</li>
-<li>Pick a <b>Station location</b> to use for any contact in the file that doesn't already specify one.</li>
-<li>Check <b>Mark imported contacts as already sent to LoTW</b> if that's true for this batch \u2014 leave it unchecked if you still need to sign and upload them.</li>
+<li>Tap <b>Choose File</b>, pick the ADIF file.</li>
+<li>Pick a <b>Station location</b> for contacts that don't specify one.</li>
+<li>Check <b>Mark imported contacts as already sent to LoTW</b> if true. Leave unchecked otherwise.</li>
 <li>Tap <b>Import contacts</b>.</li>
-<li>Tap <b>Clear</b> to dismiss the import status note once you've seen it.</li>
+<li>Tap <b>Clear</b> to dismiss the status note.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>POTA export</h3>
-<p><b>What it's for:</b> Builds the file POTA wants for crediting an activation, and gets you to their site to turn it in.</p>
+<p><b>What it's for:</b> Builds the file POTA wants, links to their upload page.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Pick the <b>day (UTC)</b> you activated.</li>
-<li>Tap <b>Export POTA log for that day</b> to get the file.</li>
-<li>Tap <b>Open POTA website</b> to go straight to POTA's log upload page and submit it \u2014 you sign in there yourself; the app doesn't store your POTA login.</li>
+<li>Pick the <b>day (UTC)</b>.</li>
+<li>Tap <b>Export POTA log for that day</b>.</li>
+<li>Tap <b>Open POTA website</b>. Sign in and submit yourself \u2014 the app doesn't store your POTA login.</li>
 </ol>
-<p>It's fine to have a mixed day \u2014 some park contacts and some regular DX contacts. The export only pulls out that day's contacts that have a park number attached; everything else is skipped over automatically. Your DX contacts stay in your log and in your regular backup either way \u2014 they just won't be in the POTA file, since POTA doesn't want them.</p>
+<p>Mixed day is fine. Only contacts with a park number go in the export. DX contacts stay in your log and regular backup, just not in the POTA file.</p>
 </div>
 </div>
 
 <div class="help-sec">
 <h2>Settings</h2>
-<p><b>What it's for:</b> Settings is where you set up the things that make the rest of the app work \u2014 do these once, in order, before you try to sign or spot anything.</p>
+<p><b>What it's for:</b> Setup for everything else. Do once, in order, before signing or spotting.</p>
 
 <div class="help-box">
 <h3>Certificates</h3>
-<p><b>What it's for:</b> Your LoTW certificate is what lets the app sign contacts in your name. Nothing can be signed until it's unlocked here.</p>
+<p><b>What it's for:</b> Your LoTW certificate. Required before signing.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>This card starts folded shut, showing just the <b>Certificates</b> heading \u2014 tap the heading to open it.</li>
-<li>Tap <b>Choose File</b> and select your .p12 certificate file.</li>
-<li>Enter its password, or leave it blank if the certificate has none.</li>
+<li>Card starts folded. Tap the heading to open it.</li>
+<li>Tap <b>Choose File</b>, pick your .p12.</li>
+<li>Enter the password, or leave blank if none.</li>
 <li>Tap <b>Unlock certificate</b>.</li>
-<li>If you ever want to remove a saved certificate from this device, tap <b>Forget saved certificates</b> \u2014 your original .p12 file is untouched either way.</li>
+<li>Tap <b>Forget saved certificates</b> to remove it from the device. Original .p12 untouched.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>QRZ</h3>
-<p><b>What it's for:</b> Lets the Log tab fill in a station's name, address, and grid automatically instead of you typing it in.</p>
+<p><b>What it's for:</b> Auto-fills a station's name, address, grid.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>This card starts folded shut, showing just the <b>QRZ</b> heading \u2014 tap the heading to open it.</li>
-<li>Enter your <b>QRZ username</b>.</li>
-<li>Enter your <b>QRZ password</b>.</li>
+<li>Card starts folded. Tap the heading to open it.</li>
+<li>Enter <b>QRZ username</b>.</li>
+<li>Enter <b>QRZ password</b>.</li>
 </ol>
-<p>That's it \u2014 it's saved on this device and used automatically from then on.</p>
+<p>Saved on this device, used automatically after.</p>
 </div>
 
 <div class="help-box">
 <h3>Add a portable location</h3>
-<p><b>What it's for:</b> If you operate from more than one place \u2014 home, a park, a friend's station \u2014 each place can be saved here with its own grid, state, and county, so you don't re-type it every time.</p>
+<p><b>What it's for:</b> Saves each place you operate from, with its own grid, state, county.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Fill in the location's <b>name</b>, the <b>callsign you operate under</b> there, <b>grid</b>, <b>state</b>, and <b>county</b>. The name box forces capital letters as you type, so a park reference like <b>us1903</b> comes out as <b>US1903</b> without needing to hold Shift.</li>
-<li>Already know the park reference? Type the whole thing (like <b>US-1903</b>) into the name box or the park-number box, and the app looks it up and fills in grid, state, and county on its own \u2014 no need to use your location first.</li>
-<li>Or tap <b>Use my location</b> to fill grid, state, and county from your phone's GPS. This also shows the <b>5 nearest POTA parks</b>, each with its distance in miles, nearest city, and a <b>Directions</b> link that opens your maps app with a route there. Tap a park in that list to fill in its reference and location for you.</li>
-<li>After tapping <b>Directions</b>, your maps app opens full-screen. To get back to the logger, tap the small back arrow in the top-left corner of the maps screen \u2014 that's the simplest way back.</li>
+<li>Fill in name, callsign, grid, state, county. Name box forces capitals: <b>us1903</b> becomes <b>US1903</b>.</li>
+<li>Know the park reference? Type it (like <b>US-1903</b>) into the name or park-number box. App fills grid, state, county on its own.</li>
+<li>Or tap <b>Use my location</b>: fills grid/state/county from GPS, shows the <b>5 nearest POTA parks</b> with distance, city, and a <b>Directions</b> link. Tap a park to fill its reference and location.</li>
+<li>After Directions, tap the back arrow top-left to return.</li>
 <li>Tap <b>Save location</b>.</li>
-<li>If you make a mistake partway through, tap <b>Clear</b> to start the box over \u2014 this also clears the nearby-parks list.</li>
+<li>Mistake? Tap <b>Clear</b> to reset the box and the nearby-parks list.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>Save location (and manage saved ones)</h3>
-<p><b>What it's for:</b> Once a location is saved, this is where you switch which one is selected, remove one, or move your list to another device.</p>
+<p><b>What it's for:</b> Switch, remove, or move saved locations.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Tap <b>Save location</b> to store what you just filled in above \u2014 the Log tab automatically switches to logging from this new location right away, so there's nothing extra to do before you start.</li>
-<li>To remove one, choose it and tap <b>Delete selected location</b> \u2014 if that location had a park reference showing in Spot myself on POTA, it's cleared out automatically so it can't be left there by mistake.</li>
-<li>To clear out every saved location at once, tap <b>Delete all saved locations</b>.</li>
-<li>Tap <b>Export locations</b> to save your whole list as a file \u2014 useful before switching devices.</li>
-<li>Tap <b>Import locations</b> to bring that file back in.</li>
+<li>Tap <b>Save location</b> to store the form. The Log tab switches to it right away.</li>
+<li>Tap <b>Delete selected location</b> to remove one. Clears any park reference it had in Spot myself on POTA.</li>
+<li>Tap <b>Delete all saved locations</b> to clear them all.</li>
+<li>Tap <b>Export locations</b> to save your list as a file.</li>
+<li>Tap <b>Import locations</b> to bring it back.</li>
 <li>Tap <b>Clear</b> to reset the box.</li>
 </ol>
-<p><b>If contacts are already logged under a location you're deleting:</b> it's removed from the Log, Edit and Import ADIF lists so you won't see it again day to day, but your logbook itself doesn't change \u2014 every contact already logged under it keeps working exactly as before. Typing that same location's name into "Add a portable location" again brings it right back.</p>
+<p><b>Deleting a location with logged contacts:</b> removed from Log, Edit, and Import ADIF lists only. Logbook unchanged. Retype the name in Add a portable location to restore it.</p>
 </div>
 
 <div class="help-box">
 <h3>Clear entire logbook</h3>
-<p><b>What it's for:</b> A one-tap way to wipe every logged contact in the whole logbook \u2014 not just one location's \u2014 for starting fresh after test or beta data. It does not touch saved locations, certificates, or your QRZ login.</p>
-<p><b>How it's done:</b> At the very bottom of Settings, below a red warning, tap <b>Clear entire logbook</b>. A box asks <b>"Back up your log before clearing?"</b> with three choices: <b>Back up, then clear</b> (the safe default \u2014 saves a full ADIF backup first, then clears), <b>Clear without backup</b>, and <b>Cancel</b>. Once cleared, a message appears right under the button reading "Logbook cleared." with a small \u2715 next to it to dismiss it once you've seen it.</p>
-<p><b>This cannot be undone.</b></p>
+<p><b>What it's for:</b> Wipes every logged contact in the whole logbook. Doesn't touch saved locations, certificates, or your QRZ login.</p>
+<p><b>How it's done:</b> At the bottom of Settings, tap <b>Clear entire logbook</b>. A box asks <b>"Back up your log before clearing?"</b> with three choices: <b>Back up, then clear</b> (saves a full ADIF backup first \u2014 the safe default), <b>Clear without backup</b>, <b>Cancel</b>. After clearing, a message reads "Logbook cleared." with a \u2715 to dismiss it.</p>
+<p><b>Cannot be undone.</b></p>
 </div>
 
 <div class="help-box">
 <h3>Spot myself on POTA</h3>
-<p><b>What it's for:</b> Lets other hunters find you by posting your park activation to the POTA spotting network, right from the app.</p>
+<p><b>What it's for:</b> Posts your activation to the POTA spotting network.</p>
 <p><b>How it's done:</b></p>
 <ol>
 <li>Enter the <b>park reference</b>, like US-1234.</li>
 <li>Add an optional comment.</li>
-<li>Tap <b>Spot me on POTA</b>. It uses the frequency, mode, and location already set on the Log tab, so set those first.</li>
+<li>Tap <b>Spot me on POTA</b>. Uses the frequency, mode, and location already set on Log \u2014 set those first.</li>
 <li>Tap <b>Clear</b> to reset the box.</li>
 </ol>
-<p><b>Important:</b> the park reference typed here gets attached to whichever location is selected on the Log tab at the time, not to the park itself. Select your park's own saved location on the Log tab <i>before</i> typing the park reference here. If a home location is selected instead, that location gets tagged as a park, and its regular contacts could get swept into the POTA export by mistake. If that happens, select the wrongly-tagged location on the Log tab, come back here, and tap <b>Clear</b> to remove it.</p>
+<p><b>Important:</b> the park reference attaches to whichever location is selected on Log at the time, not to the park itself. Select the park's saved location on Log <i>first</i>, then type the reference here. Wrong location selected? Its regular contacts could get swept into the POTA export. Fix it: select that location, come back here, tap <b>Clear</b>.</p>
 </div>
 
 <div class="help-box">
 <h3>Help</h3>
-<p><b>What it's for:</b> Opens this manual from inside the app, even with no signal \u2014 useful in the field.</p>
-<p><b>How it's done:</b> Tap <b>Help</b> at the top of this tab. Once it's open, type a word into the search box \u2014 like "backup" or "POTA" \u2014 to jump straight to the section you need, or tap the magnifying glass beside it to run the search directly.</p>
+<p><b>What it's for:</b> Opens this manual offline.</p>
+<p><b>How it's done:</b> Tap <b>Help</b> at the top. Type a word in the search box, or tap the magnifying glass to search directly.</p>
 </div>
 </div>
 
 <div class="help-sec">
 <h2>Map</h2>
-<p><b>What it's for:</b> A visual record of where your contacts are \u2014 one pin per station worked, no matter how many times you've worked them.</p>
+<p><b>What it's for:</b> One pin per station worked, however many times.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Choose a date from <b>Show contacts from</b>, or leave it on <b>All dates</b> to see everything at once.</li>
-<li>Use <b>Zoom in</b>, <b>Zoom out</b>, or <b>Fit all</b> to frame the pins on screen.</li>
-<li>Tap <b>Clear map</b> to hide the pins without deleting any contacts \u2014 tap a date again, or Fit all, to bring them back.</li>
+<li>Pick a date from <b>Show contacts from</b>, or <b>All dates</b> for everything.</li>
+<li><b>Zoom in</b>, <b>Zoom out</b>, or <b>Fit all</b> to frame the pins.</li>
+<li>Tap <b>Clear map</b> to hide pins without deleting contacts. A date, or Fit all, brings them back.</li>
 </ol>
 </div>
 
 <div class="help-sec">
 <h2>Spots</h2>
-<p><b>What it's for:</b> Finding stations to work right now, and checking how well you're being heard.</p>
+<p><b>What it's for:</b> Find stations to work, check your signal.</p>
 
 <div class="help-box">
 <h3>Band plan</h3>
-<p><b>What it's for:</b> A quick reference chart of which part of each band is CW, Phone, or FM, under Extra Class privileges \u2014 handy when you're not sure if a frequency is in bounds.</p>
-<p><b>How it's done:</b> Tap <b>Band plan</b> to open the chart; tap it again to close it.</p>
+<p><b>What it's for:</b> Quick reference for CW/Phone/FM by band, Extra Class.</p>
+<p><b>How it's done:</b> Tap <b>Band plan</b> to open; tap again to close.</p>
 </div>
 
 <div class="help-box">
 <h3>Signal reports</h3>
-<p><b>What it's for:</b> Shows you where your signal is actually being heard, from other stations' receivers, not just your own.</p>
-<p><b>How it's done:</b> Tap <b>Open Reverse Beacon Network</b> or <b>Open PSK Reporter</b> to check your signal from that service's site.</p>
+<p><b>What it's for:</b> Shows where your signal is actually heard.</p>
+<p><b>How it's done:</b> Tap <b>Open Reverse Beacon Network</b> or <b>Open PSK Reporter</b>.</p>
 </div>
 
 <div class="help-box">
 <h3>POTA and SOTA spots</h3>
-<p><b>What it's for:</b> Shows who's currently activating a park or summit and on what frequency, so you can find and work them.</p>
+<p><b>What it's for:</b> Shows who's activating a park or summit, and where.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Set filters for <b>band</b>, <b>mode</b>, and <b>POTA and SOTA</b> as you like.</li>
+<li>Set filters for <b>band</b>, <b>mode</b>, <b>POTA and SOTA</b>.</li>
 <li>Tap <b>Refresh spots</b>.</li>
-<li>Tap any spot in the table \u2014 it fills in the callsign on the Log tab and looks it up on QRZ automatically, the same as typing it in yourself.</li>
+<li>Tap a spot to fill in the callsign on Log and look it up on QRZ.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>DX cluster</h3>
-<p><b>What it's for:</b> A live feed of stations other operators are currently spotting, worldwide.</p>
+<p><b>What it's for:</b> Live feed of stations other operators are spotting.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Set the <b>band</b> filter as you like.</li>
+<li>Set the <b>band</b> filter.</li>
 <li>Tap <b>Refresh DX spots</b>.</li>
-<li>Tap any spot in the table to fill in the callsign, frequency, and band on the Log tab, the same as a POTA/SOTA spot. A DX cluster spot doesn't say what mode the station is using, so the app reads the spotter's comment for a clue (like \"CW\" or \"FT8\") and fills that in if it finds one, or sets mode to SSB if it doesn't \u2014 so you're never left with a leftover mode from an earlier spot. You can always change it by hand afterward.</li>
+<li>Tap a spot to fill in callsign, frequency, band on Log. Mode isn't given \u2014 the app reads the comment for a clue (CW, FT8) or defaults to SSB. Change it by hand if needed.</li>
 </ol>
 </div>
 </div>
