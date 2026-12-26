@@ -3794,6 +3794,27 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(saveBtn&&saveBtn.parentElement){
    saveBtn.style.width='48%';saveBtn.style.display='inline-block';saveBtn.style.verticalAlign='top';
    saveBtn.after(btn);
+   // Match Save location's actual font size/weight/family directly --
+   // it gets bumped up by matchTitleStyle() elsewhere (to look like a
+   // section title), and that bump isn't visible until matchTitleStyle
+   // has run at least once, so read it fresh each time rather than
+   // assuming a fixed size.
+   function matchSaveFont(){
+    const sb=saveBtn.querySelector('b')||saveBtn;
+    const cb=btn.querySelector('b');
+    const cs=getComputedStyle(sb);
+    cb.style.setProperty('font-size',cs.fontSize,'important');
+    cb.style.setProperty('font-weight',cs.fontWeight,'important');
+    cb.style.setProperty('font-family',cs.fontFamily,'important');
+   }
+   matchSaveFont();
+   let pending=false;
+   const obs=new MutationObserver(function(){
+    if(pending)return;
+    pending=true;
+    setTimeout(function(){pending=false;matchSaveFont();},150);
+   });
+   obs.observe(document.body,{childList:true,subtree:true,characterData:true});
   }else{
    const row=pd.closest('.row')||pd;
    row.after(btn);
@@ -4835,7 +4856,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(!pdballBtn||document.getElementById('clearlog'))return;
  const br=document.createElement('br');
  const warn=document.createElement('div');
- warn.textContent='Warning: deletes every logged contact in the whole logbook. Cannot be undone \u2014 back up first to keep a copy.';
+ warn.textContent='Warning: deletes the whole logbook. Cannot be undone.';
  warn.style.cssText='color:#b00020;font-weight:bold;margin-top:10px;font-size:13px';
  const btn=document.createElement('button');
  btn.id='clearlog';btn.type='button';btn.textContent='Clear entire logbook';
