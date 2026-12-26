@@ -4037,6 +4037,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </div>
 
 <div class="help-box">
+<h3>Clear entire logbook</h3>
+<p><b>What it's for:</b> A one-tap way to wipe every logged contact in the whole logbook \u2014 not just one location's \u2014 for starting fresh after test or beta data. It does not touch saved locations, certificates, or your QRZ login.</p>
+<p><b>How it's done:</b> At the very bottom of Settings, below a red warning, tap <b>Clear entire logbook</b>. You'll be asked to confirm, with the exact number of contacts about to be deleted shown in the confirmation. Once confirmed, a message appears right under the button reading "Cleared N contacts from the logbook."</p>
+<p><b>This cannot be undone,</b> and nothing is backed up automatically \u2014 back up first if you want to keep a copy before clearing.</p>
+</div>
+
+<div class="help-box">
 <h3>Spot myself on POTA</h3>
 <p><b>What it's for:</b> Lets other hunters find you by posting your park activation to the POTA spotting network, right from the app.</p>
 <p><b>How it's done:</b></p>
@@ -4779,11 +4786,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const btn=document.createElement('button');
  btn.id='clearlog';btn.type='button';btn.textContent='Clear entire logbook';
  btn.style.cssText='margin-top:6px;background:#b00020;color:#fff;border:none;border-radius:6px;padding:8px 12px';
+ const msg=document.createElement('div');msg.id='clearlogmsg';msg.style.marginTop='6px';
  pdballBtn.parentElement.appendChild(br);
  pdballBtn.parentElement.appendChild(warn);
  pdballBtn.parentElement.appendChild(btn);
- const msg=document.getElementById('pmsg');
- function say(t,good){if(!msg)return;msg.className=good?'ok':'bad';msg.textContent=t;}
+ pdballBtn.parentElement.appendChild(msg);
+ function say(t,good){msg.className=good?'ok':'bad';msg.textContent=t;}
  btn.onclick=()=>{
   if(!LOG.length)return say('The logbook is already empty.');
   if(!confirm('Delete all '+LOG.length+' logged contact'+(LOG.length===1?'':'s')+'? This cannot be undone, and nothing is backed up by this button -- back up first if you want to keep a copy.'))return;
