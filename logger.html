@@ -3974,11 +3974,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Date/time fill in automatically. Tap <b>Set to now (UTC)</b> if drifted.</li>
 <li>Type the <b>Callsign</b>. QRZ looks it up after a pause and fills Name, QTH, State, County, Grid. Tap <b>Look up on QRZ</b> to trigger it yourself.</li>
 <li>Worked that station before? A note shows when, band, mode.</li>
-<li>Enter <b>Frequency</b>, <b>Mode</b>, signal reports (<b>Sent</b>/<b>Rcvd</b>). Band fills in from the frequency.</li>
-<li>Tap <b>More</b> for DXCC entity, TX power, notes.</li>
+<li>Enter <b>Frequency</b> \u2014 just type the digits, the decimal point for that ham band is added automatically (type <b>14350</b>, get <b>14.350</b>). On <b>160 meters only</b>, type the decimal yourself (<b>1.830</b>) \u2014 the app can't tell 160m from 17m from digits alone, since both start with 1. <b>Mode</b> and signal reports (<b>Sent</b>/<b>Rcvd</b>) fill in next; <b>Band</b> fills in from the frequency.</li>
+<li>Tap <b>More</b> for DXCC entity, TX power, Notes, and park-to-park. <b>Notes</b> is a button, not an open box \u2014 tap <b>Notes (optional \u2014 tap to add)</b> to open a typing box over the screen, tap <b>Close</b> when done. Once something's written, the button turns green with a check mark, so you can tell at a glance without opening it.</li>
 <li>Tap <b>Log contact</b> to save.</li>
 </ol>
 <p>App interrupted mid-entry? What you typed is kept, unless you tapped Log contact or cleared the callsign.</p>
+</div>
+
+<div class="help-box">
+<h3>Park-to-park</h3>
+<p><b>What it's for:</b> Credits a contact as park-to-park when the other station is also activating a park.</p>
+<p><b>How it's done:</b></p>
+<ol>
+<li>Under <b>More</b>, enter the other station's park in <b>Park-to-park: other station's POTA park</b>, like <b>US-5678</b>.</li>
+<li>Tap <b>Log contact</b>. The field clears itself automatically, ready for the next contact.</li>
+<li>Mistake? Tap <b>\u00d7 Clear</b> to empty it by hand at any time.</li>
+</ol>
+<p><b>Multiple operators at the same park:</b> when 2\u20134 operators take turns on the mic at one park, each handoff is still its own separate contact \u2014 but they all share the same park reference. Turn on <b>Keep park for next contact (multi-op, same park)</b> right below the field: it highlights yellow as a reminder, and the park number stays in place across saves instead of clearing itself. Turn it back off when you're done and it clears right away, so a stale park number can't end up on an unrelated contact later.</p>
+<p>At export, this flows automatically into the POTA file on the <b>Sync</b> tab \u2014 your own park and the other station's both go in, exactly as POTA's site expects for park-to-park credit.</p>
 </div>
 
 <div class="help-sec">
@@ -4191,9 +4204,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> Live feed of stations other operators are spotting.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Set the <b>band</b> filter.</li>
+<li>Set the <b>band</b> and <b>mode</b> filters.</li>
 <li>Tap <b>Refresh DX spots</b>.</li>
-<li>Tap a spot to fill in callsign, frequency, band on Log. Mode isn't given \u2014 the app reads the comment for a clue (CW, FT8) or defaults to SSB. Change it by hand if needed.</li>
+<li>The <b>Mode</b> column shows what the app could read from each spot's comment (CW, FT8, SSB, and so on), when it could find one.</li>
+<li>Tap a spot to fill in callsign, frequency, band, and mode on Log. No mode found for that spot? Defaults to SSB \u2014 change it by hand if needed.</li>
 </ol>
 </div>
 </div>
@@ -4230,7 +4244,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 2 \u00b7 December 25, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 3 \u00b7 December 26, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
