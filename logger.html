@@ -4493,7 +4493,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // with !important, which shrinks the visible box inside the width/height
   // above -- only another !important can beat that.
   keepBox.style.setProperty('padding','0','important');
-  const keepTxt=document.createElement('span');keepTxt.textContent='Keep park for next contact (multi-operator park)';
+  const keepTxt=document.createElement('span');keepTxt.textContent='Keep park for next contact (multi-op, same park)';
   keepWrap.append(keepBox,keepTxt);
   const keepStyle=document.createElement('style');
   keepStyle.textContent='#p2p.p2p-keep{background:#fff3cd!important;border-color:#e0a800!important}'
@@ -5042,9 +5042,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  notesTa.parentNode.insertBefore(slot,notesTa);
 
  const btn=document.createElement('button');btn.type='button';btn.id='notesBtn';
+ // Colored, not plain text, so it reads as a tappable control rather than
+ // a line of ordinary label text -- blue (unfilled) matches the "tap to
+ // do something" color used elsewhere on this tab; green (filled) says a
+ // note is already there without having to open it.
  function refreshBtn(){
   const v=notesTa.value.trim();
-  btn.innerHTML=v?'<b>Notes \u2713</b> (tap to view/edit)':'Notes (optional \u2014 tap to add)';
+  btn.innerHTML=v
+   ?'<b style="color:#0a7d2c">Notes \u2713 (tap to view/edit)</b>'
+   :'<b style="color:#1a5fb4">Notes (optional \u2014 tap to add)</b>';
  }
  refreshBtn();
  slot.appendChild(btn);
