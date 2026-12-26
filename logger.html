@@ -4409,11 +4409,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // spotting -- those all read LOCATIONS[n].park directly.
 
  // --- Log tab: park-to-park field for the OTHER station's park ---
- const more=document.getElementById('more');
- if(more&&!document.getElementById('p2p')){
+ // Lives on the main Log screen, not tucked behind "More" -- Cliff logs
+ // park-to-park contacts often enough that it needs to stay visible
+ // without an extra tap.
+ const moreBtn=document.getElementById('moreb');
+ if(moreBtn&&!document.getElementById('p2p')){
   const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
   const inp=document.createElement('input');inp.id='p2p';inp.autocapitalize='characters';inp.placeholder='e.g. US-5678';
-  more.appendChild(lbl);more.appendChild(inp);
+  moreBtn.before(lbl,inp);
  }
  const saveBtn=document.getElementById('save');
  if(saveBtn){
