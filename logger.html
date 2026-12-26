@@ -321,8 +321,10 @@ function upInfo(){
  let h='';
  for(const n in LOCATIONS){
   const L=LOCATIONS[n],u=unsent(n);
+  if(!u.length)continue;
   h+='<div class=card><b>'+esc(n)+'</b> ('+esc(L.call)+')<br>'+u.length+' unsent contacts<br>'+(CERTS[L.call.toUpperCase()]?'<span class=ok>Certificate unlocked</span>':'<span class=bad>Certificate not unlocked (see Settings)</span>')+'</div>';
  }
+ if(!h)h='<div class=card>Nothing waiting to be signed. Every logged contact has already been sent.</div>';
  $('upinfo').innerHTML=h;
 }
 const SIGNED=new Set();
@@ -4446,7 +4448,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
-   a.download='pota-'+day.split('-').join('')+'.adi';
+   const stamp=new Date().toISOString().slice(11,19).split(':').join('');
+   a.download='pota-'+day.split('-').join('')+'-'+stamp+'.adi';
    a.click();
    m.className='ok';
    m.textContent='Exported '+list.length+' POTA contact'+(list.length===1?'':'s')+' for '+day+'.';
