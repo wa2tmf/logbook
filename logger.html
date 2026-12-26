@@ -4907,3 +4907,47 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
 })();
 </script>
+<script>
+(function(){
+ // --- Log tab: force the MHz decimal point instead of typing it ---
+ // As digits go into Frequency, place the decimal where the US ham band
+ // plan says the whole-MHz part ends (14350 -> 14.350, 7100 -> 7.100,
+ // 144100 -> 144.100, ...), so Cliff never has to hit "." by hand and
+ // can't put it in the wrong spot. Built from BANDS, so it can't drift
+ // out of sync with the band table used everywhere else in the app.
+ const freqEl=$('freq');
+ if(!freqEl||freqEl.dataset.autoDecimal)return;
+ freqEl.dataset.autoDecimal='1';
+ const oldInput=freqEl.oninput;
+ const WHOLE=new Set();
+ for(const b of BANDS){for(let v=Math.floor(b[1]);v<b[2];v++)WHOLE.add(String(v));}
+ const MAXLEN=Math.max.apply(null,Array.from(WHOLE,s=>s.length));
+ // How many of these leading digits are the whole-MHz part? Returns 0
+ // while that's still genuinely ambiguous (e.g. "14" could still grow
+ // into "144" -- 20m vs 2m), or null if the digits don't match any
+ // designated band at all, in which case we leave the field alone so a
+ // general-coverage or out-of-band entry can still be typed by hand.
+ function splitLen(digits){
+  const lens=new Set();
+  for(let L=1;L<=Math.min(MAXLEN,digits.length);L++)if(WHOLE.has(digits.slice(0,L)))lens.add(L);
+  const stillGrowing=Array.from(WHOLE).some(w=>w.length>digits.length&&w.indexOf(digits)===0);
+  if(stillGrowing)return 0;
+  if(!lens.size)return null;
+  return Math.max.apply(null,Array.from(lens)); // longer/more specific reading wins a tie
+ }
+ freqEl.oninput=function(e){
+  const v=freqEl.value;
+  if(v.indexOf('.')<0){
+   const digits=v.replace(/\D/g,'');
+   if(digits){
+    const L=splitLen(digits);
+    if(L&&digits.length>L){
+     freqEl.value=digits.slice(0,L)+'.'+digits.slice(L);
+     try{freqEl.setSelectionRange(freqEl.value.length,freqEl.value.length);}catch(x){}
+    }
+   }
+  }
+  if(oldInput)oldInput.call(freqEl,e);
+ };
+})();
+</script>
