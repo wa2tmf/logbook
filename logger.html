@@ -3,16 +3,17 @@
 <meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>LoTW Logger</title>
 <style>
-body{font-family:-apple-system,sans-serif;margin:0;padding:0 0 70px}
-header{background:#12355b;color:#fff;padding:10px 12px}
-main{padding:10px 12px;max-width:760px;margin:auto}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,sans-serif;margin:0;padding:0;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{background:#12355b;color:#fff;padding:10px 12px;flex:0 0 auto}
+main{padding:10px 12px;max-width:760px;margin:auto;width:100%;box-sizing:border-box;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
 input,select,textarea,button{font-size:17px;padding:9px;margin:4px 0;width:100%;box-sizing:border-box}
 .row{display:flex;gap:8px}.row>*{flex:1}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#eee;border-top:1px solid #ccc}
+nav{flex:0 0 auto;display:flex;background:#eee;border-top:1px solid #ccc}
 nav button{border:0;background:none;padding:14px 4px;margin:0}
 nav button.on{font-weight:bold;color:#12355b}
 .card{border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0}
-#save{background:#12355b;color:#fff;border:0;font-weight:bold}
+#save{background:#12355b;color:#fff;border:0;font-weight:bold;padding:14px!important;font-size:18px!important}
 .bad{color:#b00020}.ok{color:#0a7d2c}.hide{display:none}
 label{font-size:15px;color:#333}
 #banner{background:#fff3cd;padding:8px;font-weight:bold;border-radius:6px}
@@ -1732,7 +1733,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  '#now{padding:3px 6px!important;font-size:13px!important}'+
  '#banner{padding:3px 6px!important;font-size:12px!important}'+
  '#entry{padding:4px!important;margin:3px 0!important}'+
- '#save{padding:10px!important}'+
+ '#save{padding:14px!important;font-size:17px!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3231,7 +3232,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const st=document.createElement('style');
  st.textContent='@media (max-width:700px){'+
  'nav button{padding:11px 0!important;font-size:14px!important;line-height:1.15!important}'+
- 'body{padding-bottom:88px!important}'+
  '}';
  document.head.appendChild(st);
 })();
@@ -3240,13 +3240,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  function showLogContact(){
   const nav=document.querySelector('nav');
+  const main=document.querySelector('main');
   const btn=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Log contact');
-  if(!nav||!btn)return;
+  if(!nav||!btn||!main)return;
   const navTop=nav.getBoundingClientRect().top;
   const btnBottom=btn.getBoundingClientRect().bottom;
   const over=btnBottom-(navTop-8);
   if(over>0){
-   window.scrollTo({top:window.scrollY+over,behavior:'instant'});
+   main.scrollTo({top:main.scrollTop+over,behavior:'instant'});
   }
  }
  window.addEventListener('load',()=>setTimeout(showLogContact,60));
@@ -3263,17 +3264,18 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const freq=document.getElementById('freq');
  if(!freq)return;
+ const main=document.querySelector('main');
  let lock=null;
  function hold(){
-  if(lock===null)return;
-  if(window.scrollY!==lock)window.scrollTo({top:lock,behavior:'instant'});
+  if(lock===null||!main)return;
+  if(main.scrollTop!==lock)main.scrollTo({top:lock,behavior:'instant'});
  }
  freq.addEventListener('focus',()=>{
-  lock=window.scrollY;
+  lock=main?main.scrollTop:0;
   let n=0;
   const iv=setInterval(()=>{hold();if(++n>20)clearInterval(iv);},25);
  });
- window.addEventListener('scroll',()=>{if(document.activeElement===freq)hold();});
+ if(main)main.addEventListener('scroll',()=>{if(document.activeElement===freq)hold();});
  if(window.visualViewport)window.visualViewport.addEventListener('resize',hold);
  freq.addEventListener('blur',()=>{lock=null;});
 })();
