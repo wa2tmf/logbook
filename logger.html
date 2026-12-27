@@ -5165,21 +5165,32 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const r=call.getBoundingClientRect();
   window.scrollBy({top:r.top-8,behavior:'smooth'});
  }
- // iOS raises the keyboard on focus and does its own scroll-into-view a
- // moment later, which can override an immediate scroll here. Pin right
- // away, then again after the keyboard's slide-up animation settles, so
- // this scroll is the one left standing.
- call.addEventListener('focus',()=>{
-  locked=true;pin();
-  setTimeout(pin,350);
-  setTimeout(pin,700);
- });
+ // iOS raises the keyboard on focus and does its own scroll-into-view
+ // once the keyboard finishes sliding up, which can fight a scroll done
+ // too early and show as a visible down-then-up bounce. window.visualViewport
+ // fires 'resize' exactly when the keyboard's geometry change lands, so
+ // pin once now and once more right then -- never on blind guessed delays.
+ let pinning=false;
+ function pinOnce(){
+  if(pinning)return;
+  pinning=true;
+  pin();
+  const vv=window.visualViewport;
+  if(vv){
+   const onResize=()=>{pin();vv.removeEventListener('resize',onResize);pinning=false;};
+   vv.addEventListener('resize',onResize);
+   setTimeout(()=>{vv.removeEventListener('resize',onResize);pinning=false;},900);
+  }else{
+   setTimeout(()=>{pin();pinning=false;},350);
+  }
+ }
+ call.addEventListener('focus',()=>{locked=true;pinOnce();});
  const saveBtn=document.getElementById('save');
  if(saveBtn){
   const oldClick=saveBtn.onclick;
   saveBtn.onclick=function(e){
    const result=oldClick?oldClick.call(this,e):undefined;
-   if(locked){setTimeout(pin,50);setTimeout(pin,350);}
+   if(locked)pinOnce();
    return result;
   };
  }
