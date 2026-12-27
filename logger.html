@@ -4486,6 +4486,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // Small "x" button so a mistyped park number can be cleared without
   // selecting and deleting the text by hand.
   const clr=document.createElement('button');clr.id='p2pclr';clr.type='button';clr.textContent='\u00d7 Clear';
+  clr.style.cssText='color:#b00020;font-weight:bold;font-size:17px';
   clr.onclick=()=>{inp.value='';inp.focus();};
   const col1=document.createElement('div');col1.style.flex='3';col1.appendChild(inp);
   const col2=document.createElement('div');col2.style.flex='1';col2.appendChild(clr);
