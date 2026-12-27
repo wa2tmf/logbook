@@ -657,7 +657,7 @@ $('markok').onclick=()=>{
  let manual=false;
  const btn=$('now');
  function stamp(){const d=new Date().toISOString();$('date').value=d.slice(0,10);$('time').value=d.slice(11,19);}
- function label(){btn.textContent=manual?'Time set by hand. Tap for live time':'Time is live (UTC)';}
+ function label(){btn.textContent=manual?'Time set by hand. Tap for live time':'Refresh time (UTC)';}
  function tick(){
   if(manual)return;
   if(document.activeElement===$('time')||document.activeElement===$('date'))return;
@@ -1742,7 +1742,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  '#keys button{padding:4px 0!important;font-size:14px!important}'+
  'main label{margin:0!important}'+
  'main input,main select,main textarea,main button{padding:4px 6px!important;margin:1px 0!important}'+
- '#now{padding:3px 6px!important;font-size:13px!important}'+
+ '#now{padding:3px 6px!important;font-size:13px!important;color:#1a5fb4!important;font-weight:700!important;background:#fff!important;border-color:#1a5fb4!important}'+
  '#banner{padding:3px 6px!important;font-size:12px!important}'+
  '#entry{padding:4px!important;margin:3px 0!important}'+
  '#save{padding:10px!important}'+
