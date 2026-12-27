@@ -5174,12 +5174,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  function pinOnce(){
   if(pinning)return;
   pinning=true;
-  pin();
   const vv=window.visualViewport;
   if(vv){
-   const onResize=()=>{pin();vv.removeEventListener('resize',onResize);pinning=false;};
+   let fired=false;
+   const onResize=()=>{if(fired)return;fired=true;clearTimeout(safety);pin();vv.removeEventListener('resize',onResize);pinning=false;};
    vv.addEventListener('resize',onResize);
-   setTimeout(()=>{vv.removeEventListener('resize',onResize);pinning=false;},900);
+   // Safety net: if the viewport doesn't change (keyboard was already
+   // up, so no resize event will fire), pin anyway after a brief wait.
+   const safety=setTimeout(()=>{if(fired)return;fired=true;vv.removeEventListener('resize',onResize);pin();pinning=false;},500);
   }else{
    setTimeout(()=>{pin();pinning=false;},350);
   }
