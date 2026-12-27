@@ -30,7 +30,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <div id='banner'></div>
 <label>Station location</label><select id='loc'></select>
 <div class='row'><div style='display:flex;flex-direction:column'><label>Date (UTC)</label><input id='date' type='date' style='flex:1;box-sizing:border-box'></div><div style='display:flex;flex-direction:column'><label>Time (UTC)</label><input id='time' type='time' step='1' style='flex:1;box-sizing:border-box;display:flex;align-items:center'></div></div>
-<button id='now'>Set to now (UTC)</button>
+<button id='now'>Refresh time (UTC)</button>
 <input id='call' autocapitalize='characters' autocorrect='off' placeholder='Callsign'>
 <div id='wb'></div>
 <button id='look'>Look up on QRZ</button>
@@ -3977,7 +3977,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>How it's done:</b></p>
 <ol>
 <li>Pick <b>Station location</b>. Sets the callsign, grid, and county for the contact.</li>
-<li>Date/time fill in automatically. Tap <b>Set to now (UTC)</b> if drifted.</li>
+<li>Date/time fill in automatically. Tap <b>Refresh time (UTC)</b> if drifted.</li>
 <li>Type the <b>Callsign</b>. QRZ looks it up after a pause and fills Name, QTH, State, County, Grid. Tap <b>Look up on QRZ</b> to trigger it yourself.</li>
 <li>Worked that station before? A note shows when, band, mode.</li>
 <li>Enter <b>Frequency</b> \u2014 just type the digits, the decimal point for that ham band is added automatically (type <b>14350</b>, get <b>14.350</b>). On <b>160 meters only</b>, type the decimal yourself (<b>1.830</b>) \u2014 the app can't tell 160m from 17m from digits alone, since both start with 1. <b>Mode</b> and signal reports (<b>Sent</b>/<b>Rcvd</b>) fill in next; <b>Band</b> fills in from the frequency.</li>
