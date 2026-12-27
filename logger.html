@@ -5140,3 +5140,28 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // --- Log tab: tapping Callsign pins the page so the box sits at the
+ // top, hiding header/solar/location/date/time above it. Stays pinned
+ // through every contact (re-pins after each Save), until the page is
+ // reloaded, which always starts fresh with everything showing.
+ const call=document.getElementById('call');
+ if(!call)return;
+ let locked=false;
+ function pin(){
+  const r=call.getBoundingClientRect();
+  window.scrollBy({top:r.top-8,behavior:'smooth'});
+ }
+ call.addEventListener('focus',()=>{locked=true;pin();});
+ const saveBtn=document.getElementById('save');
+ if(saveBtn){
+  const oldClick=saveBtn.onclick;
+  saveBtn.onclick=function(e){
+   const result=oldClick?oldClick.call(this,e):undefined;
+   if(locked)setTimeout(pin,50);
+   return result;
+  };
+ }
+})();
+</script>
