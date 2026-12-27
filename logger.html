@@ -29,8 +29,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-log'>
 <div id='banner'></div>
 <label>Station location</label><select id='loc'></select>
-<div class='row'><div><label>Date (UTC)</label><input id='date' type='date'></div><div><label>Time (UTC)</label><input id='time' type='time' step='1'></div></div>
-<button id='now'>Set to now (UTC)</button>
+<div class='row' style='margin-right:27px'><div style='flex:0 0 auto'><label style='display:block'>Date (UTC)</label><input id='date' type='date' style='width:auto'></div><div style='flex:1;min-width:0'><label style='display:block'>Time (UTC)</label><div style='display:flex;gap:12px'><input id='time' type='time' step='1' style='flex:1;min-width:0;width:auto'><button id='now' type='button' style='width:auto;flex:none'>Refresh</button></div></div></div>
 <input id='call' autocapitalize='characters' autocorrect='off' placeholder='Callsign'>
 <div id='wb'></div>
 <button id='look'>Look up on QRZ</button>
@@ -657,7 +656,7 @@ $('markok').onclick=()=>{
  let manual=false;
  const btn=$('now');
  function stamp(){const d=new Date().toISOString();$('date').value=d.slice(0,10);$('time').value=d.slice(11,19);}
- function label(){btn.textContent=manual?'Time set by hand. Tap for live time':'Time is live (UTC)';}
+ function label(){} // button just says "Refresh" now (set in the HTML); no more live/manual status text
  function tick(){
   if(manual)return;
   if(document.activeElement===$('time')||document.activeElement===$('date'))return;
