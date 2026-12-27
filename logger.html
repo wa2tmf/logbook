@@ -5149,17 +5149,37 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const call=document.getElementById('call');
  if(!call)return;
  let locked=false;
+ // Reserve room below so there's always enough page to scroll the
+ // Callsign box all the way to the top, even on a short log (few or no
+ // past contacts means little content below it to scroll through).
+ let spacer=document.getElementById('callPinSpacer');
+ if(!spacer){
+  spacer=document.createElement('div');
+  spacer.id='callPinSpacer';
+  spacer.style.cssText='height:0';
+  const sec=document.getElementById('v-log');
+  (sec||document.body).appendChild(spacer);
+ }
  function pin(){
+  spacer.style.height=(window.innerHeight||600)+'px';
   const r=call.getBoundingClientRect();
   window.scrollBy({top:r.top-8,behavior:'smooth'});
  }
- call.addEventListener('focus',()=>{locked=true;pin();});
+ // iOS raises the keyboard on focus and does its own scroll-into-view a
+ // moment later, which can override an immediate scroll here. Pin right
+ // away, then again after the keyboard's slide-up animation settles, so
+ // this scroll is the one left standing.
+ call.addEventListener('focus',()=>{
+  locked=true;pin();
+  setTimeout(pin,350);
+  setTimeout(pin,700);
+ });
  const saveBtn=document.getElementById('save');
  if(saveBtn){
   const oldClick=saveBtn.onclick;
   saveBtn.onclick=function(e){
    const result=oldClick?oldClick.call(this,e):undefined;
-   if(locked)setTimeout(pin,50);
+   if(locked){setTimeout(pin,50);setTimeout(pin,350);}
    return result;
   };
  }
