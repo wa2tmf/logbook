@@ -5188,6 +5188,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  let CURSES=parseInt(localStorage.getItem('curSession'));
  if(!(CURSES>0)){CURSES=Date.now();localStorage.setItem('curSession',String(CURSES));}
 
+ // Per-session extras (a custom name, a park reference for POTA, and a
+ // light-touch "already exported" reminder flag) -- keyed by session
+ // id, stored separately from LOG itself since these describe the
+ // session as a whole, not any one contact.
+ let SESMETA={};
+ try{SESMETA=JSON.parse(localStorage.getItem('sesMeta')||'{}');}catch(e){SESMETA={};}
+ function saveSesMeta(){localStorage.setItem('sesMeta',JSON.stringify(SESMETA));}
+ function sesContacts(key){return LOG.filter(q=>(q.ses||0)===key);}
+
  // Tag the just-logged contact with the current session. The save
  // button's handler is already wrapped more than once by earlier
  // scripts, so rather than touch that chain, just check afterward
@@ -5237,7 +5246,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     j++;
    }
    const count=j-i;
-   const label=key===0?'Earlier':esc((q&&q.date)||'')+' '+esc((q&&q.time||'').slice(0,5))+'Z';
+   const meta=SESMETA[key];
+   const dt=esc((q&&q.date)||'')+' '+esc((q&&q.time||'').slice(0,5))+'Z';
+   const label=key===0?'Earlier':((meta&&meta.name)?esc(meta.name)+' \u00b7 '+dt:dt);
    // A thin blank spacer row ahead of every header but the very first
    // (which already sits right under the table's own column headings
    // and needs no extra gap) -- this is what separates one session's
@@ -5250,7 +5261,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
    const hdr=document.createElement('tr');
    hdr.className='sesshdr';
-   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:3px 8px;font-size:8px;font-weight:600;color:#44546a">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
+   hdr.dataset.ses=String(key);
+   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:3px 8px;font-size:8px;font-weight:600;color:#44546a;'+(key===0?'':'cursor:pointer')+'">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
    tr.before(hdr);
    firstGroup=false;
    i=j;
@@ -5269,5 +5281,180 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const szSt=document.createElement('style');
  szSt.textContent='#list table{font-size:13px!important}#list .sesshdr th{font-size:8px!important}';
  document.head.appendChild(szSt);
+
+ // --- Tap a session header to open that session's own options: ---
+ // export, POTA export (once it has a park), sign for LoTW, rename,
+ // and delete. The "Earlier" group (key 0) isn't a real session, so
+ // tapping it just explains that instead of opening the panel.
+ const backdrop=document.createElement('div');backdrop.id='sesBackdrop';
+ backdrop.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999';
+ const panel=document.createElement('div');panel.id='sesPanel';
+ panel.style.cssText='display:none;position:fixed;left:5%;right:5%;top:10%;background:#fff;'
+  +'border:2px solid #12355b;border-radius:10px;padding:14px;z-index:1000;'
+  +'box-shadow:0 6px 24px rgba(0,0,0,.35);flex-direction:column;gap:8px;'
+  +'box-sizing:border-box;max-height:76vh;overflow:auto';
+ panel.innerHTML=
+  '<div id=sesPanelTitle style="font-size:16px;font-weight:bold;color:#12355b"></div>'+
+  '<label style="font-size:13px;margin-top:4px">Session name (optional)</label>'+
+  '<div style="display:flex;gap:6px">'+
+   '<input id=sesNameInp style="flex:1;box-sizing:border-box">'+
+   '<button id=sesNameSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
+  '</div>'+
+  '<label style="font-size:13px;margin-top:4px">POTA park reference (optional)</label>'+
+  '<div style="display:flex;gap:6px">'+
+   '<input id=sesParkInp autocapitalize=characters placeholder="e.g. US-1234" style="flex:1;box-sizing:border-box">'+
+   '<button id=sesParkSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
+  '</div>'+
+  '<button id=sesExportBtn type=button style="margin-top:8px">Export this session (ADIF)</button>'+
+  '<button id=sesPotaBtn type=button style="display:none">Export this session for POTA</button>'+
+  '<button id=sesSignBtn type=button>Sign this session for LoTW</button>'+
+  '<div id=sesMsg style="font-size:13px;min-height:16px"></div>'+
+  '<button id=sesDelBtn type=button style="margin-top:8px;background:#b00020;color:#fff;font-weight:bold;font-size:17px;border:none">Delete this session</button>'+
+  '<button id=sesCloseBtn type=button>Close</button>';
+ document.body.append(backdrop,panel);
+
+ let sesOpenKey=null;
+ function sesSay(t,good){
+  const m=panel.querySelector('#sesMsg');
+  m.style.color=good?'#0a7d2c':'#b00020';
+  m.textContent=t||'';
+ }
+ function openSesPanel(key){
+  sesOpenKey=key;
+  const meta=SESMETA[key]||{};
+  const list=sesContacts(key);
+  // LOG.unshift puts the newest contact at index 0, so within one
+  // session the chronologically first contact sits at the end of this
+  // filtered list.
+  const firstQ=list[list.length-1];
+  const when=firstQ?(firstQ.date+' '+firstQ.time.slice(0,5)+'Z'):'';
+  panel.querySelector('#sesPanelTitle').textContent=(meta.name?meta.name+' \u2014 ':'')+when+' ('+list.length+' contact'+(list.length===1?'':'s')+')';
+  panel.querySelector('#sesNameInp').value=meta.name||'';
+  panel.querySelector('#sesParkInp').value=meta.park||'';
+  panel.querySelector('#sesPotaBtn').style.display=meta.park?'block':'none';
+  sesSay('');
+  backdrop.style.display='block';panel.style.display='flex';
+ }
+ function closeSesPanel(){backdrop.style.display='none';panel.style.display='none';sesOpenKey=null;}
+ backdrop.onclick=closeSesPanel;
+ panel.querySelector('#sesCloseBtn').onclick=closeSesPanel;
+
+ panel.querySelector('#sesNameSave').onclick=()=>{
+  if(sesOpenKey==null)return;
+  const v=panel.querySelector('#sesNameInp').value.trim();
+  SESMETA[sesOpenKey]=SESMETA[sesOpenKey]||{};
+  if(v)SESMETA[sesOpenKey].name=v;else delete SESMETA[sesOpenKey].name;
+  saveSesMeta();
+  sesSay('Name saved.',1);
+  render();
+ };
+ panel.querySelector('#sesParkSave').onclick=()=>{
+  if(sesOpenKey==null)return;
+  const v=panel.querySelector('#sesParkInp').value.trim().toUpperCase();
+  if(v&&!/^[A-Z]{1,3}-\d{3,6}$/.test(v)){sesSay('That doesn\u2019t look like a park reference, e.g. US-1234.');return;}
+  SESMETA[sesOpenKey]=SESMETA[sesOpenKey]||{};
+  if(v)SESMETA[sesOpenKey].park=v;else delete SESMETA[sesOpenKey].park;
+  saveSesMeta();
+  panel.querySelector('#sesPotaBtn').style.display=v?'block':'none';
+  sesSay(v?'Park saved. POTA export is now available for this session.':'Park cleared.',1);
+ };
+
+ panel.querySelector('#sesExportBtn').onclick=()=>{
+  if(sesOpenKey==null)return;
+  const list=sesContacts(sesOpenKey);
+  if(!list.length){sesSay('Nothing logged in this session.');return;}
+  let o='LoTW Logger export<eoh>\n';
+  for(const q of list){
+   const L=LOCATIONS[q.loc]||{};
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+'<eor>\n';
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
+  a.download='session-'+sesOpenKey+'.adi';
+  a.click();
+  sesSay('Exported '+list.length+' contact'+(list.length===1?'':'s')+'.',1);
+ };
+
+ panel.querySelector('#sesPotaBtn').onclick=()=>{
+  if(sesOpenKey==null)return;
+  const meta=SESMETA[sesOpenKey]||{};
+  if(!meta.park){sesSay('Set a park reference first.');return;}
+  const list=sesContacts(sesOpenKey);
+  if(!list.length){sesSay('Nothing logged in this session.');return;}
+  let o='LoTW Logger POTA export<eoh>\n';
+  for(const q of list){
+   const L=LOCATIONS[q.loc]||{};
+   const extra=(typeof EXTRA!=='undefined'&&EXTRA[q.id])||{};
+   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+fld('MY_SIG','POTA')+fld('MY_SIG_INFO',meta.park)+(extra.otherPark?(fld('SIG','POTA')+fld('SIG_INFO',extra.otherPark)):'')+'<eor>\n';
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
+  a.download='pota-session-'+sesOpenKey+'.adi';
+  a.click();
+  meta.pota=true;SESMETA[sesOpenKey]=meta;saveSesMeta();
+  sesSay('Exported '+list.length+' contact'+(list.length===1?'':'s')+' for POTA.',1);
+ };
+
+ panel.querySelector('#sesSignBtn').onclick=async()=>{
+  if(sesOpenKey==null)return;
+  const key=sesOpenKey;
+  const list=sesContacts(key);
+  if(!list.length){sesSay('Nothing logged in this session.');return;}
+  try{
+   let made=0,notes=[];
+   const byLoc={};
+   for(const q of list){(byLoc[q.loc]=byLoc[q.loc]||[]).push(q);}
+   for(const n in byLoc){
+    const L=LOCATIONS[n];
+    if(!L)continue;
+    const u=byLoc[n].filter(q=>!q.sent);
+    if(!u.length)continue;
+    const C=CERTS[L.call.toUpperCase()];
+    if(!C){notes.push('No unlocked certificate for '+L.call+'.');continue;}
+    const bad=u.filter(q=>!q.call||!q.band||!q.freq||!q.date||!q.time);
+    if(bad.length){notes.push(n+' has contacts with missing details.');continue;}
+    const blob=await gz(buildTq8(L,u,C));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='signed-'+L.call.replace('/','-')+'-'+Date.now()+'.tq8';
+    a.click();
+    for(const q of u)SIGNED.add(q.id);
+    made++;notes.push('Signed '+u.length+' contacts for '+L.call+'.');
+    await sleep(900);
+   }
+   if(made){SESMETA[key]=SESMETA[key]||{};SESMETA[key].lotw=true;saveSesMeta();}
+   sesSay(notes.join(' ')||'Nothing to sign in this session.',!!made);
+  }catch(e){sesSay('Error: '+e.message);}
+ };
+
+ panel.querySelector('#sesDelBtn').onclick=()=>{
+  if(sesOpenKey==null)return;
+  const key=sesOpenKey;
+  const list=sesContacts(key);
+  const meta=SESMETA[key]||{};
+  const allSent=list.length>0&&list.every(q=>q.sent);
+  const warnings=[];
+  if(!allSent)warnings.push('not every contact in it is marked sent to LoTW yet');
+  if(meta.park&&!meta.pota)warnings.push('it has a park set but hasn\u2019t been exported for POTA from here yet');
+  let msg='Delete this session\u2019s '+list.length+' contact'+(list.length===1?'':'s')+'? This can\u2019t be undone.';
+  if(warnings.length)msg='Heads up: '+warnings.join(', and ')+'.\n\n'+msg;
+  if(!confirm(msg))return;
+  for(let idx=LOG.length-1;idx>=0;idx--){if((LOG[idx].ses||0)===key)LOG.splice(idx,1);}
+  delete SESMETA[key];saveSesMeta();
+  persist();
+  closeSesPanel();
+  render();
+ };
+
+ $('list').addEventListener('click',e=>{
+  const hdr=e.target.closest('tr.sesshdr');
+  if(!hdr||!$('list').contains(hdr))return;
+  const key=parseInt(hdr.dataset.ses);
+  if(!(key>0)){
+   if(key===0)alert('Earlier contacts aren\u2019t a session on their own \u2014 use the plain Export button for those.');
+   return;
+  }
+  openSesPanel(key);
+ });
 })();
 </script>
