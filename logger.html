@@ -59,7 +59,6 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-edit' class='hide'><h3>Edit contact</h3><div id='editform'></div></section>
 <section id='v-up' class='hide'>
 <div id='upinfo'></div>
-<button id='signall'><b>Sign unsent contacts and save .tq8</b></button>
 <div id='upmsg'></div>
 <a class='btn' href='https://lotw.arrl.org/lotw/upload' target='_blank'>Open the LoTW upload page</a>
 <button id='markok'>LoTW accepted them: mark as sent</button>
@@ -330,7 +329,13 @@ function upInfo(){
 }
 const SIGNED=new Set();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-$('signall').onclick=async()=>{
+// The whole-logbook Sign button (#signall) that used to live here was
+// removed once every session got its own Sign button in the Logbook
+// popup -- this function stays (nothing else in the file calls it by
+// name), just unreachable from the UI now, so #upmsg, SIGNED and
+// markok below are all untouched and still shared with the per-session
+// Sign button and the Mark-as-sent step.
+if($('signall'))$('signall').onclick=async()=>{
  const m=$('upmsg');
  try{
   let made=0,notes=[];
@@ -4582,9 +4587,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 
  // --- Sync tab: POTA-specific export, separate from the LoTW backups ---
+ // Turned off (2026-12-29): every session now has its own POTA export
+ // in the Logbook popup, which covers this for the normal case (one
+ // park per session). This day-based card is kept here, off, rather
+ // than deleted, for the one case it still covers that the per-session
+ // export can't -- two separate sessions at the same park on the same
+ // day, combined into a single file. Flip SHOW_DAY_POTA_EXPORT back to
+ // true if that's ever needed again.
+ const SHOW_DAY_POTA_EXPORT=false;
  const bk4=document.getElementById('bk4');
  const syncHost=(bk4&&bk4.parentElement)||document.getElementById('v-up')||document.getElementById('v-sync');
- if(syncHost&&!document.getElementById('potaexp')){
+ if(SHOW_DAY_POTA_EXPORT&&syncHost&&!document.getElementById('potaexp')){
   if(!document.getElementById('potacardstyle')){
    const pst2=document.createElement('style');pst2.id='potacardstyle';
    pst2.textContent='#potacard label{display:block;margin-top:8px}';
