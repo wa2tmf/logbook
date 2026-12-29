@@ -1100,6 +1100,8 @@ $('markok').onclick=()=>{
 
  const bb=document.createElement('button');bb.textContent='Back up to Files (share sheet)';
  $('export').after(bb);
+ const bbMsg=document.createElement('div');
+ bb.after(bbMsg);
  bb.onclick=async()=>{
   let o='LoTW Logger export<eoh>\n';
   for(const q of LOG){
@@ -1108,7 +1110,11 @@ $('markok').onclick=()=>{
   }
   const f=new File([o],'logbook-'+new Date().toISOString().slice(0,10)+'.adi',{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});}catch(e){}
+   try{await navigator.share({files:[f]});bbMsg.textContent='Backed up.';}
+   catch(e){
+    if(e&&e.name==='AbortError'){bbMsg.textContent='Backup canceled.';}
+    else{bbMsg.textContent='Couldn\u2019t share directly \u2014 saved as a download instead.';$('export').click();}
+   }
   }else{$('export').click();}
  };
 })();
@@ -1267,7 +1273,7 @@ function bkCustomName(){
   return o;
  }
  const box=document.createElement('div');box.id='bk4';
- box.innerHTML='<input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>This session to Mac</button><button id=bs2>This session to iPhone Files</button><div id=bkmsg class=nb></div>';
+ box.innerHTML='<input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>Since last backup to Mac</button><button id=bs2>Since last backup to iPhone</button><div id=bkmsg class=nb></div>';
  $('export').after(box);
  function get(kind){return kind==='full'?LOG.slice():LOG.filter(q=>q.id>START);}
  function fname(kind){const c=bkCustomName();return(c?c:'logbook-'+kind)+'-'+bkStamp()+'.adi';}
@@ -1284,7 +1290,11 @@ function bkCustomName(){
   if(!list.length){m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(kind),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});m.textContent='Backed up '+list.length+' contacts.';}catch(e){}
+   try{await navigator.share({files:[f]});m.textContent='Backed up '+list.length+' contacts.';}
+   catch(e){
+    if(e&&e.name==='AbortError'){m.textContent='Backup canceled.';}
+    else{m.textContent='Couldn\u2019t share directly \u2014 saved as a download instead.';toMac(kind);}
+   }
   }else toMac(kind);
  }
  $('bf1').onclick=()=>toMac('full');
@@ -3428,7 +3438,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts.';}catch(e){}
+   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts.';}
+   catch(e){
+    if(e&&e.name==='AbortError'){if(m)m.textContent='Backup canceled.';}
+    else{if(m)m.textContent='Couldn\u2019t share directly \u2014 saved as a download instead.';toMac();}
+   }
   }else toMac();
  }
  const b1=document.getElementById('bs1'),b2=document.getElementById('bs2');
@@ -3472,18 +3486,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts.';}catch(e){}
+   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts.';}
+   catch(e){
+    if(e&&e.name==='AbortError'){if(m)m.textContent='Backup canceled.';return;}
+    if(m)m.textContent='Couldn\u2019t share directly \u2014 saved as a download instead.';toMac();return;
+   }
   }else{toMac();return;}
   setBookmark(Date.now());
  }
  const b1=document.getElementById('bs1'),b2=document.getElementById('bs2');
- if(b1){b1.onclick=toMac;b1.textContent='Last session to Mac';}
- if(b2){b2.onclick=toPhone;b2.textContent='Last session to iPhone';}
+ if(b1){b1.onclick=toMac;b1.textContent='Since last backup to Mac';}
+ if(b2){b2.onclick=toPhone;b2.textContent='Since last backup to iPhone';}
  const bk4=document.getElementById('bk4');
  if(bk4&&!document.getElementById('bsredo')){
   const redoBtn=document.createElement('button');
   redoBtn.id='bsredo';
-  redoBtn.textContent='Redo last session';
+  redoBtn.textContent='Redo last backup';
   redoBtn.style.cssText='grid-column:1/3;font-size:13px;background:#f3f3f3;color:#555;border:1px solid #ccc;padding:6px;margin-top:4px';
   bk4.appendChild(redoBtn);
   redoBtn.onclick=function(){
@@ -3491,7 +3509,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if(prev===null){if(m)m.textContent='Nothing to redo \u2014 no backup has been made yet, or it was already redone.';return;}
    localStorage.setItem('logLastBackup',prev);
    localStorage.removeItem('logLastBackupPrev');
-   if(m)m.textContent='Last session backup undone \u2014 those contacts will be included again next time you back up.';
+   if(m)m.textContent='Since-last-backup export undone \u2014 those contacts will be included again next time you back up.';
   };
  }
 })();
@@ -3943,7 +3961,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>.</li>
 <li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file.</li>
 <li>On <b>Sync</b>, under <b>Backup</b>, pick <b>Full backup</b> and your device, tap <b>Backup</b>. Do this once a session.</li>
-<li>Pick <b>Last session</b> and your device, tap <b>Backup</b> again. Marks the end of one session, start of the next. Do it every time.</li>
+<li>Pick <b>Since last backup</b> and your device, tap <b>Backup</b> again. Marks this point as your new starting line. Do it every time.</li>
 </ol>
 <p>That's the daily loop. Sections below cover each tab. Use the search box to jump to one, or tap the magnifying glass. Matches highlight in the text; Prev/Next step through them.</p>
 </div>
@@ -3971,7 +3989,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file. This is what gets you into LoTW's system.</li>
 <li>A day or two later, once LoTW shows them accepted, tap <b>LoTW accepted them: mark as sent</b>. Keeps the count accurate.</li>
 <li>When you want to check who's confirmed you back, download your confirmations report from lotw.arrl.org yourself, then under <b>Import LoTW confirmations</b>, choose that file and tap <b>Import report</b>. Confirmed contacts turn yellow in the Logbook.</li>
-<li>Tap <b>Last session to Mac</b> or <b>Last session to iPhone</b> under Backup. Saves everything since the last tap, marks session end. Do this every time.</li>
+<li>Tap <b>Since last backup to Mac</b> or <b>Since last backup to iPhone</b> under Backup. Saves everything since the last tap, and moves the marker. Do this every time.</li>
 <li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time, and occasionally after. Your complete safety copy.</li>
 </ol>
 </div>
@@ -4054,12 +4072,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <ol>
 <li>Optional <b>file name</b> box. Blank: automatic name with date and time. Typed name still gets date/time appended.</li>
 <li>Pick a <b>location</b>. <b>All locations</b> backs up everything; one location backs up only its own contacts.</li>
-<li>Pick <b>Full backup</b> or <b>Last session</b>, then <b>To Mac</b> or <b>To iPhone</b>. Tap <b>Backup</b>.</li>
+<li>Pick <b>Full backup</b> or <b>Since last backup</b>, then <b>To Mac</b> or <b>To iPhone</b>. Tap <b>Backup</b>.</li>
 <li><b>Full backup</b>: saves everything, ignores the location filter. Do this the first time, and occasionally after.</li>
-<li><b>Last session</b>: saves only what changed since your last backup. <b>All locations</b> also moves the session marker; one location doesn't.</li>
-<li>Picked the wrong one? Tap <b>Redo last session</b> to undo the marker.</li>
+<li><b>Since last backup</b>: saves only what changed since your last backup. <b>All locations</b> also moves that marker; one location doesn't.</li>
+<li>Picked the wrong one? Tap <b>Redo last backup</b> to undo the marker.</li>
 <li>Done: message confirms, like "Backed up 6 contacts."</li>
-<li>Copying to a thumb drive: back up to phone or Mac first, then copy that file. Don't tap <b>Backup</b> twice with <b>Last session</b> in one sitting \u2014 nothing new to save.</li>
+<li>Copying to a thumb drive: back up to phone or Mac first, then copy that file. Don't tap <b>Backup</b> twice with <b>Since last backup</b> in one sitting \u2014 nothing new to save.</li>
 <li>Match the cable to your phone: Lightning for iPhone.</li>
 <li>Tap <b>Clear message</b> to dismiss the status note.</li>
 </ol>
@@ -4387,7 +4405,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const bk4=document.getElementById('bk4');
  if(!bk4||document.getElementById('bkloc'))return;
- // Location filter for "Last session" backups only -- Full backup always
+ // Location filter for "Since last backup" backups only -- Full backup always
  // stays whole, unfiltered, so a restore from it is never partial.
  const sel=document.createElement('select');
  sel.id='bkloc';
@@ -4451,7 +4469,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(!list.length){if(m)m.textContent='Nothing to save yet for that choice.';return;}
   const f=new File([build(list)],fname(),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts'+labelSuffix()+'.';}catch(e){}
+   try{await navigator.share({files:[f]});if(m)m.textContent='Backed up '+list.length+' contacts'+labelSuffix()+'.';}
+   catch(e){
+    if(e&&e.name==='AbortError'){if(m)m.textContent='Backup canceled.';return;}
+    if(m)m.textContent='Couldn\u2019t share directly \u2014 saved as a download instead.';toMac();return;
+   }
   }else{toMac();return;}
   maybeAdvance();
  }
@@ -4905,7 +4927,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  // Backup: one button instead of four. This does NOT reimplement any of
  // the backup/bookmark logic above -- it hides the four original buttons
- // (Full to Mac/iPhone, Last session to Mac/iPhone) and, on tap, simply
+ // (Full to Mac/iPhone, Since-last-backup to Mac/iPhone) and, on tap, simply
  // clicks whichever one of the four matches the two choices made here.
  // Their click handlers, and the session bookmark they advance, are
  // completely untouched.
@@ -4917,7 +4939,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
  const whichSel=document.createElement('select');
  whichSel.id='bkwhich';
- whichSel.innerHTML='<option value="full">Full backup</option><option value="session">Last session</option>';
+ whichSel.innerHTML='<option value="full">Full backup</option><option value="session">Since last backup</option>';
 
  const devSel=document.createElement('select');
  devSel.id='bkdevice';
