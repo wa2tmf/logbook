@@ -5240,7 +5240,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const label=key===0?'Earlier':esc((q&&q.date)||'')+' '+esc((q&&q.time||'').slice(0,5))+'Z';
    const hdr=document.createElement('tr');
    hdr.className='sesshdr';
-   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:4px 8px;font-size:10px;font-weight:600;color:#44546a">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
+   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:3px 8px;font-size:9px;font-weight:600;color:#44546a">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
    tr.before(hdr);
    i=j;
   }
@@ -5256,7 +5256,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // scoped to just this table so no other table on the page (Settings,
  // Spots, etc.) is affected.
  const szSt=document.createElement('style');
- szSt.textContent='#list table{font-size:13px!important}#list .sesshdr th{font-size:10px!important}';
+ szSt.textContent='#list table{font-size:13px!important}#list .sesshdr th{font-size:9px!important}';
  document.head.appendChild(szSt);
 })();
 </script>
