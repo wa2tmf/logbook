@@ -5141,3 +5141,30 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+(function(){
+ // --- Keep the screen awake while the app is open ---
+ // Same approach already proven working on the CW decoder test pages:
+ // without this, the phone dims and locks the screen a few seconds into an
+ // activation, and logging a fast-moving pileup means constantly waking the
+ // phone back up. Not fatal if unsupported (older iOS, some ways of adding
+ // the app to the Home Screen) -- the app still works, it just won't hold
+ // the screen on.
+ let wakeLock=null;
+ async function requestWakeLock(){
+  try{
+   if('wakeLock' in navigator){
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', ()=>{ wakeLock=null; });
+   }
+  }catch(e){ /* not supported or denied -- silently continue without it */ }
+ }
+ // iOS releases the wake lock automatically if the tab is backgrounded even
+ // briefly (a notification, switching apps, the phone's own lock button);
+ // re-acquire it every time the page becomes visible again.
+ document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && !wakeLock) requestWakeLock();
+ });
+ requestWakeLock();
+})();
+</script>
