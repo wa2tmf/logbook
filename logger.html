@@ -53,6 +53,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <div class='tw' id='recent'></div>
 </section>
 <section id='v-book' class='hide'>
+<button id='newses'>Start new session</button>
 <input id='q' placeholder='Search call, name, QTH, band, notes'>
 <div id='qcount'></div><div id='list'></div></section>
 <section id='v-edit' class='hide'><h3>Edit contact</h3><div id='editform'></div></section>
@@ -5166,5 +5167,88 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(document.visibilityState==='visible' && !wakeLock) requestWakeLock();
  });
  requestWakeLock();
+})();
+</script>
+<script>
+(function(){
+ // --- Logbook tab: group contacts into sessions ---
+ // Step one of the sessions redesign Cliff and Claude planned (voice
+ // session, 2026-12-29): instead of one endless running log, each
+ // operating stretch is its own "session". A session is just a tag
+ // (CURSES, the moment it started) stamped onto every contact logged
+ // while it's current -- nothing about how contacts are stored,
+ // exported, signed or synced changes yet. Later steps add the
+ // activating/summit/just-operating start screen, per-session export
+ // and delete, and dark mode; none of that is built here.
+ //
+ // Contacts logged before this feature existed have no `ses` field at
+ // all. Rather than guess a session for them or leave them unlabeled,
+ // they're grouped together under "Earlier" -- so nothing in an
+ // existing logbook is lost, renamed, or silently reassigned.
+ let CURSES=parseInt(localStorage.getItem('curSession'));
+ if(!(CURSES>0)){CURSES=Date.now();localStorage.setItem('curSession',String(CURSES));}
+
+ // Tag the just-logged contact with the current session. The save
+ // button's handler is already wrapped more than once by earlier
+ // scripts, so rather than touch that chain, just check afterward
+ // whether a new contact actually landed (LOG.unshift puts it at [0])
+ // and tag it there. If nothing was logged (a required field was
+ // missing, or a duplicate was declined), LOG.length doesn't grow, so
+ // nothing is tagged.
+ const _saveClick=$('save').onclick;
+ $('save').onclick=()=>{
+  const before=LOG.length;
+  _saveClick();
+  if(LOG.length>before){LOG[0].ses=CURSES;persist();}
+ };
+
+ const newBtn=$('newses');
+ if(newBtn){
+  newBtn.onclick=()=>{
+   if(!confirm('Start a new session? Contacts logged from now on go in a new group; nothing already logged is changed or deleted.'))return;
+   CURSES=Date.now();
+   localStorage.setItem('curSession',String(CURSES));
+   render();
+  };
+ }
+
+ // Walks the table render() already built (after the DXCC-column and
+ // LoTW-yellow wraps below have already run on it) and inserts a
+ // header row wherever the session changes, counting each contiguous
+ // run of same-session rows. This only reads and adds to what's
+ // already there -- it doesn't change what render() itself builds, so
+ // it stays compatible with every earlier wrap of render().
+ function groupSessions(root){
+  if(!root)return;
+  const t=root.querySelector('table');if(!t)return;
+  const headRow=t.querySelector('tr');if(!headRow)return;
+  const ncols=headRow.children.length;
+  const rows=Array.from(t.querySelectorAll('tr[data-id]'));
+  if(!rows.length)return;
+  let i=0;
+  while(i<rows.length){
+   const tr=rows[i];
+   const q=LOG.find(o=>String(o.id)===tr.getAttribute('data-id'));
+   const key=q?(q.ses||0):0;
+   let j=i+1;
+   while(j<rows.length){
+    const qq=LOG.find(o=>String(o.id)===rows[j].getAttribute('data-id'));
+    if((qq?(qq.ses||0):0)!==key)break;
+    j++;
+   }
+   const count=j-i;
+   const label=key===0?'Earlier':esc((q&&q.date)||'');
+   const hdr=document.createElement('tr');
+   hdr.className='sesshdr';
+   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:6px 8px;font-size:15px">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
+   tr.before(hdr);
+   i=j;
+  }
+ }
+ const _render4=render;
+ render=function(){_render4();groupSessions($('list'));};
+ const qEl=$('q');
+ if(qEl)qEl.oninput=render;
+ if(CUR==='book')render();
 })();
 </script>
