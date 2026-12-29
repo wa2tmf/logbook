@@ -5306,10 +5306,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    '<button id=sesParkSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
    '<button id=sesParkClr type=button style="width:auto;margin:0;padding:8px 10px;background:#eee;color:#555;border:1px solid #ccc">\u00d7 Clear</button>'+
   '</div>'+
-  '<button id=sesExportBtn type=button style="margin-top:8px">Export this session (ADIF)</button>'+
+  '<button id=sesExportBtn type=button style="margin-top:8px;text-align:left">Export this session (ADIF)</button>'+
   '<button id=sesPotaBtn type=button style="display:none">Export this session for POTA</button>'+
   '<div style="display:flex;gap:6px">'+
-   '<button id=sesSignBtn type=button style="flex:1;margin:0">Sign this session for LoTW</button>'+
+   '<button id=sesSignBtn type=button style="flex:1;margin:0;text-align:left">Sign this session for LoTW</button>'+
    '<button id=sesSignClr type=button style="width:auto;margin:0;padding:8px 10px;background:#eee;color:#555;border:1px solid #ccc">\u00d7 Clear</button>'+
   '</div>'+
   '<div id=sesMsg style="font-size:13px;min-height:16px"></div>'+
@@ -5398,7 +5398,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
   a.download='session-'+sesOpenKey+'.adi';
   a.click();
-  sesSay('Exported '+list.length+' contact'+(list.length===1?'':'s')+'.',1);
+  sesSay('Started saving an ADIF file for '+list.length+' contact'+(list.length===1?'':'s')+' \u2014 check your Downloads to confirm it actually saved.',1);
  };
 
  panel.querySelector('#sesPotaBtn').onclick=()=>{
@@ -5418,7 +5418,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   a.download='pota-session-'+sesOpenKey+'.adi';
   a.click();
   meta.pota=true;SESMETA[sesOpenKey]=meta;saveSesMeta();
-  sesSay('Exported '+list.length+' contact'+(list.length===1?'':'s')+' for POTA.',1);
+  sesSay('Started saving a POTA file for '+list.length+' contact'+(list.length===1?'':'s')+' \u2014 check your Downloads to confirm it actually saved.',1);
  };
 
  panel.querySelector('#sesSignBtn').onclick=async()=>{
