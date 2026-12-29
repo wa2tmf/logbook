@@ -5225,7 +5225,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const ncols=headRow.children.length;
   const rows=Array.from(t.querySelectorAll('tr[data-id]'));
   if(!rows.length)return;
-  let i=0;
+  let i=0,firstGroup=true;
   while(i<rows.length){
    const tr=rows[i];
    const q=LOG.find(o=>String(o.id)===tr.getAttribute('data-id'));
@@ -5238,10 +5238,21 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
    const count=j-i;
    const label=key===0?'Earlier':esc((q&&q.date)||'')+' '+esc((q&&q.time||'').slice(0,5))+'Z';
+   // A thin blank spacer row ahead of every header but the very first
+   // (which already sits right under the table's own column headings
+   // and needs no extra gap) -- this is what separates one session's
+   // last contact from the next session's header.
+   if(!firstGroup){
+    const spacer=document.createElement('tr');
+    spacer.className='sesspacer';
+    spacer.innerHTML='<td colspan='+ncols+' style="height:8px;padding:0;border:none;background:transparent"></td>';
+    tr.before(spacer);
+   }
    const hdr=document.createElement('tr');
    hdr.className='sesshdr';
    hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:3px 8px;font-size:8px;font-weight:600;color:#44546a">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
    tr.before(hdr);
+   firstGroup=false;
    i=j;
   }
  }
