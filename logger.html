@@ -1008,7 +1008,7 @@ $('markok').onclick=()=>{
 (function(){
  for(const id of ['cond','prop']){const o=$(id);if(o)o.remove();}
  const box=document.createElement('div');box.className='wbx';box.id='prop';
- const b=$('banner');b.parentNode.insertBefore(box,b.nextSibling);
+ const b=$('banner');b.parentNode.insertBefore(box,b);
  async function j(u){const r=await fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'});return r.json();}
  const num=(v,dp)=>{const n=Number(v);return isNaN(n)?'?':String(Math.round(n*dp)/dp);};
  function rows(d){
