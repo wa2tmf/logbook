@@ -5938,7 +5938,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    ?(window.SESMETA[window.getCurSession()]||{}):{};
   const overlay=document.createElement('div');
   overlay.id='actSetup';
-  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
+  // Same very light blue tint as the home/start screen (Session BL),
+  // for visual consistency between the two full-screen setup overlays.
+  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#eaf2fb;'
    +'display:flex;flex-direction:column;overflow:auto';
   const title=type==='summit'?'Set Up Your Summit':'Set Up Your Park';
   const refLabel=type==='summit'?'Summit reference (optional)':'Park reference(s) \u2014 comma-separated for a 2-fer/3-fer';
@@ -5953,7 +5955,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     '</button>'+
    '</header>'+
    '<div style="padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">'+
-   '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b">'+title+'</div>'+
+   // Framed so it reads as a header card, not just text floating on the
+   // page -- white box, a border in the app's navy, rounded corners and
+   // a light shadow, same family of look as the other card-style boxes
+   // in the app (.card) rather than a one-off style.
+   '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b;'
+    +'background:#fff;border:2px solid #12355b;border-radius:10px;padding:12px;'
+    +'box-shadow:0 2px 6px rgba(0,0,0,.12)">'+title+'</div>'+
    '<label>'+refLabel+'</label><input id=actPark autocapitalize=characters autocorrect=off placeholder="e.g. US-1234 or US-1234, US-5678" style="font-size:17px;padding:8px">'+
    (type==='park'?'<button id=actGeo type=button>Use my location</button><div id=actGeoList style="margin-top:4px"></div>':'')+
    '<div style="border-top:1px solid #ddd;margin:6px 0"></div>'+
