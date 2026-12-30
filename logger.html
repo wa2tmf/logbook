@@ -5429,13 +5429,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    '<button id=sesNameSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
   '</div>'+
   '<label style="font-size:13px;margin-top:4px">POTA park reference(s) (optional \u2014 comma-separated for a 2-fer/3-fer)</label>'+
-  '<div style="display:flex;gap:6px">'+
-   '<input id=sesParkInp autocapitalize=characters placeholder="e.g. US-1234 or US-1234, US-5678" style="flex:1;box-sizing:border-box">'+
+  '<div style="display:flex;gap:6px;align-items:flex-start">'+
+   '<textarea id=sesParkInp rows=2 autocapitalize=characters placeholder="e.g. US-1234 or US-1234, US-5678" style="flex:1;box-sizing:border-box;resize:none;font-family:inherit"></textarea>'+
    '<button id=sesParkSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
    '<button id=sesParkClr type=button style="width:auto;margin:0;padding:8px 10px;background:#eee;color:#555;border:1px solid #ccc">\u00d7 Clear</button>'+
   '</div>'+
   '<button id=sesExportBtn type=button style="margin-top:8px;text-align:left">Export this session (ADIF)</button>'+
-  '<button id=sesPotaBtn type=button style="display:none">Export this session for POTA</button>'+
+  '<button id=sesPotaBtn type=button style="display:none;text-align:left">Export this session for POTA</button>'+
   '<div style="display:flex;gap:6px">'+
    '<button id=sesSignBtn type=button style="flex:1;margin:0;text-align:left">Sign this session for LoTW</button>'+
    '<button id=sesSignClr type=button style="width:auto;margin:0;padding:8px 10px;background:#eee;color:#555;border:1px solid #ccc">\u00d7 Clear</button>'+
