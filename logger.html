@@ -329,6 +329,23 @@ function upInfo(){
  $('upinfo').innerHTML=h;
 }
 const SIGNED=new Set();
+// SIGNED used to live only in memory, so a page reload between signing a
+// session and tapping "mark as sent" silently forgot which contacts were
+// already signed -- the Sync tab would then say "Sign something first"
+// even though a valid .tq8 had already been saved and uploaded. Persist
+// every change to localStorage and restore it at load, the same way LOG
+// itself survives a reload.
+try{
+ const savedSigned=JSON.parse(localStorage.getItem('signedids')||'[]');
+ for(const id of savedSigned)SIGNED.add(id);
+}catch(e){}
+(function(){
+ const _add=SIGNED.add.bind(SIGNED),_del=SIGNED.delete.bind(SIGNED),_clr=SIGNED.clear.bind(SIGNED);
+ function saveSigned(){try{localStorage.setItem('signedids',JSON.stringify([...SIGNED]));}catch(e){}}
+ SIGNED.add=function(v){_add(v);saveSigned();return this;};
+ SIGNED.delete=function(v){const r=_del(v);saveSigned();return r;};
+ SIGNED.clear=function(){_clr();saveSigned();};
+})();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // The whole-logbook Sign button (#signall) that used to live here was
 // removed once every session got its own Sign button in the Logbook
