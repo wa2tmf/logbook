@@ -5976,16 +5976,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // with a small chevron snow-cap reads clearly as "mountain" without
   // needing much detail.
   const bgSvg=type==='park'?(
-   // Redrawn (Session BQ) after Cliff said the three overlapping thin
-   // circles didn't read as a tree -- one solid round canopy over a
-   // trunk is the plain, unmistakable tree shape, same idea as the
-   // mountain's two clean peaks. Opacity nudged up slightly (.13->.15)
-   // since a single clear shape needs less darkness to read than three
-   // overlapping faint ones did, while staying "very light" as asked.
+   // Redrawn again (Session BR) -- the single round canopy from BQ read
+   // as "a lollipop" (a circle on a pole), not a tree. Switched to a
+   // classic pine/fir silhouette instead: three stacked, overlapping
+   // triangular tiers (filled, not just outlined -- a filled shape is
+   // what actually reads as foliage; an outline alone is what made the
+   // circle look like a bare ring) over a short filled trunk. Same
+   // green, same low opacity -- just an unmistakable tree shape now.
    '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
    +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.15;pointer-events:none">'
-   +'<path d="M88 600 L95 400 M112 600 L105 400" stroke="#2e7d32" stroke-width="6" fill="none" stroke-linecap="round"/>'
-   +'<circle cx="100" cy="270" r="130" stroke="#2e7d32" stroke-width="6" fill="none"/>'
+   +'<path d="M88 600 L88 550 L112 550 L112 600 Z" fill="#2e7d32"/>'
+   +'<path d="M30 555 L100 420 L170 555 Z" fill="#2e7d32"/>'
+   +'<path d="M45 460 L100 320 L155 460 Z" fill="#2e7d32"/>'
+   +'<path d="M60 365 L100 230 L140 365 Z" fill="#2e7d32"/>'
    +'</svg>'
   ):type==='summit'?(
    // Widened and the base run further down (Session BQ) per Cliff --
