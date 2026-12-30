@@ -1827,13 +1827,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </script>
 <script>
 (function(){
- const st=document.createElement('style');
- st.textContent='@media (max-width:700px){header,main{zoom:0.88}}';
- document.head.appendChild(st);
-})();
-</script>
-<script>
-(function(){
+ // A second, earlier script used to add its own '@media(max-width:700px)
+ // {header,main{zoom:0.88}}' rule here. It did the same job as the fuller
+ // compact-mode rule below (which also sets zoom, but to 0.8, along with
+ // #keys/#now/#banner/#entry/#save sizing) -- two separate <style> tags
+ // targeting the same selector. Since they load one script-tag apart,
+ // there's a brief window on page start where only the first is in the
+ // page and the whole header+main area (including the UTC time field
+ // right above the callsign box) paints at the larger 0.88 zoom before
+ // this one lands and shrinks it to 0.8 -- a visible flash of bigger
+ // text near the top of the Log screen. Removed; this rule alone covers
+ // the same ground with no conflicting earlier value to flash through.
  const st=document.createElement('style');
  st.textContent='@media (max-width:700px){'+
  'header,main{zoom:0.8}'+
