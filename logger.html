@@ -1119,11 +1119,23 @@ $('markok').onclick=()=>{
   const words=($('q').value||'').toLowerCase().split(/\s+/).filter(Boolean);
   const list=LOG.filter(q=>{const s=[q.call,q.name,q.qth,q.state,q.county,q.grid,q.band,q.mode,q.date,q.notes,q.loc].join(' ').toLowerCase();return words.every(w=>s.indexOf(w)>=0);});
   $('qcount').textContent=list.length+' of '+LOG.length+' contacts. Tap a line to edit.';
-  let h='<div class=tw><table><tr><th>Date</th><th>UTC</th><th>Call</th><th>Band</th><th>Mode</th><th>MHz</th><th>RST</th><th>Name</th><th>QTH</th><th>St</th><th>Grid</th><th>From</th><th>LoTW</th><th>Notes</th></tr>';
+  // Row redesign (Session BE): a portable log is a quick-glance list, not a
+  // full home logbook -- date is already in each session header below
+  // (groupSessions), and everything else (name, QTH, grid, mode, from-
+  // location, LoTW status) is one tap away on the edit screen, so none of
+  // it needs repeating here. window.rowLocCell/rowNoteCell are defined in
+  // a script further down (after the country/flag tables); guarded with
+  // a typeof check since early page-load renders can't reach them yet.
+  let h='<div class=tw><table><tr><th>Z</th><th>MTR</th><th>Call</th><th>Loc</th><th>RST</th><th></th></tr>';
   for(const q of list){
-   h+='<tr data-id='+q.id+'><td>'+esc(q.date)+'</td><td>'+esc(q.time)+'</td><td><b>'+esc(q.call)+'</b></td><td>'+esc(q.band)+'</td><td>'+esc(q.mode)+'</td><td>'+esc(q.freq)+'</td><td>'+esc(q.rsts)+'/'+esc(q.rstr)+'</td><td>'+esc(q.name)+'</td><td>'+esc(q.qth)+'</td><td>'+esc(q.state)+'</td><td>'+esc(q.grid)+'</td><td>'+esc(q.loc)+'</td><td>'+(q.rcvd?'Conf':q.sent?'Sent':'')+'</td><td>'+esc(q.notes)+'</td></tr>';
+   const locCell=window.rowLocCell?window.rowLocCell(q):esc(q.state||q.dxcc||'');
+   const noteCell=window.rowNoteCell?window.rowNoteCell(q):'';
+   h+='<tr data-id='+q.id+'><td>'+esc((q.time||'').slice(0,5))+'Z</td><td>'+esc((q.band||'').toUpperCase())+'</td><td><b>'+esc(q.call)+'</b></td><td>'+locCell+'</td><td>'+esc(q.rsts)+'/'+esc(q.rstr)+'</td><td>'+noteCell+'</td></tr>';
   }
   $('list').innerHTML=h+'</table></div>';
+  $('list').querySelectorAll('.noteIconBtn').forEach(btn=>{
+   btn.onclick=function(e){e.stopPropagation();if(window.openRowNotes)window.openRowNotes(btn.getAttribute('data-nid'));};
+  });
  };
  $('q').oninput=render;
 
@@ -1203,7 +1215,10 @@ $('markok').onclick=()=>{
   });
  }
  const _rd=render;
- render=function(){_rd();dx($('list'));};
+ // DXCC is now built directly into the Logbook row (Session BE, see the
+ // rowLocCell cell further down), so this no longer touches $('list') --
+ // dx() is kept only for the Recent-contacts widget below, unchanged.
+ render=function(){_rd();};
  $('q').oninput=render;
  const _rc=renderRecent;
  renderRecent=function(){_rc();dx($('recent'));};
@@ -5814,7 +5829,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const refLabel=type==='summit'?'Summit reference (optional)':'Park reference(s) \u2014 comma-separated for a 2-fer/3-fer';
   overlay.innerHTML=
    '<header style="display:flex;align-items:center;justify-content:space-between;flex:none">'+
-    '<b>LoTW Logger</b>'+
+    // Was "LoTW Logger" -- a leftover from before the header elsewhere in
+    // the app was changed to "WA2TMF LOG". This screen built its own
+    // separate header bar, so it never picked up that change. Matched here.
+    '<b>WA2TMF LOG</b>'+
     '<button id=actHome type=button aria-label=Home style="background:none;border:none;padding:8px 10px 8px 14px;margin:0;width:auto;line-height:0">'+
      '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M12 3.2 2.5 11h3V21h5v-6.5h3V21h5V11h3z"/></svg>'+
     '</button>'+
@@ -6272,5 +6290,118 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const qEl=document.getElementById('q');
   if(qEl)qEl.oninput=render;
  }
+})();
+</script>
+<script>
+// Session BE: the Logbook row redesign folds DXCC/state into one combined
+// "flag + code" cell, and turns Notes into a small tap icon instead of
+// raw text -- both per Cliff's walk-through comparing against other
+// portable-logging apps. A full ARRL DXCC-entity-number table (~340
+// entries) isn't bundled in the app, so this covers domestic contacts
+// (always correct, via the saved state) and the DX entities hams work
+// most often from a plain country-name table (ADIF imports already store
+// the full country name in q.dxcc). Anything not in these tables still
+// shows its saved value as plain text, just without a flag, rather than
+// guessing at one.
+(function(){
+ function FLAG(code){
+  if(!code||code.length!==2)return'';
+  code=code.toUpperCase();
+  const a=0x1F1E6;
+  return String.fromCodePoint(a+(code.charCodeAt(0)-65))+String.fromCodePoint(a+(code.charCodeAt(1)-65));
+ }
+
+ // Manually-entered contacts store a numeric DXCC entity code in q.dxcc
+ // (see the "DXCC entity" field on the Log tab); only the ones confirmed
+ // against ADIF's own US_STATE-to-DXCC table are included here.
+ const ENTITY_NUM_CODE={'291':'US','1':'CA','6':'US'};
+
+ // ADIF-imported contacts store a full country name in q.dxcc instead
+ // (from the import file's COUNTRY field) -- matched case-insensitively.
+ const COUNTRY_CODE={
+  'ENGLAND':'GB','SCOTLAND':'GB','WALES':'GB','NORTHERN IRELAND':'GB','UNITED KINGDOM':'GB',
+  'IRELAND':'IE','FRANCE':'FR','GERMANY':'DE','ITALY':'IT','SPAIN':'ES','PORTUGAL':'PT',
+  'NETHERLANDS':'NL','BELGIUM':'BE','SWITZERLAND':'CH','AUSTRIA':'AT','POLAND':'PL',
+  'CZECH REPUBLIC':'CZ','SLOVAKIA':'SK','HUNGARY':'HU','ROMANIA':'RO','BULGARIA':'BG',
+  'GREECE':'GR','TURKEY':'TR','RUSSIA':'RU','UKRAINE':'UA','BELARUS':'BY',
+  'LITHUANIA':'LT','LATVIA':'LV','ESTONIA':'EE','FINLAND':'FI','SWEDEN':'SE',
+  'NORWAY':'NO','DENMARK':'DK','ICELAND':'IS','CANADA':'CA','MEXICO':'MX',
+  'BRAZIL':'BR','ARGENTINA':'AR','CHILE':'CL','PERU':'PE','COLOMBIA':'CO',
+  'VENEZUELA':'VE','ECUADOR':'EC','URUGUAY':'UY','PARAGUAY':'PY','BOLIVIA':'BO',
+  'JAPAN':'JP','CHINA':'CN','SOUTH KOREA':'KR','REPUBLIC OF KOREA':'KR','TAIWAN':'TW',
+  'PHILIPPINES':'PH','THAILAND':'TH','VIETNAM':'VN','INDIA':'IN','PAKISTAN':'PK',
+  'INDONESIA':'ID','MALAYSIA':'MY','SINGAPORE':'SG','AUSTRALIA':'AU','NEW ZEALAND':'NZ',
+  'SOUTH AFRICA':'ZA','EGYPT':'EG','MOROCCO':'MA','ISRAEL':'IL','SAUDI ARABIA':'SA',
+  'UNITED ARAB EMIRATES':'AE','CROATIA':'HR','SLOVENIA':'SI','SERBIA':'RS',
+  'BOSNIA AND HERZEGOVINA':'BA','ALBANIA':'AL','MALTA':'MT','CYPRUS':'CY',
+  'LUXEMBOURG':'LU','MONACO':'MC','ANDORRA':'AD','LIECHTENSTEIN':'LI','SAN MARINO':'SM',
+  'VATICAN':'VA','JAMAICA':'JM','CUBA':'CU','DOMINICAN REPUBLIC':'DO',
+  'PUERTO RICO':'PR','BAHAMAS':'BS','TRINIDAD AND TOBAGO':'TT','BARBADOS':'BB',
+  'UNITED STATES OF AMERICA':'US','UNITED STATES':'US'
+ };
+
+ function flagCode(q){
+  const st=(q.state||'').trim();
+  if(st)return{code:st.toUpperCase(),flag:FLAG('US')};
+  const raw=(q.dxcc||'').trim();
+  if(!raw)return{code:'',flag:''};
+  if(ENTITY_NUM_CODE[raw])return{code:ENTITY_NUM_CODE[raw],flag:FLAG(ENTITY_NUM_CODE[raw])};
+  const hit=COUNTRY_CODE[raw.toUpperCase()];
+  if(hit)return{code:hit,flag:FLAG(hit)};
+  return{code:raw,flag:''};
+ }
+
+ window.rowLocCell=function(q){
+  const fc=flagCode(q);
+  if(!fc.code)return'';
+  return(fc.flag?fc.flag+' ':'')+esc(fc.code);
+ };
+ window.rowNoteCell=function(q){
+  if(!q.notes)return'';
+  return'<button type=button class=noteIconBtn data-nid="'+q.id+'" title="View/edit note" '
+   +'style="background:none;border:none;padding:2px;line-height:1;font-size:18px">\uD83D\uDCDD</button>';
+ };
+
+ // A dedicated small popup for the row's notes icon -- separate from the
+ // existing #notes popup (Session AW), which is wired to the single
+ // shared textarea on the entry/edit forms. This one works on an
+ // arbitrary contact id, so tapping the icon never has to open the full
+ // edit screen just to read or change a note.
+ const backdrop=document.createElement('div');
+ backdrop.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1999';
+ const overlay=document.createElement('div');
+ overlay.style.cssText='display:none;position:fixed;left:5%;right:5%;top:18%;background:#fff;'
+  +'border:2px solid #12355b;border-radius:10px;padding:14px;z-index:2000;'
+  +'box-shadow:0 6px 24px rgba(0,0,0,.35);flex-direction:column;gap:10px;'
+  +'box-sizing:border-box;max-height:64vh;overflow:auto';
+ const title=document.createElement('div');title.innerHTML='<b style="font-size:18px">Notes</b>';
+ const ta=document.createElement('textarea');
+ ta.rows=4;ta.style.cssText='width:100%;box-sizing:border-box;font-size:17px';
+ const btnRow=document.createElement('div');btnRow.style.cssText='display:flex;gap:8px';
+ const saveBtn=document.createElement('button');saveBtn.type='button';saveBtn.textContent='Save';
+ saveBtn.style.cssText='background:#12355b;color:#fff;font-weight:bold;flex:1';
+ const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='Close';
+ closeBtn.style.cssText='flex:1';
+ btnRow.append(saveBtn,closeBtn);
+ overlay.append(title,ta,btnRow);
+ document.body.append(backdrop,overlay);
+
+ function closeRowNotes(){backdrop.style.display='none';overlay.style.display='none';}
+ window.openRowNotes=function(id){
+  const q=LOG.find(o=>String(o.id)===String(id));
+  if(!q)return;
+  ta.value=q.notes||'';
+  ta.dataset.nid=id;
+  backdrop.style.display='block';overlay.style.display='flex';ta.focus();
+ };
+ saveBtn.onclick=function(){
+  const id=ta.dataset.nid;
+  const q=LOG.find(o=>String(o.id)===String(id));
+  if(q){q.notes=ta.value;persist();}
+  closeRowNotes();
+  if(typeof render==='function')render();
+ };
+ closeBtn.onclick=closeRowNotes;
+ backdrop.onclick=closeRowNotes;
 })();
 </script>
