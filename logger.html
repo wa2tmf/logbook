@@ -5933,7 +5933,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // setup" link) to change frequency/mode and respot after moving off a
  // noisy frequency, without starting a new session.
  function showActivationSetup(type,editMode){
-  if(document.getElementById('actSetup'))return;
+  // Was 'if already open, do nothing' -- meant to stop a second overlay
+  // stacking on top of the first, but that's also exactly what Cliff
+  // was hitting: if an old actSetup overlay was ever still in the DOM
+  // for any reason when this got called again (a double-tap, a path
+  // that reaches here without going through actHome/actGo's own
+  // overlay.remove() first), the whole rebuild was skipped and whatever
+  // screen was already showing just stayed up -- e.g. a stale Summit
+  // setup (no Spot myself section) left on screen after tapping
+  // Activating a Park, which still looked like "the park screen, just
+  // missing Spot myself" since the frequency/mode fields have the same
+  // ids either way. Removing any existing one before rebuilding gets
+  // the same stacking protection with no way to end up stale: every
+  // call now always redraws fresh to match the type/editMode it was
+  // actually just asked for.
+  const existingSetup=document.getElementById('actSetup');
+  if(existingSetup)existingSetup.remove();
   const meta=(typeof window.getCurSession==='function'&&window.SESMETA)
    ?(window.SESMETA[window.getCurSession()]||{}):{};
   const overlay=document.createElement('div');
@@ -5944,8 +5959,40 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    +'display:flex;flex-direction:column;overflow:auto';
   const title=type==='summit'?'Set Up Your Summit':'Set Up Your Park';
   const refLabel=type==='summit'?'Summit reference (optional)':'Park reference(s) \u2014 comma-separated for a 2-fer/3-fer';
-  overlay.innerHTML=
-   '<header style="display:flex;align-items:center;justify-content:space-between;flex:none">'+
+  // A very light tree outline behind everything, park setup only (a tree
+  // doesn't fit the Summit screen the way it fits a park activation).
+  // Outline-only (stroke, no fill) to match the home screen's tower --
+  // same family of subtle line-art watermark, not a solid graphic. Sized
+  // and positioned as an absolute layer so it sits behind the header and
+  // the content without taking part in the overlay's own flex layout;
+  // header and the content div below get z-index:1 (they're already
+  // flex items of overlay, so that alone is enough to raise them, no
+  // position:relative needed) to stay above it.
+  // Summit gets the same treatment, but a mountain instead of a tree --
+  // colored to match that activity's own button (the Summit button is
+  // orange, #e65100, same way the tree uses the Park button's green),
+  // so each setup screen's watermark ties back to the choice that got
+  // you there. A back peak (further away, outline) plus a front peak
+  // with a small chevron snow-cap reads clearly as "mountain" without
+  // needing much detail.
+  const bgSvg=type==='park'?(
+   '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
+   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.13;pointer-events:none">'
+   +'<path d="M86 600 L93 380 M114 600 L107 380" stroke="#2e7d32" stroke-width="5" fill="none" stroke-linecap="round"/>'
+   +'<circle cx="100" cy="260" r="90" stroke="#2e7d32" stroke-width="5" fill="none"/>'
+   +'<circle cx="55" cy="300" r="60" stroke="#2e7d32" stroke-width="5" fill="none"/>'
+   +'<circle cx="145" cy="300" r="60" stroke="#2e7d32" stroke-width="5" fill="none"/>'
+   +'</svg>'
+  ):type==='summit'?(
+   '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
+   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.13;pointer-events:none">'
+   +'<path d="M20 520 L75 280 L130 520" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'<path d="M85 520 L150 220 L200 520" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'<path d="M128 290 L150 260 L172 290" stroke="#e65100" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'</svg>'
+  ):'';
+  overlay.innerHTML=bgSvg+
+   '<header style="display:flex;align-items:center;justify-content:space-between;flex:none;position:relative;z-index:1">'+
     // Was "LoTW Logger" -- a leftover from before the header elsewhere in
     // the app was changed to "WA2TMF LOG". This screen built its own
     // separate header bar, so it never picked up that change. Matched here.
@@ -5954,7 +6001,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M12 3.2 2.5 11h3V21h5v-6.5h3V21h5V11h3z"/></svg>'+
     '</button>'+
    '</header>'+
-   '<div style="padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">'+
+   '<div style="padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1">'+
    // Framed so it reads as a header card, not just text floating on the
    // page -- white box, a border in the app's navy, rounded corners and
    // a light shadow, same family of look as the other card-style boxes
