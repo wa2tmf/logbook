@@ -5591,42 +5591,73 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // for the colored tag a future session-list home screen will show.
  // "Continue current session" just dismisses this screen and leaves
  // everything exactly as it already was -- no new session, no change.
- const overlay=document.createElement('div');
- overlay.id='startScreen';
- overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
-  +'display:flex;flex-direction:column;align-items:stretch;justify-content:center;'
-  +'gap:14px;padding:24px;box-sizing:border-box';
- overlay.innerHTML=
-  '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b;margin-bottom:10px">WA2TMF Log</div>'+
-  '<button id=startPark type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#2e7d32;border:none;border-radius:10px">Activating a park</button>'+
-  '<button id=startSummit type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#e65100;border:none;border-radius:10px">Activating a summit</button>'+
-  '<button id=startGeneral type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#1565c0;border:none;border-radius:10px">Just operating</button>'+
-  '<button id=startContinue type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#12355b;border:none;border-radius:10px">Continue current session</button>';
- document.body.appendChild(overlay);
+ // Exposed as window.showStartScreen so the header's Home button (added
+ // in a later script) can bring it back up later, any time, without
+ // losing or restarting whatever session is already open.
+ function showStartScreen(){
+  if(document.getElementById('startScreen'))return;
+  const overlay=document.createElement('div');
+  overlay.id='startScreen';
+  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
+   +'display:flex;flex-direction:column;align-items:stretch;justify-content:center;'
+   +'gap:14px;padding:24px;box-sizing:border-box';
+  overlay.innerHTML=
+   '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b;margin-bottom:10px">WA2TMF Log</div>'+
+   '<button id=startPark type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#2e7d32;border:none;border-radius:10px">Activating a Park</button>'+
+   '<button id=startSummit type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#e65100;border:none;border-radius:10px">Activating a Summit</button>'+
+   '<button id=startGeneral type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#1565c0;border:none;border-radius:10px">Just Operating</button>'+
+   '<button id=startContinue type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#12355b;border:none;border-radius:10px">Continue Current Session</button>';
+  document.body.appendChild(overlay);
 
- const main=document.querySelector('main');
- // nav has its own display:grid!important rule, so it can't be hidden by
- // an inline style here -- harmless, since this full-viewport, higher
- // z-index overlay already covers it completely (confirmed: nav takes no
- // clicks while this is up). Only main actually needs hiding.
- function dismiss(){
-  overlay.remove();
-  if(main)main.style.display='';
+  const main=document.querySelector('main');
+  // nav has its own display:grid!important rule, so it can't be hidden by
+  // an inline style here -- harmless, since this full-viewport, higher
+  // z-index overlay already covers it completely (confirmed: nav takes no
+  // clicks while this is up). Only main actually needs hiding.
+  function dismiss(){
+   overlay.remove();
+   if(main)main.style.display='';
+  }
+  if(main)main.style.display='none';
+
+  document.getElementById('startPark').onclick=()=>{
+   if(typeof window.startNewSession==='function')window.startNewSession('park');
+   dismiss();
+  };
+  document.getElementById('startSummit').onclick=()=>{
+   if(typeof window.startNewSession==='function')window.startNewSession('summit');
+   dismiss();
+  };
+  document.getElementById('startGeneral').onclick=()=>{
+   if(typeof window.startNewSession==='function')window.startNewSession('general');
+   dismiss();
+  };
+  document.getElementById('startContinue').onclick=dismiss;
  }
- if(main)main.style.display='none';
-
- document.getElementById('startPark').onclick=()=>{
-  if(typeof window.startNewSession==='function')window.startNewSession('park');
-  dismiss();
- };
- document.getElementById('startSummit').onclick=()=>{
-  if(typeof window.startNewSession==='function')window.startNewSession('summit');
-  dismiss();
- };
- document.getElementById('startGeneral').onclick=()=>{
-  if(typeof window.startNewSession==='function')window.startNewSession('general');
-  dismiss();
- };
- document.getElementById('startContinue').onclick=dismiss;
+ window.showStartScreen=showStartScreen;
+ showStartScreen();
+})();
+</script>
+<script>
+(function(){
+ // Home button: a small house icon in the top header, visible on every
+ // tab (the header sits above all the tab content, so nothing it opens
+ // on top of ever shifts any already-tuned layout). Tapping it brings
+ // back the four start-screen choices without touching whatever session
+ // is currently open -- "Continue Current Session" from there goes right
+ // back to where you were.
+ const header=document.querySelector('header');
+ if(!header||document.getElementById('homeBtn'))return;
+ header.style.display='flex';
+ header.style.alignItems='center';
+ header.style.justifyContent='space-between';
+ const btn=document.createElement('button');
+ btn.id='homeBtn';
+ btn.type='button';
+ btn.setAttribute('aria-label','Home');
+ btn.style.cssText='background:none;border:none;padding:8px 10px 8px 14px;margin:0;width:auto;line-height:0';
+ btn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M12 3.2 2.5 11h3V21h5v-6.5h3V21h5V11h3z"/></svg>';
+ btn.onclick=()=>{if(typeof window.showStartScreen==='function')window.showStartScreen();};
+ header.appendChild(btn);
 })();
 </script>
