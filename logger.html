@@ -6596,3 +6596,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  sec.insertBefore(wrap,rh);
 })();
 </script>
+<script>
+// Session BV: Cliff found the Log tab's field VALUES (the actual text
+// typed or filled in -- QRZ lookups included) hard to read quickly
+// against the white boxes. Bold, black, a notch bigger -- the same
+// treatment for every field regardless of whether QRZ filled it in or
+// Cliff typed it himself (he explicitly didn't want the two
+// differentiated). Previewed (first in navy, then in black per his
+// follow-up) and approved before shipping.
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#v-log input,#v-log select,#v-log textarea{font-weight:700!important;color:#111!important;font-size:18px!important}';
+ document.head.appendChild(st);
+})();
+</script>
