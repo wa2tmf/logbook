@@ -4140,7 +4140,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <ol>
 <li>Optional <b>file name</b> box. Blank: automatic name with date and time. Typed name still gets date/time appended.</li>
 <li>Pick a <b>location</b>. <b>All locations</b> backs up everything; one location backs up only its own contacts.</li>
-<li>Pick <b>Full backup</b> or <b>Since last backup</b>, then <b>To Mac</b> or <b>To iPhone</b>. Tap <b>Backup</b>.</li>
+<li>Pick <b>Full backup</b> or <b>Since last backup</b>, then <b>To Computer</b> or <b>To iPhone</b>. Tap <b>Backup</b>.</li>
 <li><b>Full backup</b>: saves everything, ignores the location filter. Do this the first time, and occasionally after.</li>
 <li><b>Since last backup</b>: saves only what changed since your last backup. <b>All locations</b> also moves that marker; one location doesn't.</li>
 <li>Picked the wrong one? Tap <b>Redo last backup</b> to undo the marker.</li>
@@ -5019,7 +5019,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
  const devSel=document.createElement('select');
  devSel.id='bkdevice';
- devSel.innerHTML='<option value="mac">To Mac</option><option value="iphone">To iPhone</option>';
+ // "To Mac" was a leftover label from an earlier version of this feature --
+ // Cliff backs up to a Windows laptop and an iPhone, so "Mac" never applied
+ // to him. The underlying action is just a normal browser download either
+ // way (value stays 'mac' so goBtn's existing mac/iphone check below is
+ // untouched), so "To Computer" says what it actually does for anyone.
+ devSel.innerHTML='<option value="mac">To Computer</option><option value="iphone">To iPhone</option>';
 
  const goBtn=document.createElement('button');
  goBtn.id='bkgo';goBtn.type='button';goBtn.textContent='Backup';
