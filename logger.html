@@ -767,7 +767,15 @@ $('markok').onclick=()=>{
  function addOpt(sel,n){const o=document.createElement('option');o.textContent=n;sel.appendChild(o);}
  for(const n in CUSTOM){LOCATIONS[n]=CUSTOM[n];if(!ARCHIVED[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}}
  const d=document.createElement('div');d.className='card';
- d.innerHTML='<b>Add a portable location</b><label>Name, for example: Beach House QTH</label><input id=pn autocapitalize=characters><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Choose a location to delete</label><select id=pdel></select><button id=pdb>Delete location</button> <button id=pdball><b>Delete all saved locations</b></button>';
+ // pdb/pdball below get inline margin-bottom/margin-top of 16px!important
+ // -- the !important is needed because a later compact-mode stylesheet
+ // (for narrow phone screens) sets 'main button{margin:1px 0!important}',
+ // which otherwise squashes every button's vertical margin down to 1px
+ // and is exactly what made this whole card feel crammed together on a
+ // phone. An id-selector inline !important beats that tag-selector
+ // !important on specificity, so these two buttons get real spacing
+ // while every other button on the page is untouched.
+ d.innerHTML='<b>Add a portable location</b><label>Name, for example: Beach House QTH</label><input id=pn autocapitalize=characters><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Choose a location to delete</label><select id=pdel></select><button id=pdb style="margin-bottom:16px!important">Delete location</button> <button id=pdball style="margin-top:16px!important"><b>Delete all saved locations</b></button>';
  $('v-set').appendChild(d);
  function fillDel(){$('pdel').innerHTML='';for(const n in CUSTOM)if(!ARCHIVED[n])addOpt($('pdel'),n);}
  fillDel();
@@ -1989,6 +1997,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const pdb=$('pdb');if(!pdb)return;
  const row=document.createElement('div');row.className='row';
+ // Vertical margin only -- the row's own flex/gap already spaces Export
+ // and Import apart from each other left-to-right, so this is just the
+ // breathing room above/below the pair, matching Delete location's own
+ // margin-bottom so the whole stack of buttons in this card isn't
+ // crammed edge-to-edge.
+ row.style.margin='16px 0';
  row.innerHTML='<button id=plexp>Export locations</button><input type=file id=plimp style=display:none><button id=plimb>Import locations</button>';
  pdb.after(row);
  const msg=document.createElement('div');msg.id='plmsg';row.after(msg);
@@ -5102,16 +5116,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const br=document.createElement('br');
  const warn=document.createElement('div');
  warn.textContent='Warning: Deletes the whole logbook. Cannot be undone.';
- warn.style.cssText='color:#b00020;font-weight:bold;margin-top:10px;font-size:13px';
+ warn.style.cssText='color:#b00020;font-weight:bold;margin-top:18px;font-size:13px';
  const btn=document.createElement('button');
  btn.id='clearlog';btn.type='button';btn.textContent='Clear entire logbook';
  // !important on color, because this button lives inside #v-set, which
  // has a script further down that force-paints every non-excluded leaf's
  // text #222 (black) -- that was quietly overriding this button's white
  // text, which is why it looked hard to read against the red background.
- btn.style.cssText='margin-top:6px;background:#c62b44;color:#fff!important;border:none;border-radius:6px;padding:8px 12px';
+ // margin-top widened (was 6px) along with the warning text above and the
+ // other buttons in this card, so the row of tap targets at the bottom of
+ // Settings -- Delete location, Export/Import, Delete all saved locations,
+ // this warning, Clear entire logbook -- aren't all crammed together.
+ // margin-top needs !important too, for the same reason noted where
+ // pdb/pdball are built: the compact-mode phone stylesheet forces every
+ // button's margin to 1px!important, which otherwise wins over a plain
+ // (non-important) margin-top here.
+ btn.style.cssText='margin-top:14px!important;background:#c62b44;color:#fff!important;border:none;border-radius:6px;padding:8px 12px';
  const msg=document.createElement('span');msg.id='clearlogmsg';
- const msgRow=document.createElement('div');msgRow.style.cssText='margin-top:6px;display:flex;align-items:center;gap:8px';
+ const msgRow=document.createElement('div');msgRow.style.cssText='margin-top:10px;display:flex;align-items:center;gap:8px';
  const msgX=document.createElement('button');msgX.type='button';msgX.textContent='\u2715';
  msgX.style.cssText='display:none;width:auto;padding:2px 8px;margin:0;font-size:12px;background:#eee;border:1px solid #ccc;border-radius:4px';
  msgX.onclick=()=>{msg.textContent='';msgX.style.display='none';};
