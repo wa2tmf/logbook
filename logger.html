@@ -60,6 +60,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-up' class='hide'>
 <div id='upinfo'></div>
 <div id='upmsg'></div>
+<b style="color:#1a5fb4;display:block;margin:10px 0 4px">LoTW upload</b>
 <a class='btn' href='https://lotw.arrl.org/lotw/upload' target='_blank'>Open the LoTW upload page</a>
 <button id='markok'>LoTW accepted them: mark as sent</button>
 </section>
@@ -426,7 +427,7 @@ $('markok').onclick=()=>{
  const old=document.getElementById('lchk');
  if(old&&old.parentElement)old.parentElement.remove();
  const d=document.createElement('div');d.className='card';
- d.innerHTML='<b>Import LoTW confirmations</b><input type=file id=lrep><button id=limp><b>Import report</b></button><div id=lmsg2></div>';
+ d.innerHTML='<b style="color:#1a5fb4">Import LoTW confirmations</b><input type=file id=lrep><button id=limp><b>Import report</b></button><div id=lmsg2></div>';
  $('v-up').appendChild(d);
  function recs(text){
   const body=text.split(/<eoh>/i).pop(),out=[];
@@ -473,7 +474,7 @@ $('markok').onclick=()=>{
  const nav=document.querySelector('nav');
  const nb=document.createElement('button');nb.id='n-map';nb.textContent='Map';nav.appendChild(nb);
  const sec=document.createElement('section');sec.id='v-map';sec.className='hide';
- sec.innerHTML='<label>Show contacts from</label><select id=mday></select><div id=mmsg></div><div id=mapbox style="position:relative;height:60vh;overflow:hidden;background:#cde;touch-action:none;border:1px solid #999"></div><div class=row><button id=mzi>Zoom in</button><button id=mzo>Zoom out</button><button id=mfit>Fit all</button><button id=mclr>Clear map</button></div><small>Map tiles from OpenStreetMap contributors.</small>';
+ sec.innerHTML='<label>Show contacts from session</label><select id=mday></select><div id=mmsg></div><div id=mapbox style="position:relative;height:60vh;overflow:hidden;background:#cde;touch-action:none;border:1px solid #999"></div><div class=row><button id=mzi>Zoom in</button><button id=mzo>Zoom out</button><button id=mfit>Fit all</button><button id=mclr>Clear map</button></div><small>Map tiles from OpenStreetMap contributors.</small>';
  document.querySelector('main').appendChild(sec);
  const box=$('mapbox');
  let Z=2,C=[30,-40],PTS=[],cleared=false;
@@ -497,19 +498,40 @@ $('markok').onclick=()=>{
   lat=Math.max(-80,Math.min(80,lat));
   return [lat,x/s*360-180];
  }
+ // The dropdown lists sessions (not raw calendar dates) so a day with
+ // several park activations doesn't lump their pins together. Sessions
+ // are listed newest first, so on a fresh visit to this tab -- before
+ // the user has picked anything -- the browser's own default selection
+ // (the first <option>) lands on the current session, not everything
+ // ever logged. "Earlier" (untagged legacy contacts) sorts last since
+ // its key is 0; "All sessions" is a distinct sentinel value ("all"),
+ // never blank, so it survives a refresh instead of being mistaken for
+ // "nothing picked yet".
  function fillDays(){
   const keep=$('mday').value;
-  const days=[...new Set(LOG.map(q=>q.date))].sort().reverse();
-  let h='<option value="">All dates</option>';
-  for(const d of days)h+='<option value="'+d+'">'+d+'</option>';
+  const keys=[...new Set(LOG.map(q=>q.ses||0))].sort((a,b)=>b-a);
+  let h='';
+  for(const key of keys){
+   let label;
+   if(key===0){label='Earlier';}
+   else{
+    const rep=LOG.find(q=>(q.ses||0)===key);
+    const meta=(window.SESMETA&&window.SESMETA[key])||{};
+    const dt=rep?(rep.date+' '+(rep.time||'').slice(0,5)+'Z'):String(key);
+    label=meta.name?meta.name+' \u00b7 '+dt:dt;
+   }
+   h+='<option value="'+key+'">'+esc(label)+'</option>';
+  }
+  h+='<option value="all">All sessions</option>';
   $('mday').innerHTML=h;
-  if(days.indexOf(keep)>=0)$('mday').value=keep;
+  if(keep&&(keys.map(String).indexOf(keep)>=0||keep==='all'))$('mday').value=keep;
  }
  function collect(){
-  const day=$('mday').value;let skipped=0;let total=0;
+  const sel=$('mday').value,all=sel==='all',selKey=all?null:parseInt(sel);
+  let skipped=0,total=0;
   const byCall=new Map();
   for(const q of LOG){
-   if(day&&q.date!==day)continue;
+   if(!all&&(q.ses||0)!==selKey)continue;
    const c=g2ll(q.grid),L=LOCATIONS[q.loc],s=L?g2ll(L.grid):null;
    if(!c||!s){skipped++;continue;}
    total++;
@@ -518,7 +540,7 @@ $('markok').onclick=()=>{
   }
   PTS=Array.from(byCall.values());
   const skippedPart=skipped?', '+skipped+' without a grid square':'';
-  $('mmsg').textContent=cleared?'Map cleared. Tap Fit all or change the date to show contacts again.':
+  $('mmsg').textContent=cleared?'Map cleared. Tap Fit all or pick a session to show contacts again.':
    (PTS.length===total?
     (PTS.length+' contacts on the map'+skippedPart+'.'):
     (PTS.length+' station'+(PTS.length===1?'':'s')+' on the map, from '+total+' contacts'+skippedPart+'.'));
@@ -562,7 +584,7 @@ $('markok').onclick=()=>{
  $('mzi').onclick=()=>{Z=Math.min(18,Z+1);draw();};
  $('mzo').onclick=()=>{Z=Math.max(1,Z-1);draw();};
  $('mfit').onclick=()=>{cleared=false;collect();fit();draw();};
- $('mclr').onclick=()=>{cleared=true;draw();$('mmsg').textContent='Map cleared. Tap Fit all or change the date to show contacts again.';};
+ $('mclr').onclick=()=>{cleared=true;draw();$('mmsg').textContent='Map cleared. Tap Fit all or pick a session to show contacts again.';};
  $('mday').onchange=()=>{cleared=false;collect();fit();draw();};
  nb.onclick=()=>{
   for(const k of SECS)$('v-'+k).classList.add('hide');
@@ -1273,7 +1295,7 @@ function bkCustomName(){
   return o;
  }
  const box=document.createElement('div');box.id='bk4';
- box.innerHTML='<input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>Since last backup to Mac</button><button id=bs2>Since last backup to iPhone</button><div id=bkmsg class=nb></div>';
+ box.innerHTML='<b style="color:#1a5fb4;grid-column:1/3">Backup</b><input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>Since last backup to Mac</button><button id=bs2>Since last backup to iPhone</button><div id=bkmsg class=nb></div>';
  $('export').after(box);
  function get(kind){return kind==='full'?LOG.slice():LOG.filter(q=>q.id>START);}
  function fname(kind){const c=bkCustomName();return(c?c:'logbook-'+kind)+'-'+bkStamp()+'.adi';}
@@ -4199,9 +4221,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> One pin per station worked, however many times.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Pick a date from <b>Show contacts from</b>, or <b>All dates</b> for everything.</li>
+<li>Pick a session from <b>Show contacts from session</b>, or <b>All sessions</b> for everything. Opens on your current session by default.</li>
 <li><b>Zoom in</b>, <b>Zoom out</b>, or <b>Fit all</b> to frame the pins.</li>
-<li>Tap <b>Clear map</b> to hide pins without deleting contacts. A date, or Fit all, brings them back.</li>
+<li>Tap <b>Clear map</b> to hide pins without deleting contacts. Picking a session, or <b>Fit all</b>, brings them back.</li>
 </ol>
 </div>
 
@@ -5231,6 +5253,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  try{SESMETA=JSON.parse(localStorage.getItem('sesMeta')||'{}');}catch(e){SESMETA={};}
  function saveSesMeta(){localStorage.setItem('sesMeta',JSON.stringify(SESMETA));}
  function sesContacts(key){return LOG.filter(q=>(q.ses||0)===key);}
+ // Exposed so the Map tab (a separate IIFE) can label its session
+ // dropdown with the same names/timestamps as the Logbook popup, and so
+ // it knows which session is the current one. SESMETA is only ever
+ // mutated in place below, never reassigned, so this reference stays live.
+ window.SESMETA=SESMETA;
+ window.sesContacts=sesContacts;
+ window.getCurSession=function(){return CURSES;};
 
  // Tag the just-logged contact with the current session. The save
  // button's handler is already wrapped more than once by earlier
