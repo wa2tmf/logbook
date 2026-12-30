@@ -6557,3 +6557,42 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  backdrop.onclick=closeRowNotes;
 })();
 </script>
+<script>
+// Session BU: Cliff felt the Log tab's entry fields and buttons had "no
+// real definition" -- relying on each phone's bare default input/button
+// rendering, which can look flat. Gives every input/select/textarea in
+// the Log tab a visible border and white background, bold navy labels,
+// and a light-blue bordered/shadowed look for the secondary buttons
+// (Refresh time, Look up on QRZ, More, the numeric keypad, and the
+// callsign-clear X) so they look pressable -- #save (Log contact) keeps
+// its existing navy look untouched. The whole field group also sits on
+// a light tinted card background for separation from the banner above
+// and the Recent contacts table below. Previewed and approved by Cliff
+// before shipping (first preview was an inaccurate hand-built mockup
+// that didn't include the numeric keypad; the second, built from the
+// real file, was the one approved).
+(function(){
+ const st=document.createElement('style');
+ st.textContent=
+  '#v-log-fieldwrap{background:#f5f8fb;border:1px solid #c7d3e0;border-radius:10px;padding:14px;margin:10px 0}'+
+  '#v-log label{font-weight:700;color:#12355b;font-size:14px;margin-top:10px;display:block}'+
+  '#v-log input,#v-log select,#v-log textarea{border:1.5px solid #8aa0b8!important;border-radius:6px!important;background:#fff!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}'+
+  '#v-log button:not(#save){border:1px solid #8aa0b8!important;border-radius:6px!important;background:#eaf0f7!important;color:#12355b;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}'+
+  '#save{box-shadow:0 2px 4px rgba(0,0,0,.25)}'+
+  '#keys button{border:1px solid #8aa0b8!important;border-radius:6px!important;background:#eaf0f7!important;color:#12355b;font-weight:700}';
+ document.head.appendChild(st);
+ // Wrap everything between the banner and "Recent contacts" (the actual
+ // field group, including the keypad the other scripts insert into it)
+ // in a card div. Runs last so every other Log-tab script has already
+ // built its pieces by the time this wraps them.
+ const sec=document.getElementById('v-log');
+ const banner=document.getElementById('banner');
+ const rh=document.getElementById('rh');
+ if(!sec||!banner||!rh)return;
+ const wrap=document.createElement('div');
+ wrap.id='v-log-fieldwrap';
+ let n=banner.nextSibling;
+ while(n&&n!==rh){const next=n.nextSibling;wrap.appendChild(n);n=next;}
+ sec.insertBefore(wrap,rh);
+})();
+</script>
