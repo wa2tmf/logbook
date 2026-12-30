@@ -5261,6 +5261,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  window.SESMETA=SESMETA;
  window.sesContacts=sesContacts;
  window.getCurSession=function(){return CURSES;};
+ // Exposed for the start screen: starts a new session exactly the way the
+ // "Start new session" button does (fresh CURSES, nothing already logged
+ // is touched), and optionally tags it with an activity type ('park',
+ // 'summit', or 'general') for the colored tag the future session-list
+ // home screen will show. No confirm() here -- the start screen itself
+ // is the confirmation; a stray tap just starts an extra (harmless,
+ // empty-until-logged) session.
+ window.startNewSession=function(type){
+  CURSES=Date.now();
+  localStorage.setItem('curSession',String(CURSES));
+  if(type){SESMETA[CURSES]=SESMETA[CURSES]||{};SESMETA[CURSES].type=type;saveSesMeta();}
+  render();
+ };
 
  // Tag the just-logged contact with the current session. The save
  // button's handler is already wrapped more than once by earlier
@@ -5568,5 +5581,52 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }
   openSesPanel(key);
  });
+})();
+</script>
+<script>
+(function(){
+ // --- Start screen: the first thing you see when the app opens ---
+ // Four big choices. The first three each start a brand-new session
+ // (nothing already logged is touched) and tag it with an activity type,
+ // for the colored tag a future session-list home screen will show.
+ // "Continue current session" just dismisses this screen and leaves
+ // everything exactly as it already was -- no new session, no change.
+ const overlay=document.createElement('div');
+ overlay.id='startScreen';
+ overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
+  +'display:flex;flex-direction:column;align-items:stretch;justify-content:center;'
+  +'gap:14px;padding:24px;box-sizing:border-box';
+ overlay.innerHTML=
+  '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b;margin-bottom:10px">WA2TMF Log</div>'+
+  '<button id=startPark type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#2e7d32;border:none;border-radius:10px">Activating a park</button>'+
+  '<button id=startSummit type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#e65100;border:none;border-radius:10px">Activating a summit</button>'+
+  '<button id=startGeneral type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#1565c0;border:none;border-radius:10px">Just operating</button>'+
+  '<button id=startContinue type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#12355b;border:none;border-radius:10px">Continue current session</button>';
+ document.body.appendChild(overlay);
+
+ const main=document.querySelector('main');
+ // nav has its own display:grid!important rule, so it can't be hidden by
+ // an inline style here -- harmless, since this full-viewport, higher
+ // z-index overlay already covers it completely (confirmed: nav takes no
+ // clicks while this is up). Only main actually needs hiding.
+ function dismiss(){
+  overlay.remove();
+  if(main)main.style.display='';
+ }
+ if(main)main.style.display='none';
+
+ document.getElementById('startPark').onclick=()=>{
+  if(typeof window.startNewSession==='function')window.startNewSession('park');
+  dismiss();
+ };
+ document.getElementById('startSummit').onclick=()=>{
+  if(typeof window.startNewSession==='function')window.startNewSession('summit');
+  dismiss();
+ };
+ document.getElementById('startGeneral').onclick=()=>{
+  if(typeof window.startNewSession==='function')window.startNewSession('general');
+  dismiss();
+ };
+ document.getElementById('startContinue').onclick=dismiss;
 })();
 </script>
