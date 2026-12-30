@@ -60,7 +60,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-up' class='hide'>
 <div id='upinfo'></div>
 <div id='upmsg'></div>
-<b style="color:#1a5fb4;display:block;margin:10px 0 4px">LoTW upload</b>
+<b id='upboxtitle' style="color:#1a5fb4;display:block;margin:10px 0 4px">LoTW upload</b>
 <a class='btn' href='https://lotw.arrl.org/lotw/upload' target='_blank'>Open the LoTW upload page</a>
 <button id='markok'>LoTW accepted them: mark as sent</button>
 </section>
@@ -3561,6 +3561,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const impf=document.getElementById('impf');
  if(impf){const c=impf.closest('.card');if(c)blueBox(c);}
  group([
+  document.getElementById('upboxtitle'),
   document.getElementById('signall'),
   document.getElementById('upmsg'),
   document.querySelector("a[href*='lotw.arrl.org']"),
