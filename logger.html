@@ -5196,7 +5196,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const title=document.createElement('div');title.innerHTML='<b style="font-size:18px">Notes</b>';
  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.textContent='Close';
  closeBtn.style.cssText='background:#12355b;color:#fff;font-weight:bold';
- notesTa.style.width='100%';notesTa.style.boxSizing='border-box';notesTa.style.fontSize='16px';
+ // 16px sits right at iOS Safari's auto-zoom threshold for a focused text
+ // field -- every other input/textarea/button on the page already uses
+ // the page-wide 17px default (comfortably above it) and never triggers
+ // this, so matching that here instead of singling this field out at
+ // 16px stops the page from zooming in when the Notes box is tapped.
+ notesTa.style.width='100%';notesTa.style.boxSizing='border-box';notesTa.style.fontSize='17px';
  overlay.append(title,notesTa,closeBtn);
  document.body.append(backdrop,overlay);
 
@@ -5410,7 +5415,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const hdr=document.createElement('tr');
    hdr.className='sesshdr';
    hdr.dataset.ses=String(key);
-   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:3px 8px;font-size:8px;font-weight:600;color:#44546a;'+(key===0?'':'cursor:pointer')+'">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
+   hdr.innerHTML='<th colspan='+ncols+' style="text-align:left;background:#e8f0fb;padding:6px 10px;font-size:17px;font-weight:bold;color:#1a5fb4;'+(key===0?'':'cursor:pointer')+'">'+label+' \u2014 '+count+' contact'+(count===1?'':'s')+'</th>';
    tr.before(hdr);
    firstGroup=false;
    i=j;
@@ -5422,12 +5427,13 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(qEl)qEl.oninput=render;
  if(CUR==='book')render();
 
- // Bump the logbook's own contact rows back up a bit now that the
- // session-header row above them is intentionally made smaller --
- // scoped to just this table so no other table on the page (Settings,
- // Spots, etc.) is affected.
+ // Keep the logbook's contact rows at a comfortable reading size, and
+ // make the session-header row match the "Start new session" button's
+ // look (17px bold, same blue) so it reads as a clear section box
+ // rather than fine print -- scoped to just this table so no other
+ // table on the page (Settings, Spots, etc.) is affected.
  const szSt=document.createElement('style');
- szSt.textContent='#list table{font-size:13px!important}#list .sesshdr th{font-size:8px!important}';
+ szSt.textContent='#list table{font-size:13px!important}#list .sesshdr th{font-size:17px!important;font-weight:bold!important;color:#1a5fb4!important}';
  document.head.appendChild(szSt);
 
  // --- Tap a session header to open that session's own options: ---
@@ -6193,5 +6199,41 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const inp=document.getElementById('ulc_newpark');
  if(lbl&&lbl.tagName==='LABEL')lbl.style.display='none';
  if(inp)inp.style.display='none';
+})();
+</script>
+<script>
+(function(){
+ // The "Park-to-park: other station's POTA park(s)" field (#p2p / #e_p2p)
+ // already saves correctly into EXTRA[id].otherPark and already exports
+ // correctly (SIG/SIG_INFO in the ADIF, so POTA/LoTW credit the P2P), but
+ // nothing on screen ever showed it back -- so a worked park-to-park
+ // reference was invisible once logged, even though it was captured the
+ // whole time. This adds a small badge in the Notes column, the same
+ // "walk the already-built rows" approach already used for the DXCC
+ // column, the LoTW-confirmed highlight, and the session headers.
+ function paintP2P(root){
+  if(!root)return;
+  const t=root.querySelector('table');if(!t)return;
+  t.querySelectorAll('tr[data-id]').forEach(tr=>{
+   const id=tr.getAttribute('data-id');
+   const extra=(window.EXTRA&&window.EXTRA[id])||{};
+   if(!extra.otherPark)return;
+   const tds=tr.querySelectorAll('td');
+   if(!tds.length)return;
+   const notesTd=tds[tds.length-1];
+   if(notesTd.querySelector('.p2pbadge'))return;
+   const badge=document.createElement('span');
+   badge.className='p2pbadge';
+   badge.style.cssText='display:block;color:#8a6500;font-weight:bold;white-space:nowrap';
+   badge.textContent='P2P: '+extra.otherPark;
+   notesTd.appendChild(badge);
+  });
+ }
+ if(typeof render==='function'){
+  const _renderP2P=render;
+  render=function(){_renderP2P();paintP2P(document.getElementById('list'));};
+  const qEl=document.getElementById('q');
+  if(qEl)qEl.oninput=render;
+ }
 })();
 </script>
