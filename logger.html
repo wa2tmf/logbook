@@ -5987,10 +5987,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // place that could change it.
  const banner=document.getElementById('banner');
  if(!banner||document.getElementById('actAdjustLink'))return;
+ // A plain text link here turned out too easy to miss under the banner --
+ // made it a small bordered button instead, the same visual language as
+ // other tappable cards in the app, so it reads as a control rather than
+ // a caption.
  const link=document.createElement('div');
  link.id='actAdjustLink';
- link.style.cssText='display:none;margin:4px 0 10px';
- link.innerHTML='<a href="#" id=actAdjustA style="color:#1a5fb4"></a>';
+ link.style.cssText='display:none;margin:6px 0 10px';
+ link.innerHTML='<a href="#" id=actAdjustA style="display:block;text-align:center;padding:10px;border:1px solid #1a5fb4;border-radius:6px;background:#eef4fc;color:#1a5fb4;font-weight:bold;text-decoration:none"></a>';
  banner.after(link);
  const a=document.getElementById('actAdjustA');
  function curMeta(){
