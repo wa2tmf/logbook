@@ -1559,7 +1559,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  $('v-set').appendChild(card);
  function fillLocs(){
   const keep=$('impl').value;
-  const names=Object.keys(LOCATIONS).filter(n=>!(window.__isArchivedLoc&&window.__isArchivedLoc(n)));
+  // A park/summit's location data lives in LOCATIONS forever (so old
+  // exports keep resolving), but only the single currently-active one is
+  // ever meant to be pickable -- same rule #loc and #e_loc already follow
+  // via setActiveParkOption. Mirror that here instead of listing every
+  // park ever activated.
+  const activeOpt=document.getElementById('loc')&&document.getElementById('loc').querySelector('option[data-park-opt]');
+  const activeName=activeOpt?activeOpt.textContent:null;
+  const names=Object.keys(LOCATIONS).filter(n=>!(window.__isArchivedLoc&&window.__isArchivedLoc(n))&&!(window.PARKLOCS&&window.PARKLOCS[n]&&n!==activeName));
   $('impl').innerHTML=names.map(n=>'<option>'+esc(n)+'</option>').join('');
   if(keep&&LOCATIONS[keep]&&!(window.__isArchivedLoc&&window.__isArchivedLoc(keep)))$('impl').value=keep;
  }
@@ -6124,6 +6131,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  let PARKLOCS={};
  try{PARKLOCS=JSON.parse(localStorage.getItem('parklocs')||'{}');}catch(e){}
  for(const n in PARKLOCS)LOCATIONS[n]=PARKLOCS[n];
+ // Exposed so other dropdowns built from LOCATIONS (Import ADIF's
+ // "Station location for contacts that do not say" being the one Cliff
+ // found still listing every old park) can filter the same way #loc and
+ // #e_loc already do, instead of only those two knowing about PARKLOCS.
+ window.PARKLOCS=PARKLOCS;
 
  function ensureParkLocation(ref,L){
   if(PARKLOCS[ref]){LOCATIONS[ref]=PARKLOCS[ref];return ref;}
