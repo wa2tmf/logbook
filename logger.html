@@ -5741,7 +5741,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   overlay.id='actSetup';
   overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
    +'display:flex;flex-direction:column;overflow:auto';
-  const title=type==='summit'?'Set up your summit':'Set up your park';
+  const title=type==='summit'?'Set Up Your Summit':'Set Up Your Park';
   const refLabel=type==='summit'?'Summit reference (optional)':'Park reference(s) \u2014 comma-separated for a 2-fer/3-fer';
   overlay.innerHTML=
    '<header style="display:flex;align-items:center;justify-content:space-between;flex:none">'+
@@ -5772,12 +5772,16 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const modeSel=document.getElementById('actMode');
   for(const m of MODES){const o=document.createElement('option');o.textContent=m;modeSel.appendChild(o);}
 
-  // Prefill from the current session (always has the most useful values,
-  // in edit mode or not -- a fresh session has none yet, so this is a
-  // harmless no-op the first time).
+  // Prefill from the current session. In edit mode, meta always has the
+  // saved values already; the Log tab's shared fields are only a fallback
+  // there in case meta is somehow incomplete. For a brand-new session
+  // (not edit mode), meta is genuinely empty -- do NOT fall back to the
+  // Log tab's freq/mode fields then, since those still hold whatever was
+  // left over from the PREVIOUS session and would wrongly carry it into
+  // a fresh park/summit setup.
   document.getElementById('actPark').value=meta.park||'';
-  modeSel.value=meta.mode||document.getElementById('mode').value||'SSB';
-  document.getElementById('actFreq').value=meta.freq||document.getElementById('freq').value||'';
+  modeSel.value=meta.mode||(editMode?document.getElementById('mode').value:'')||'SSB';
+  document.getElementById('actFreq').value=meta.freq||(editMode?document.getElementById('freq').value:'')||'';
   // Same auto-decimal behavior as the Log tab's own Frequency field (typing
   // 14250 places the decimal automatically: 14.250), from the same shared
   // function and the same BANDS table, so the two fields never disagree.
