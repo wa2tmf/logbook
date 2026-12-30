@@ -6610,3 +6610,70 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.head.appendChild(st);
 })();
 </script>
+<script>
+// Session BW: swipe-to-change-tabs, worked out with Cliff turn by turn
+// on a call. Two parts:
+//
+// 1. Reorder the nav so Map is the very last tab (it was created before
+//    Spots, so it landed second-to-last). Cliff's reasoning: Map is the
+//    one tab where a drag has to mean "pan the map", not "change tabs",
+//    so putting it last means a full swipe-through (Log -> Logbook ->
+//    Sync -> Settings -> Spots) never gets interrupted by that
+//    exception until the very end. Re-appending an element already in
+//    the DOM moves it rather than duplicating it, so this is safe to
+//    run after both buttons exist (hence doing it last, in this final
+//    script).
+// 2. A swipe (not a tap, not a scroll) anywhere on screen moves to the
+//    next/previous tab in that (new) nav order -- left = forward, right
+//    = back, no wraparound at either end, matching what Cliff asked
+//    for. A swipe is ignored (left to do whatever it would normally do)
+//    when it starts: inside a text input/select/textarea (so it can't
+//    hijack typing or text selection); inside a .tw scrollable table
+//    wrapper (Logbook/Spots tables, so horizontal table scrolling isn't
+//    stolen); or, Map tab only, inside #mapbox itself (so dragging the
+//    map pans it instead of changing tabs) -- the attribution line, the
+//    zoom/fit/clear buttons below it, and the bottom nav bar are all
+//    OUTSIDE #mapbox, so swiping there still changes tabs even while on
+//    Map, per Cliff's explicit "swipe below the map" request. Switching
+//    tabs is done by clicking the target nav button rather than calling
+//    view() directly, since Map and Spots each wire their own onclick
+//    instead of going through view() -- a real click is the one thing
+//    guaranteed to work the same way a tap would for every tab.
+(function(){
+ const nav=document.querySelector('nav');
+ const mapBtn=document.getElementById('n-map');
+ if(nav&&mapBtn)nav.appendChild(mapBtn);
+
+ const THRESH=50; // px of horizontal travel before it counts as a swipe
+ let sx=0,sy=0,active=false,done=false;
+
+ function tabButtons(){return Array.from(nav.querySelectorAll('button'));}
+ function isMapTab(){const b=document.getElementById('n-map');return b&&b.classList.contains('on');}
+
+ document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];if(!t)return;
+  const tgt=e.target;
+  if(tgt.closest('input,select,textarea')){active=false;return;}
+  if(tgt.closest('.tw')){active=false;return;}
+  if(isMapTab()&&tgt.closest('#mapbox')){active=false;return;}
+  sx=t.clientX;sy=t.clientY;active=true;done=false;
+ },{passive:true});
+
+ document.addEventListener('touchmove',e=>{
+  if(!active||done)return;
+  const t=e.touches[0];if(!t)return;
+  const dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<THRESH||Math.abs(dx)<Math.abs(dy))return;
+  done=true;
+  const btns=tabButtons();
+  const curIdx=btns.findIndex(b=>b.classList.contains('on'));
+  if(curIdx<0)return;
+  const nextIdx=dx<0?curIdx+1:curIdx-1;
+  if(nextIdx<0||nextIdx>=btns.length)return;
+  btns[nextIdx].click();
+ },{passive:true});
+
+ document.addEventListener('touchend',()=>{active=false;done=false;},{passive:true});
+ document.addEventListener('touchcancel',()=>{active=false;done=false;},{passive:true});
+})();
+</script>
