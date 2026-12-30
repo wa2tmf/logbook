@@ -5820,7 +5820,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // instead of hand-typed coordinates, so the brace count or tower height
  // can be tuned in one place without re-deriving every point by hand.
  function buildTowerSvg(){
-  const vbW=200,vbH=640,apexY=70,baseY=600,topX=100,baseLX=58,baseRX=142;
+  const vbW=200,vbMinY=-70,vbH=710,apexY=70,baseY=600,topX=100,baseLX=58,baseRX=142;
   const legs='M'+baseLX+' '+baseY+' L'+topX+' '+apexY+' M'+baseRX+' '+baseY+' L'+topX+' '+apexY;
   const N=9;let braces='';
   for(let i=0;i<N;i++){
@@ -5832,15 +5832,25 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   }
   const mastTopY=apexY-55;
   const mast='M'+topX+' '+apexY+' L'+topX+' '+mastTopY;
-  const waves='M'+topX+' '+mastTopY+' Q'+(topX+32)+' '+(mastTopY-18)+' '+(topX+52)+' '+(mastTopY+12)+' '
-   +'M'+topX+' '+mastTopY+' Q'+(topX+48)+' '+(mastTopY-34)+' '+(topX+78)+' '+(mastTopY+6)+' '
-   +'M'+topX+' '+mastTopY+' Q'+(topX+64)+' '+(mastTopY-50)+' '+(topX+104)+' '+mastTopY;
-  return '<svg viewBox="0 0 '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
-   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;opacity:.12;pointer-events:none">'
+  // A ball cap at the mast tip, plus radio waves as concentric semicircle
+  // arcs centered on that same point (the classic "broadcast" glyph) --
+  // replacing the old three one-sided curves, which all fanned off to the
+  // right of the mast and so read as the tines of a pitchfork rather than
+  // a signal spreading out from an antenna. These arcs are symmetric
+  // left-right around the mast, which is what actually sells "antenna."
+  const capR=4;
+  const waveRadii=[18,32,46];
+  let waves='';
+  for(const r of waveRadii){
+   waves+='M'+(topX-r)+' '+mastTopY+' A '+r+' '+r+' 0 0 1 '+(topX+r)+' '+mastTopY+' ';
+  }
+  return '<svg viewBox="0 '+vbMinY+' '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
+   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;opacity:.22;pointer-events:none">'
    +'<path d="'+legs+'" stroke="#12355b" stroke-width="5" fill="none" stroke-linecap="round"/>'
    +'<path d="'+braces+'" stroke="#12355b" stroke-width="3" fill="none" stroke-linecap="round"/>'
    +'<path d="'+mast+'" stroke="#12355b" stroke-width="5" fill="none" stroke-linecap="round"/>'
    +'<path d="'+waves+'" stroke="#12355b" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+   +'<circle cx="'+topX+'" cy="'+mastTopY+'" r="'+capR+'" fill="#12355b"/>'
    +'</svg>';
  }
  function showStartScreen(){
@@ -5848,11 +5858,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const overlay=document.createElement('div');
   overlay.id='startScreen';
   // overlay itself is now just a plain positioning box (fixed, full-
-  // screen, white, z-index 2000 as before) -- the tower SVG and the
-  // actual title+buttons are two separate absolutely/relatively
-  // positioned layers inside it, so the tower can sit full-bleed behind
-  // everything without fighting the buttons' own flex centering.
-  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;overflow:hidden';
+  // screen, z-index 2000 as before, background a very light blue tint
+  // instead of plain white) -- the tower SVG and the actual title+
+  // buttons are two separate absolutely/relatively positioned layers
+  // inside it, so the tower can sit full-bleed behind everything without
+  // fighting the buttons' own flex centering.
+  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#eaf2fb;overflow:hidden';
   overlay.innerHTML=buildTowerSvg()+
    '<div style="position:relative;z-index:1;height:100%;display:flex;flex-direction:column;'
    +'align-items:stretch;justify-content:center;gap:14px;padding:24px;box-sizing:border-box">'+
