@@ -5832,6 +5832,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    // Just Operating -- no park/summit active, so the dropdown should show
    // only the two home locations again, not whatever was left over.
    if(typeof window.setActiveParkOption==='function')window.setActiveParkOption(null);
+   // A park/summit session always sets frequency fresh from its own setup
+   // screen, but General Operating has no such screen -- so without this,
+   // whatever frequency (and the band derived from it) was left in the Log
+   // form from the PREVIOUS session carries into the new one untouched.
+   // Setting .value directly, not through a dispatched event, so #band is
+   // cleared explicitly too rather than relying on freq's oninput handler.
+   const freqEl=document.getElementById('freq'),bandEl=document.getElementById('band');
+   if(freqEl)freqEl.value='';
+   if(bandEl)bandEl.value='';
    dismiss();
    if(typeof window.__refreshAdjustLink==='function')window.__refreshAdjustLink();
   };
