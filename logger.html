@@ -6669,3 +6669,65 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>
+// Session BZ: all-caps section headings on the Sync tab -- LOTW
+// Upload, Import LOTW Confirmations, Backup, Import ADIF -- per
+// Cliff's explicit request, previewless by his own choice. Done via
+// text-transform rather than changing the actual text, specifically
+// because an earlier session (BY) showed that changing "Import LOTW
+// confirmations"' real text broke a case-sensitive anchor search
+// elsewhere that uses that exact string to find the Sync tab. This
+// way the underlying text (and that anchor) never changes, only how
+// it's displayed.
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#upboxtitle,#syncHdrConfirm,#syncHdrBackup,#syncHdrAdif{text-transform:uppercase}';
+ document.head.appendChild(st);
+ for(const el of document.querySelectorAll('#v-up b')){
+  if(el.textContent.trim()==='Import LOTW Confirmations'){el.id='syncHdrConfirm';break;}
+ }
+ for(const el of document.querySelectorAll('#v-up h3')){
+  if(el.textContent.trim()==='Backup'){el.id='syncHdrBackup';break;}
+ }
+ for(const el of document.querySelectorAll('#v-up b')){
+  if(el.textContent.trim()==='Import ADIF'){el.id='syncHdrAdif';break;}
+ }
+})();
+</script>
+<script>
+// Session BZ (cont'd): "No file chosen" is native browser UI text for
+// a file input, not real page text -- Chrome on a computer renders it
+// "No file chosen" (capital N), but Cliff's phone browser renders its
+// own native label lower-case ("no file selected"), and that can't be
+// restyled or corrected with CSS/JS the normal way since it isn't an
+// actual DOM text node. Built a small custom replacement instead, for
+// just the two file inputs on the Sync tab (#lrep, #impf): the real
+// input is hidden (but still the thing that actually opens the file
+// picker), a visible "Choose File" button triggers it, and a label
+// span we fully control shows "No file chosen" until a file is picked,
+// then shows that file's name. Scoped to only these two inputs --
+// nothing else on the page (Settings' certificate picker, etc.) is
+// touched.
+(function(){
+ function makeCustom(input){
+  if(!input||input.dataset.ulcCustomized)return;
+  input.dataset.ulcCustomized='1';
+  input.style.cssText='position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none';
+  const btn=document.createElement('button');
+  btn.type='button';btn.textContent='Choose File';
+  btn.style.cssText='width:auto;display:inline-block;margin:4px 4px 4px 0;padding:9px 14px';
+  const label=document.createElement('span');
+  label.textContent='No file chosen';
+  label.style.cssText='font-weight:700;color:#111;font-size:18px';
+  btn.onclick=()=>input.click();
+  input.addEventListener('change',()=>{
+   label.textContent=input.files&&input.files.length?input.files[0].name:'No file chosen';
+  });
+  input.after(label);
+  input.after(btn);
+  label.after(document.createElement('br'));
+ }
+ makeCustom(document.getElementById('lrep'));
+ makeCustom(document.getElementById('impf'));
+})();
+</script>
