@@ -2184,7 +2184,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
   // these here, so only the other scripts ever touch their color, ends the
   // race instead of just hiding it.
-  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear all','Delete all saved locations','Clear entire logbook'];
+  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear Form','Delete all saved locations','Clear entire logbook'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
    if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
@@ -3870,7 +3870,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const pd=$('pd');
  if(pd&&!$('paddclr')){
   const btn=document.createElement('button');
-  btn.id='paddclr';btn.type='button';btn.innerHTML='<b>Clear all</b>';
+  // Renamed from "Clear all" -- Cliff found that read as if it wiped the
+  // saved locations list, when all it actually does is blank the Add-a-
+  // portable-location form boxes above it. "Clear Form" says that plainly,
+  // leaving no confusion with Delete location / Delete all saved locations.
+  btn.id='paddclr';btn.type='button';btn.innerHTML='<b>Clear Form</b>';
   // Sit beside Save location, not in a new wrapping element -- a wrapper
   // here would change #padd's parentElement, which the box-merge script
   // further down uses to detect whether Add/Save are still separate boxes.
