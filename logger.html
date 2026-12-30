@@ -6029,3 +6029,20 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  window.__refreshAdjustLink=refresh;
 })();
 </script>
+<script>
+(function(){
+ // Task #26: the Settings "Spot myself on POTA" card (park reference,
+ // comment, Spot button, and its frequency/mode override fields) is now
+ // fully superseded by the park setup screen -- which has its own Spot
+ // Myself button, frequency, and mode, and can be reopened any time via
+ // "Adjust park setup" to respot. Hiding rather than deleting: a lot of
+ // earlier code in this file still looks up pieces of this card by id
+ // (#sprf, #spgo, #spotFreq, #spotMode) or by matching its exact visible
+ // text, so removing the underlying markup/script would risk breaking
+ // those lookups for no real benefit -- hiding the whole card is just as
+ // clean from the user's side and far safer.
+ const sprf=document.getElementById('sprf');
+ const card=sprf&&sprf.closest('.card');
+ if(card)card.style.display='none';
+})();
+</script>
