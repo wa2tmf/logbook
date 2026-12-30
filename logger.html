@@ -4053,7 +4053,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> Credits a contact as park-to-park when the other station is also activating a park.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Under <b>More</b>, enter the other station's park in <b>Park-to-park: other station's POTA park</b>, like <b>US-5678</b>.</li>
+<li>Under <b>More</b>, enter the other station's park in <b>Park-to-park: other station's POTA park(s)</b>, like <b>US-5678</b> (or <b>US-5678, US-9012</b> if they're in a 2-fer/3-fer themselves).</li>
 <li>Tap <b>Log contact</b>. The field clears itself automatically, ready for the next contact.</li>
 <li>Mistake? Tap <b>\u00d7 Clear</b> to empty it by hand at any time.</li>
 </ol>
@@ -4534,6 +4534,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  let EXTRA={};
  try{EXTRA=JSON.parse(localStorage.getItem('logExtra')||'{}');}catch(e){}
  function storeExtra(){localStorage.setItem('logExtra',JSON.stringify(EXTRA));}
+ // Exposed so the per-session POTA export (a separate, later IIFE) can
+ // actually read park-to-park data -- it already had a defensive
+ // "typeof EXTRA!=='undefined'" check, written as if EXTRA might be
+ // reachable there, but a bare `let` in this IIFE was never visible
+ // outside it, so that export has been silently dropping every
+ // park-to-park SIG/SIG_INFO field until now. EXTRA is only ever mutated
+ // in place (never reassigned) below, so this reference stays live.
+ window.EXTRA=EXTRA;
 
  // The standalone "My POTA park tag" card used to live here. Removed: it
  // duplicated the park-number field already in "Add a portable location",
@@ -4546,7 +4554,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // --- Log tab: park-to-park field for the OTHER station's park ---
  const more=document.getElementById('more');
  if(more&&!document.getElementById('p2p')){
-  const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
+  const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park(s) — comma-separated for their 2-fer/3-fer (optional)";
   const inp=document.createElement('input');inp.id='p2p';inp.autocapitalize='characters';inp.placeholder='e.g. US-5678';
   // Small "x" button so a mistyped park number can be cleared without
   // selecting and deleting the text by hand.
@@ -4617,7 +4625,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const editform=document.getElementById('editform');
  const eSaveBtn=document.getElementById('e_save');
  if(editform&&eSaveBtn&&!document.getElementById('e_p2p')){
-  const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park (optional)";
+  const lbl=document.createElement('label');lbl.textContent="Park-to-park: other station's POTA park(s) — comma-separated for their 2-fer/3-fer (optional)";
   const inp=document.createElement('input');inp.id='e_p2p';inp.autocapitalize='characters';
   editform.insertBefore(lbl,eSaveBtn);
   editform.insertBefore(inp,eSaveBtn);
@@ -5350,7 +5358,25 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const count=j-i;
    const meta=SESMETA[key];
    const dt=esc((q&&q.date)||'')+' '+esc((q&&q.time||'').slice(0,5))+'Z';
-   const label=key===0?'Earlier':((meta&&meta.name)?esc(meta.name)+' \u00b7 '+dt:dt);
+   // POTA/SOTA up front marks this at a glance as a park or summit
+   // session, ahead of any name the operator gave it. A general session
+   // (or one with no reference) gets no prefix at all. meta.park can be a
+   // comma-separated list for a "two-fer"/"three-fer" spot -- the header
+   // stays short by showing just the first reference plus a count of the
+   // rest; tapping the header opens the popup, where the full list is
+   // visible and editable.
+   let refPrefix='';
+   if(meta&&meta.park){
+    const parks=String(meta.park).split(',').map(s=>s.trim()).filter(Boolean);
+    if(parks.length){
+     const refTxt=esc(parks[0])+(parks.length>1?' +'+(parks.length-1):'');
+     if(meta.type==='summit')refPrefix='SOTA '+refTxt+' \u00b7 ';
+     else if(meta.type==='park')refPrefix='POTA '+refTxt+' \u00b7 ';
+    }
+   }
+   const label=key===0?'Earlier':(
+    refPrefix+((meta&&meta.name)?esc(meta.name)+' \u00b7 '+dt:dt)
+   );
    // A thin blank spacer row ahead of every header but the very first
    // (which already sits right under the table's own column headings
    // and needs no extra gap) -- this is what separates one session's
@@ -5402,9 +5428,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    '<input id=sesNameInp style="flex:1;box-sizing:border-box">'+
    '<button id=sesNameSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
   '</div>'+
-  '<label style="font-size:13px;margin-top:4px">POTA park reference (optional)</label>'+
+  '<label style="font-size:13px;margin-top:4px">POTA park reference(s) (optional \u2014 comma-separated for a 2-fer/3-fer)</label>'+
   '<div style="display:flex;gap:6px">'+
-   '<input id=sesParkInp autocapitalize=characters placeholder="e.g. US-1234" style="flex:1;box-sizing:border-box">'+
+   '<input id=sesParkInp autocapitalize=characters placeholder="e.g. US-1234 or US-1234, US-5678" style="flex:1;box-sizing:border-box">'+
    '<button id=sesParkSave type=button style="width:auto;margin:0;padding:8px 14px">Save</button>'+
    '<button id=sesParkClr type=button style="width:auto;margin:0;padding:8px 10px;background:#eee;color:#555;border:1px solid #ccc">\u00d7 Clear</button>'+
   '</div>'+
@@ -5470,13 +5496,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  };
  panel.querySelector('#sesParkSave').onclick=()=>{
   if(sesOpenKey==null)return;
-  const v=panel.querySelector('#sesParkInp').value.trim().toUpperCase();
-  if(v&&!/^[A-Z]{1,3}-\d{3,6}$/.test(v)){sesSay('That doesn\u2019t look like a park reference, e.g. US-1234.');return;}
+  // Comma-separated multiple parks, for a "two-fer"/"three-fer" spot that
+  // sits inside more than one park boundary at once -- each part must
+  // still look like a real park reference.
+  const raw=panel.querySelector('#sesParkInp').value.trim().toUpperCase();
+  const parts=raw?raw.split(',').map(s=>s.trim()).filter(Boolean):[];
+  if(parts.some(p=>!/^[A-Z]{1,3}-\d{3,6}$/.test(p))){sesSay('That doesn\u2019t look like a park reference, e.g. US-1234 (or US-1234, US-5678 for a multi-park spot).');return;}
+  const v=parts.join(',');
   SESMETA[sesOpenKey]=SESMETA[sesOpenKey]||{};
   if(v)SESMETA[sesOpenKey].park=v;else delete SESMETA[sesOpenKey].park;
   saveSesMeta();
   panel.querySelector('#sesPotaBtn').style.display=v?'block':'none';
   sesSay(v?'Park saved. POTA export is now available for this session.':'Park cleared.',1);
+  render();
  };
  panel.querySelector('#sesParkClr').onclick=()=>{
   if(sesOpenKey==null)return;
@@ -5503,24 +5535,48 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   sesSay('Started saving an ADIF file for '+list.length+' contact'+(list.length===1?'':'s')+' \u2014 check your Downloads to confirm it actually saved.',1);
  };
 
+ // Multi-park aware: meta.park can be a comma-separated list -- a single
+ // physical spot can sit inside 2 or 3 park boundaries at once (a
+ // "two-fer"/"three-fer"), and POTA requires its own separate file per
+ // activator park, each listing every contact. A contact's own EXTRA
+ // otherPark can likewise be a comma-separated list, when the other
+ // station is also in a multi-park spot -- POTA wants one <eor> record
+ // per their park reference too, so a two-fer worked from a three-fer
+ // produces up to 6 records total (3 of my files x 2 of their parks),
+ // exactly as POTA's own park-to-park examples show.
  panel.querySelector('#sesPotaBtn').onclick=()=>{
   if(sesOpenKey==null)return;
   const meta=SESMETA[sesOpenKey]||{};
   if(!meta.park){sesSay('Set a park reference first.');return;}
   const list=sesContacts(sesOpenKey);
   if(!list.length){sesSay('Nothing logged in this session.');return;}
-  let o='LoTW Logger POTA export<eoh>\n';
-  for(const q of list){
-   const L=LOCATIONS[q.loc]||{};
-   const extra=(typeof EXTRA!=='undefined'&&EXTRA[q.id])||{};
-   o+=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+fld('MY_SIG','POTA')+fld('MY_SIG_INFO',meta.park)+(extra.otherPark?(fld('SIG','POTA')+fld('SIG_INFO',extra.otherPark)):'')+'<eor>\n';
+  const myParks=String(meta.park).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  if(!myParks.length){sesSay('Set a park reference first.');return;}
+  function oneFile(myRef){
+   let o='LoTW Logger POTA export<eoh>\n';
+   for(const q of list){
+    const L=LOCATIONS[q.loc]||{};
+    // EXTRA (park-to-park's otherPark data) lives in a different IIFE --
+    // window.EXTRA is the live, correctly-reachable reference (the bare
+    // "EXTRA" name below would silently resolve to nothing here).
+    const extra=(window.EXTRA&&window.EXTRA[q.id])||{};
+    const theirParks=extra.otherPark?String(extra.otherPark).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean):[];
+    const base=fld('CALL',q.call)+fld('QSO_DATE',q.date.split('-').join(''))+fld('TIME_ON',q.time.split(':').join(''))+fld('BAND',q.band)+fld('FREQ',q.freq)+fld('MODE',q.mode)+fld('RST_SENT',q.rsts)+fld('RST_RCVD',q.rstr)+fld('NAME',q.name)+fld('QTH',q.qth)+fld('STATE',q.state)+fld('CNTY',q.county)+fld('GRIDSQUARE',q.grid)+fld('COUNTRY',q.dxcc)+fld('TX_PWR',q.pwr)+fld('COMMENT',q.notes)+fld('STATION_CALLSIGN',L.call)+fld('MY_GRIDSQUARE',L.grid)+fld('MY_STATE',L.state)+fld('QSL_SENT',q.sent?'Y':'N')+fld('QSL_RCVD',q.rcvd?'Y':'N')+fld('MY_SIG','POTA')+fld('MY_SIG_INFO',myRef);
+    if(!theirParks.length){o+=base+'<eor>\n';}
+    else{for(const tp of theirParks){o+=base+fld('SIG','POTA')+fld('SIG_INFO',tp)+'<eor>\n';}}
+   }
+   return o;
   }
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));
-  a.download='pota-session-'+sesOpenKey+'.adi';
-  a.click();
+  myParks.forEach((ref,i)=>{
+   setTimeout(()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([oneFile(ref)],{type:'text/plain'}));
+    a.download='pota-session-'+sesOpenKey+(myParks.length>1?'-'+ref:'')+'.adi';
+    a.click();
+   },i*200); // staggered so the browser doesn't treat near-simultaneous downloads as a popup flood
+  });
   meta.pota=true;SESMETA[sesOpenKey]=meta;saveSesMeta();
-  sesSay('Started saving a POTA file for '+list.length+' contact'+(list.length===1?'':'s')+' \u2014 check your Downloads to confirm it actually saved.',1);
+  sesSay('Started saving '+myParks.length+' POTA file'+(myParks.length===1?'':'s, one per park')+' for '+list.length+' contact'+(list.length===1?'':'s')+(myParks.length>1?' \u2014 your browser may ask permission for multiple downloads \u2014':' \u2014')+' check your Downloads to confirm.',1);
  };
 
  panel.querySelector('#sesSignBtn').onclick=async()=>{
@@ -5686,7 +5742,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
    +'display:flex;flex-direction:column;overflow:auto';
   const title=type==='summit'?'Set up your summit':'Set up your park';
-  const refLabel=type==='summit'?'Summit reference (optional)':'Park reference';
+  const refLabel=type==='summit'?'Summit reference (optional)':'Park reference(s) \u2014 comma-separated for a 2-fer/3-fer';
   overlay.innerHTML=
    '<header style="display:flex;align-items:center;justify-content:space-between;flex:none">'+
     '<b>LoTW Logger</b>'+
@@ -5696,7 +5752,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    '</header>'+
    '<div style="padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">'+
    '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b">'+title+'</div>'+
-   '<label>'+refLabel+'</label><input id=actPark autocapitalize=characters autocorrect=off placeholder="e.g. US-1234" style="font-size:17px;padding:8px">'+
+   '<label>'+refLabel+'</label><input id=actPark autocapitalize=characters autocorrect=off placeholder="e.g. US-1234 or US-1234, US-5678" style="font-size:17px;padding:8px">'+
    (type==='park'?'<button id=actGeo type=button>Use my location</button><div id=actGeoList style="margin-top:4px"></div>':'')+
    '<div style="border-top:1px solid #ddd;margin:6px 0"></div>'+
    '<div class=row style="display:flex;gap:10px">'+
@@ -5785,13 +5841,21 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      }catch(e){geoList.textContent='Could not look up nearby parks (no network, or the POTA site is unreachable).';return;}
      if(!top.length){geoList.textContent='No POTA parks found within about 35 miles.';return;}
      geoList.innerHTML='';
-     const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap one to use it):';hdr.style.fontWeight='bold';hdr.style.margin='4px 0';
+     const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap to add \u2014 tap more than one for a 2-fer/3-fer spot):';hdr.style.fontWeight='bold';hdr.style.margin='4px 0';
      geoList.appendChild(hdr);
      top.forEach(pk=>{
       const row=document.createElement('button');row.type='button';
       row.style.cssText='display:block;width:100%;text-align:left;padding:8px;margin:3px 0;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
       row.textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi';
-      row.onclick=()=>{document.getElementById('actPark').value=pk.ref;};
+      // Appends rather than replaces -- the same physical spot can sit in
+      // more than one park boundary, so tapping a second nearby park adds
+      // it to the list instead of overwriting the first.
+      row.onclick=()=>{
+       const f=document.getElementById('actPark');
+       const have=f.value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+       if(have.indexOf(pk.ref.toUpperCase())<0)have.push(pk.ref);
+       f.value=have.join(', ');
+      };
       geoList.appendChild(row);
      });
     },e=>{
@@ -5826,13 +5890,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   if(spotBtn){
    spotBtn.onclick=async()=>{
     const msgEl=document.getElementById('actSpotMsg');
-    const ref=document.getElementById('actPark').value.trim().toUpperCase();
+    // A POTA spot is for one park at a time, even when you've entered
+    // several for a two-fer/three-fer -- spot the first on the list, by
+    // the usual convention. Hunters still get credit for every park once
+    // you export, regardless of which one was spotted.
+    const allRefs=document.getElementById('actPark').value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+    const ref=allRefs[0]||'';
     const mhz=parseFloat(document.getElementById('actFreq').value);
     const mode=modeSel.value;
     if(!/^[A-Z]{1,3}-\d{3,6}$/.test(ref))return say(msgEl,'Enter the park reference, like US-1234.');
     if(!(mhz>0)||!bandOf(mhz))return say(msgEl,'Enter a ham band frequency first.');
     const khz=String(Math.round(mhz*10000)/10);
-    if(!confirm('Send this public POTA spot?\nWA2TMF at '+ref+'\n'+khz+' kHz '+mode))return;
+    const note=allRefs.length>1?'\n(Spots only '+ref+' \u2014 the rest still get credit when you export.)':'';
+    if(!confirm('Send this public POTA spot?\nWA2TMF at '+ref+'\n'+khz+' kHz '+mode+note))return;
     localStorage.setItem('potapark',ref);
     say(msgEl,'Sending...',1);
     try{
