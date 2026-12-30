@@ -5813,19 +5813,55 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  // Exposed as window.showStartScreen so the header's Home button (added
  // in a later script) can bring it back up later, any time, without
  // losing or restarting whatever session is already open.
+ // A light, decorative radio tower behind the start-screen buttons, so
+ // the home screen isn't a plain white page. Built as a tall SVG rather
+ // than a bitmap -- no image file to ship, and it scales cleanly to any
+ // phone height. The lattice/cross-brace geometry is computed in a loop
+ // instead of hand-typed coordinates, so the brace count or tower height
+ // can be tuned in one place without re-deriving every point by hand.
+ function buildTowerSvg(){
+  const vbW=200,vbH=640,apexY=70,baseY=600,topX=100,baseLX=58,baseRX=142;
+  const legs='M'+baseLX+' '+baseY+' L'+topX+' '+apexY+' M'+baseRX+' '+baseY+' L'+topX+' '+apexY;
+  const N=9;let braces='';
+  for(let i=0;i<N;i++){
+   const t0=i/N,t1=(i+1)/N;
+   const y0=baseY-(baseY-apexY)*t0,y1=baseY-(baseY-apexY)*t1;
+   const lx0=baseLX-(baseLX-topX)*t0,rx0=baseRX-(baseRX-topX)*t0;
+   const lx1=baseLX-(baseLX-topX)*t1,rx1=baseRX-(baseRX-topX)*t1;
+   braces+='M'+lx0+' '+y0+' L'+rx1+' '+y1+' M'+rx0+' '+y0+' L'+lx1+' '+y1+' ';
+  }
+  const mastTopY=apexY-55;
+  const mast='M'+topX+' '+apexY+' L'+topX+' '+mastTopY;
+  const waves='M'+topX+' '+mastTopY+' Q'+(topX+32)+' '+(mastTopY-18)+' '+(topX+52)+' '+(mastTopY+12)+' '
+   +'M'+topX+' '+mastTopY+' Q'+(topX+48)+' '+(mastTopY-34)+' '+(topX+78)+' '+(mastTopY+6)+' '
+   +'M'+topX+' '+mastTopY+' Q'+(topX+64)+' '+(mastTopY-50)+' '+(topX+104)+' '+mastTopY;
+  return '<svg viewBox="0 0 '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
+   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;opacity:.12;pointer-events:none">'
+   +'<path d="'+legs+'" stroke="#12355b" stroke-width="5" fill="none" stroke-linecap="round"/>'
+   +'<path d="'+braces+'" stroke="#12355b" stroke-width="3" fill="none" stroke-linecap="round"/>'
+   +'<path d="'+mast+'" stroke="#12355b" stroke-width="5" fill="none" stroke-linecap="round"/>'
+   +'<path d="'+waves+'" stroke="#12355b" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+   +'</svg>';
+ }
  function showStartScreen(){
   if(document.getElementById('startScreen'))return;
   const overlay=document.createElement('div');
   overlay.id='startScreen';
-  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;'
-   +'display:flex;flex-direction:column;align-items:stretch;justify-content:center;'
-   +'gap:14px;padding:24px;box-sizing:border-box';
-  overlay.innerHTML=
+  // overlay itself is now just a plain positioning box (fixed, full-
+  // screen, white, z-index 2000 as before) -- the tower SVG and the
+  // actual title+buttons are two separate absolutely/relatively
+  // positioned layers inside it, so the tower can sit full-bleed behind
+  // everything without fighting the buttons' own flex centering.
+  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#fff;overflow:hidden';
+  overlay.innerHTML=buildTowerSvg()+
+   '<div style="position:relative;z-index:1;height:100%;display:flex;flex-direction:column;'
+   +'align-items:stretch;justify-content:center;gap:14px;padding:24px;box-sizing:border-box">'+
    '<div style="text-align:center;font-size:20px;font-weight:bold;color:#12355b;margin-bottom:10px">WA2TMF Log</div>'+
    '<button id=startPark type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#2e7d32;border:none;border-radius:10px">Activating a Park</button>'+
    '<button id=startSummit type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#e65100;border:none;border-radius:10px">Activating a Summit</button>'+
    '<button id=startGeneral type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#1565c0;border:none;border-radius:10px">General Operating</button>'+
-   '<button id=startContinue type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#12355b;border:none;border-radius:10px">Continue Current Session</button>';
+   '<button id=startContinue type=button style="padding:22px;font-size:19px;font-weight:bold;color:#fff;background:#12355b;border:none;border-radius:10px">Continue Current Session</button>'+
+   '</div>';
   document.body.appendChild(overlay);
 
   const main=document.querySelector('main');
