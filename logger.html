@@ -5291,11 +5291,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
  const newBtn=$('newses');
  if(newBtn){
+  // Opens the same four-choice start screen as the header's Home button,
+  // rather than starting an untyped session directly -- so a session
+  // begun from here still gets tagged park/summit/general like any other,
+  // and there's only one place that actually creates a new session.
   newBtn.onclick=()=>{
-   if(!confirm('Start a new session? Contacts logged from now on go in a new group; nothing already logged is changed or deleted.'))return;
-   CURSES=Date.now();
-   localStorage.setItem('curSession',String(CURSES));
-   render();
+   if(typeof window.showStartScreen==='function')window.showStartScreen();
   };
  }
 
