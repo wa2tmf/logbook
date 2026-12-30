@@ -5953,70 +5953,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    ?(window.SESMETA[window.getCurSession()]||{}):{};
   const overlay=document.createElement('div');
   overlay.id='actSetup';
-  // Same very light blue tint as the home/start screen (Session BL),
-  // for visual consistency between the two full-screen setup overlays.
-  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:#eaf2fb;'
+  // Session BT: after many rounds trying to draw a tree (pine tiers read
+  // as a rocket, an organic blob read as a lollipop/bush, leaf texture
+  // read as disease spots, individual branches read as a bush) and a
+  // mountain, Cliff called it -- drawing nature scenes in code wasn't
+  // working out, so both watermark graphics are gone. In their place,
+  // each setup screen just gets a plain, very light color tint that
+  // matches the activity: pale green for Park, pale orange for Summit
+  // (same families as each activity's own button color, just much
+  // lighter), instead of the shared light-blue tint both screens used
+  // to have. Simple, no drawing, no interference with the content.
+  const bgTint=type==='park'?'#eaf7ec':type==='summit'?'#fdf0e4':'#eaf2fb';
+  overlay.style.cssText='position:fixed;inset:0;z-index:2000;background:'+bgTint+';'
    +'display:flex;flex-direction:column;overflow:auto';
   const title=type==='summit'?'Set Up Your Summit':'Set Up Your Park';
   const refLabel=type==='summit'?'Summit reference (optional)':'Park reference(s) \u2014 comma-separated for a 2-fer/3-fer';
-  // A very light tree outline behind everything, park setup only (a tree
-  // doesn't fit the Summit screen the way it fits a park activation).
-  // Outline-only (stroke, no fill) to match the home screen's tower --
-  // same family of subtle line-art watermark, not a solid graphic. Sized
-  // and positioned as an absolute layer so it sits behind the header and
-  // the content without taking part in the overlay's own flex layout;
-  // header and the content div below get z-index:1 (they're already
-  // flex items of overlay, so that alone is enough to raise them, no
-  // position:relative needed) to stay above it.
-  // Summit gets the same treatment, but a mountain instead of a tree --
-  // colored to match that activity's own button (the Summit button is
-  // orange, #e65100, same way the tree uses the Park button's green),
-  // so each setup screen's watermark ties back to the choice that got
-  // you there. A back peak (further away, outline) plus a front peak
-  // with a small chevron snow-cap reads clearly as "mountain" without
-  // needing much detail.
-  const bgSvg=type==='park'?(
-   // Redrawn again (Session BR) -- the single round canopy from BQ read
-   // as "a lollipop" (a circle on a pole), not a tree. Switched to a
-   // classic pine/fir silhouette instead: three stacked, overlapping
-   // triangular tiers (filled, not just outlined -- a filled shape is
-   // what actually reads as foliage; an outline alone is what made the
-   // circle look like a bare ring) over a short filled trunk. Same
-   // green, same low opacity -- just an unmistakable tree shape now.
-   '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
-   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.15;pointer-events:none">'
-   +'<path d="M88 600 L88 550 L112 550 L112 600 Z" fill="#2e7d32"/>'
-   +'<path d="M30 555 L100 420 L170 555 Z" fill="#2e7d32"/>'
-   +'<path d="M45 460 L100 320 L155 460 Z" fill="#2e7d32"/>'
-   +'<path d="M60 365 L100 230 L140 365 Z" fill="#2e7d32"/>'
-   +'</svg>'
-  ):type==='summit'?(
-   // Widened and the base run further down (Session BQ) per Cliff --
-   // peaks kept at the same height, just a broader, taller-looking
-   // silhouette overall. Two separate <svg> layers now, not one: the
-   // peaks stay very light (opacity .13, as asked), but the snow caps
-   // are their own layer at a higher opacity (.26) -- a CSS opacity on
-   // a parent caps everything inside it at that same ceiling, so as
-   // long as the caps lived inside the peaks' low-opacity svg they
-   // could never be more visible than the peaks themselves, no matter
-   // how bold the path was drawn. Splitting them out is what actually
-   // lets the caps read as a brighter highlight, same as snow does on
-   // a real mountain, without raising the mountain lines themselves.
-   '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
-   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.13;pointer-events:none">'
-   +'<path d="M0 580 L75 280 L160 580" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-   +'<path d="M40 580 L150 220 L200 580" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-   +'</svg>'
-   +'<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
-   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.26;pointer-events:none">'
-   // Sits well inside the front peak's own slope at this height (left
-   // edge ~135, right edge ~157 there), filled rather than just
-   // outlined so it reads as a solid highlight, not another thin line.
-   +'<path d="M150 228 L135 282 L165 282 Z" fill="#fff"/>'
-   +'<path d="M75 288 L62 332 L88 332 Z" fill="#fff"/>'
-   +'</svg>'
-  ):'';
-  overlay.innerHTML=bgSvg+
+  overlay.innerHTML=
    '<header style="display:flex;align-items:center;justify-content:space-between;flex:none;position:relative;z-index:1">'+
     // Was "LoTW Logger" -- a leftover from before the header elsewhere in
     // the app was changed to "WA2TMF LOG". This screen built its own
