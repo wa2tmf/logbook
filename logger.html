@@ -1126,7 +1126,7 @@ $('markok').onclick=()=>{
   // it needs repeating here. window.rowLocCell/rowNoteCell are defined in
   // a script further down (after the country/flag tables); guarded with
   // a typeof check since early page-load renders can't reach them yet.
-  let h='<div class=tw><table><tr><th>Z</th><th>MTR</th><th>Call</th><th>Loc</th><th>RST</th><th></th></tr>';
+  let h='<div class=tw><table><tr><th>UTC</th><th>MTR</th><th>CALL</th><th>LOC</th><th>RST</th><th></th></tr>';
   for(const q of list){
    const locCell=window.rowLocCell?window.rowLocCell(q):esc(q.state||q.dxcc||'');
    const noteCell=window.rowNoteCell?window.rowNoteCell(q):'';
@@ -4653,7 +4653,31 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if(!keepBox.checked)inp.value='';
   };
   keepOuter.appendChild(keepWrap);
-  more.appendChild(lbl);more.appendChild(rowDiv);more.appendChild(keepOuter);
+  // Park-to-park only means anything on a POTA/SOTA session -- a general
+  // session has no "my park" to be two-fer/three-fer with, so the whole
+  // field (label, input, Clear, and the Keep-park checkbox) is wrapped so
+  // it can be hidden there, the same way the per-session popup's park row
+  // is already gated on session type (Session AT).
+  const p2pWrap=document.createElement('div');p2pWrap.id='p2pWrap';
+  p2pWrap.append(lbl,rowDiv,keepOuter);
+  more.appendChild(p2pWrap);
+  function refreshP2PVisibility(){
+   const fn=typeof window.getCurSession==='function'&&window.SESMETA;
+   const meta=fn?(window.SESMETA[window.getCurSession()]||{}):{};
+   const isParkType=meta.type==='park'||meta.type==='summit';
+   p2pWrap.style.display=isParkType?'':'none';
+  }
+  refreshP2PVisibility();
+  // A MutationObserver on the banner text was tried first, but the banner
+  // can legitimately show the SAME text across a type change (same default
+  // location active both before and after), so it isn't a reliable signal.
+  // Wrapping view() instead catches every actual transition into the Log
+  // screen -- starting a park/summit/general session, or continuing one --
+  // regardless of whether the banner's text happens to change.
+  if(typeof view==='function'){
+   const _viewP2P=view;
+   view=function(v){_viewP2P(v);if(v==='log')refreshP2PVisibility();};
+  }
  }
  const saveBtn=document.getElementById('save');
  if(saveBtn){
@@ -5435,8 +5459,17 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      else if(meta.type==='park')refPrefix='POTA '+refTxt+' \u00b7 ';
     }
    }
+   // Which location/callsign a session was worked from used to be visible
+   // only on the Log tab's banner while that session was active -- once
+   // you moved on, the Logbook gave no hint. A short tag (the location
+   // name's first 4 letters, plus the operating callsign if it isn't the
+   // default) up front fixes that without widening the header much.
+   const locName=(q&&q.loc)||'';
+   const opCall=(LOCATIONS[locName]&&LOCATIONS[locName].call)||'';
+   const locTag=locName?esc(locName.slice(0,4).toUpperCase()):'';
+   const locPrefix=locTag?(locTag+(opCall?' ('+esc(opCall)+')':'')+' \u00b7 '):'';
    const label=key===0?'Earlier':(
-    refPrefix+((meta&&meta.name)?esc(meta.name)+' \u00b7 '+dt:dt)
+    locPrefix+refPrefix+((meta&&meta.name)?esc(meta.name)+' \u00b7 '+dt:dt)
    );
    // A thin blank spacer row ahead of every header but the very first
    // (which already sits right under the table's own column headings
@@ -6354,7 +6387,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  window.rowLocCell=function(q){
   const fc=flagCode(q);
   if(!fc.code)return'';
-  return(fc.flag?fc.flag+' ':'')+esc(fc.code);
+  // A bigger flag glyph reads much better at a glance than the row's
+  // normal 13px text, but a font-size bump on the whole cell would also
+  // blow up the code text next to it -- so only the flag span gets the
+  // larger size, keeping the row the same height.
+  const flagHtml=fc.flag?'<span style="font-size:20px;line-height:1;vertical-align:middle">'+fc.flag+'</span> ':'';
+  return flagHtml+esc(fc.code);
  };
  window.rowNoteCell=function(q){
   if(!q.notes)return'';
