@@ -60,7 +60,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-up' class='hide'>
 <div id='upinfo'></div>
 <div id='upmsg'></div>
-<b id='upboxtitle' style="color:#1a5fb4;display:block;margin:10px 0 4px">LoTW Upload</b>
+<b id='upboxtitle' style="color:#1a5fb4;display:block;margin:10px 0 4px">LOTW Upload</b>
 <a class='btn' href='https://lotw.arrl.org/lotw/upload' target='_blank'>Open the LoTW upload page</a>
 <button id='markok'>LoTW accepted them: mark as sent</button>
 </section>
@@ -427,7 +427,7 @@ $('markok').onclick=()=>{
  const old=document.getElementById('lchk');
  if(old&&old.parentElement)old.parentElement.remove();
  const d=document.createElement('div');d.className='card';
- d.innerHTML='<b style="color:#1a5fb4">Import LoTW confirmations</b><input type=file id=lrep><button id=limp><b>Import report</b></button><div id=lmsg2></div>';
+ d.innerHTML='<b style="color:#1a5fb4">Import LOTW confirmations</b><input type=file id=lrep><button id=limp><b>Import report</b></button><div id=lmsg2></div>';
  $('v-up').appendChild(d);
  function recs(text){
   const body=text.split(/<eoh>/i).pop(),out=[];
@@ -2029,7 +2029,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  let up=null,how='';
  for(const el of document.querySelectorAll('[id^=v-]')){
-  if(el.textContent.indexOf('Import LoTW confirmations')>=0){up=el;how='by finding Import LoTW confirmations';break;}
+  if(el.textContent.indexOf('Import LOTW confirmations')>=0){up=el;how='by finding Import LOTW confirmations';break;}
  }
  if(!up)return;
  let moved=[];
@@ -4011,7 +4011,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>. Signs everything logged since last time \u2014 LoTW requires this before crediting you.</li>
 <li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file. This is what gets you into LoTW's system.</li>
 <li>A day or two later, once LoTW shows them accepted, tap <b>LoTW accepted them: mark as sent</b>. Keeps the count accurate.</li>
-<li>When you want to check who's confirmed you back, download your confirmations report from lotw.arrl.org yourself, then under <b>Import LoTW confirmations</b>, choose that file and tap <b>Import report</b>. Confirmed contacts turn yellow in the Logbook.</li>
+<li>When you want to check who's confirmed you back, download your confirmations report from lotw.arrl.org yourself, then under <b>Import LOTW confirmations</b>, choose that file and tap <b>Import report</b>. Confirmed contacts turn yellow in the Logbook.</li>
 <li>Tap <b>Since last backup to Mac</b> or <b>Since last backup to iPhone</b> under Backup. Saves everything since the last tap, and moves the marker. Do this every time.</li>
 <li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time, and occasionally after. Your complete safety copy.</li>
 </ol>
@@ -4075,7 +4075,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 </div>
 
 <div class="help-box">
-<h3>Import LoTW confirmations</h3>
+<h3>Import LOTW confirmations</h3>
 <p>Marks which contacts LoTW has confirmed, and turns those rows yellow in the Logbook.</p>
 <ol>
 <li>Sign and upload as usual (Sign unsent contacts, then Open the LoTW upload page).</li>
