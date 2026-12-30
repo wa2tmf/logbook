@@ -1742,7 +1742,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const lat=p.coords.latitude,lon=p.coords.longitude;
    $('pg').value=grid(lat,lon);
    let msg='Grid '+$('pg').value+' filled in.';
-   nearbyParks(lat,lon);
+   // Nearest-parks lookup moved to the Set Up Your Park screen, which now
+   // owns everything park-related -- this card is for a location you add
+   // by hand (a friend's house, a club station), not a park, so "Use my
+   // location" here only fills in position.
    try{
     const r=await fetch('https://geo.fcc.gov/api/census/block/find?format=json&latitude='+lat+'&longitude='+lon,{cache:'no-store'});
     const d=await r.json();
@@ -5716,10 +5719,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   };
   document.getElementById('startGeneral').onclick=()=>{
    if(typeof window.startNewSession==='function')window.startNewSession('general');
+   // Just Operating -- no park/summit active, so the dropdown should show
+   // only the two home locations again, not whatever was left over.
+   if(typeof window.setActiveParkOption==='function')window.setActiveParkOption(null);
    dismiss();
    if(typeof window.__refreshAdjustLink==='function')window.__refreshAdjustLink();
   };
   document.getElementById('startContinue').onclick=()=>{
+   if(typeof window.__restoreActiveParkOption==='function')window.__restoreActiveParkOption();
    dismiss();
    if(typeof window.__refreshAdjustLink==='function')window.__refreshAdjustLink();
   };
@@ -5848,8 +5855,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap to add \u2014 tap more than one for a 2-fer/3-fer spot):';hdr.style.fontWeight='bold';hdr.style.margin='4px 0';
      geoList.appendChild(hdr);
      top.forEach(pk=>{
+      const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:4px;margin:3px 0';
       const row=document.createElement('button');row.type='button';
-      row.style.cssText='display:block;width:100%;text-align:left;padding:8px;margin:3px 0;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
+      row.style.cssText='flex:1;min-width:0;text-align:left;padding:8px;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
       row.textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi';
       // Appends rather than replaces -- the same physical spot can sit in
       // more than one park boundary, so tapping a second nearby park adds
@@ -5860,7 +5868,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
        if(have.indexOf(pk.ref.toUpperCase())<0)have.push(pk.ref);
        f.value=have.join(', ');
       };
-      geoList.appendChild(row);
+      // Same Directions link Settings' own nearest-parks list has always
+      // had -- opens turn-by-turn to the park in the phone's map app.
+      const dir=document.createElement('a');
+      dir.textContent='Directions';
+      dir.target='_blank';dir.rel='noopener';
+      dir.href='https://maps.apple.com/?daddr='+pk.lat+','+pk.lon;
+      dir.style.cssText='flex:0 0 auto;display:flex;align-items:center;padding:8px;border:1px solid #1a5fb4;border-radius:4px;background:#eef4fc;color:#1a5fb4;text-decoration:none;font:inherit;font-size:0.9em';
+      wrap.append(row,dir);
+      geoList.appendChild(wrap);
      });
     },e=>{
      geoList.textContent=e.code===1?'Location permission was refused.':'Could not get your position. Try again outdoors.';
@@ -5874,6 +5890,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // -- filled in with grid/state/county from "Use my location" when it
   // was used. Idempotent: calling this again with the same reference
   // (editMode, or picking the same park twice) does nothing.
+  // Kept out of CUSTOM/"Add a portable location" on purpose: its data is
+  // saved forever (via window.ensureParkLocation, so old contacts keep
+  // their correct county/grid/state in every future export), but it never
+  // becomes a permanent, browsable entry in the Station location dropdown
+  // -- only the one currently-active park/summit ever shows there
+  // (window.setActiveParkOption, exported near the end of the file).
   async function ensureLocationFor(ref){
    if(!ref)return null;
    if(LOCATIONS[ref])return ref;
@@ -5885,7 +5907,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    }
    const L={call:'WA2TMF',grid:grid,state:state,county:county,cq:'5',itu:'8',dxcc:'291'};
    if(type==='park')L.park=ref;
-   if(typeof window.saveCustomLocation==='function')window.saveCustomLocation(ref,L);
+   if(typeof window.ensureParkLocation==='function')window.ensureParkLocation(ref,L);
+   else LOCATIONS[ref]=L;
    return ref;
   }
 
@@ -5924,6 +5947,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    let locName=null;
    if(ref)locName=await ensureLocationFor(ref);
    const loc=document.getElementById('loc');
+   if(locName&&typeof window.setActiveParkOption==='function')window.setActiveParkOption(locName);
    if(locName&&loc&&loc.value!==locName){
     loc.value=locName;
     loc.dispatchEvent(new Event('change',{bubbles:true}));
@@ -6044,5 +6068,106 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const sprf=document.getElementById('sprf');
  const card=sprf&&sprf.closest('.card');
  if(card)card.style.display='none';
+})();
+</script>
+<script>
+(function(){
+ // Park/summit activations were growing the Station location dropdown
+ // forever -- one entry per park ever visited, never cleaned up. Per
+ // Cliff: the dropdown should only ever show Bonita Springs, Robbinsville,
+ // and whichever park/summit is active right now -- never an accumulating
+ // history. But each park's location data (county/grid/state) still has
+ // to be kept forever in the background, since every export (LoTW, POTA)
+ // for an OLD contact reads it fresh from LOCATIONS[q.loc] at export time
+ // -- losing it would quietly blank those fields on old contacts.
+ // So: park locations live in their own PARKLOCS list (never mixed into
+ // CUSTOM/"Add a portable location", which stays only for locations Cliff
+ // adds by hand in Settings -- those still behave exactly as before), and
+ // are merged into LOCATIONS in memory so every existing lookup (banner,
+ // every export, editing an old contact) keeps working unchanged. Only
+ // the single currently-active park/summit ever becomes a visible,
+ // pickable <option> in the Station location dropdowns.
+ let PARKLOCS={};
+ try{PARKLOCS=JSON.parse(localStorage.getItem('parklocs')||'{}');}catch(e){}
+ for(const n in PARKLOCS)LOCATIONS[n]=PARKLOCS[n];
+
+ function ensureParkLocation(ref,L){
+  if(PARKLOCS[ref]){LOCATIONS[ref]=PARKLOCS[ref];return ref;}
+  PARKLOCS[ref]=L;LOCATIONS[ref]=L;
+  localStorage.setItem('parklocs',JSON.stringify(PARKLOCS));
+  return ref;
+ }
+
+ // Keeps at most one park/summit <option> in each dropdown -- the one
+ // currently active, if any. Pass null/'' to just clear it (Just
+ // Operating, or switching to a session with no park/summit).
+ function setActiveParkOption(ref){
+  for(const id of ['loc','e_loc']){
+   const sel=document.getElementById(id);if(!sel)continue;
+   for(const o of Array.from(sel.querySelectorAll('option[data-park-opt]'))){
+    if(!ref||o.textContent!==ref)o.remove();
+   }
+   if(ref&&!Array.from(sel.options).some(o=>o.textContent===ref)){
+    const o=document.createElement('option');o.textContent=ref;o.dataset.parkOpt='1';
+    sel.appendChild(o);
+   }
+  }
+ }
+ window.ensureParkLocation=ensureParkLocation;
+ window.setActiveParkOption=setActiveParkOption;
+
+ // Restores the active option from the current session's saved metadata --
+ // used right after a page reload (before the user even taps Continue
+ // Current Session) and by that button's own handler.
+ function restoreActiveFromSession(){
+  if(typeof window.getCurSession!=='function'||!window.SESMETA)return;
+  const meta=window.SESMETA[window.getCurSession()]||{};
+  if((meta.type==='park'||meta.type==='summit')&&meta.locName){
+   setActiveParkOption(meta.locName);
+   const loc=document.getElementById('loc');
+   if(loc&&loc.value!==meta.locName){
+    loc.value=meta.locName;
+    loc.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  }else{
+   setActiveParkOption(null);
+  }
+ }
+ restoreActiveFromSession();
+ window.__restoreActiveParkOption=restoreActiveFromSession;
+
+ // A contact logged at a park that's no longer the active session's park
+ // has no matching <option> in the Edit screen's dropdown by default --
+ // add one on demand so editing an old park contact shows (and keeps) its
+ // correct location instead of silently falling back to the wrong one.
+ const origOpenEdit=window.openEdit;
+ if(typeof origOpenEdit==='function'){
+  window.openEdit=function(id){
+   const q=LOG.find(o=>String(o.id)===String(id));
+   if(q&&q.loc){
+    const sel=document.getElementById('e_loc');
+    if(sel&&LOCATIONS[q.loc]&&!Array.from(sel.options).some(o=>o.textContent===q.loc)){
+     const o=document.createElement('option');o.textContent=q.loc;o.dataset.parkOpt='1';
+     sel.appendChild(o);
+    }
+   }
+   return origOpenEdit(id);
+  };
+ }
+})();
+</script>
+<script>
+(function(){
+ // "Add a portable location" is now purely for a location that isn't a
+ // park -- a friend's house, a club station -- since parks get their own
+ // Set Up Your Park screen. Its "POTA park number for this new location"
+ // field is now redundant (and was never a required field). Hiding rather
+ // than removing: the Save-location handler still reads it harmlessly
+ // (an empty field just means no park number, same as leaving it blank
+ // always did), and other code still refers to #ulc_newpark by id.
+ const lbl=document.getElementById('ulc_newpark')&&document.getElementById('ulc_newpark').previousElementSibling;
+ const inp=document.getElementById('ulc_newpark');
+ if(lbl&&lbl.tagName==='LABEL')lbl.style.display='none';
+ if(inp)inp.style.display='none';
 })();
 </script>
