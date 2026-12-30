@@ -60,7 +60,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <section id='v-up' class='hide'>
 <div id='upinfo'></div>
 <div id='upmsg'></div>
-<b id='upboxtitle' style="color:#1a5fb4;display:block;margin:10px 0 4px">LoTW upload</b>
+<b id='upboxtitle' style="color:#1a5fb4;display:block;margin:10px 0 4px">LoTW Upload</b>
 <a class='btn' href='https://lotw.arrl.org/lotw/upload' target='_blank'>Open the LoTW upload page</a>
 <button id='markok'>LoTW accepted them: mark as sent</button>
 </section>
@@ -1295,7 +1295,7 @@ function bkCustomName(){
   return o;
  }
  const box=document.createElement('div');box.id='bk4';
- box.innerHTML='<b style="color:#1a5fb4;grid-column:1/3">Backup</b><input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>Since last backup to Mac</button><button id=bs2>Since last backup to iPhone</button><div id=bkmsg class=nb></div>';
+ box.innerHTML='<input id=bkname placeholder="Optional file name (leave blank for automatic)"><button id=bf1>Full backup to Mac</button><button id=bf2>Full backup to iPhone Files</button><button id=bs1>Since last backup to Mac</button><button id=bs2>Since last backup to iPhone</button><div id=bkmsg class=nb></div>';
  $('export').after(box);
  function get(kind){return kind==='full'?LOG.slice():LOG.filter(q=>q.id>START);}
  function fname(kind){const c=bkCustomName();return(c?c:'logbook-'+kind)+'-'+bkStamp()+'.adi';}
