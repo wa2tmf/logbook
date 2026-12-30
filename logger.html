@@ -5976,19 +5976,41 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // with a small chevron snow-cap reads clearly as "mountain" without
   // needing much detail.
   const bgSvg=type==='park'?(
+   // Redrawn (Session BQ) after Cliff said the three overlapping thin
+   // circles didn't read as a tree -- one solid round canopy over a
+   // trunk is the plain, unmistakable tree shape, same idea as the
+   // mountain's two clean peaks. Opacity nudged up slightly (.13->.15)
+   // since a single clear shape needs less darkness to read than three
+   // overlapping faint ones did, while staying "very light" as asked.
    '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
-   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.13;pointer-events:none">'
-   +'<path d="M86 600 L93 380 M114 600 L107 380" stroke="#2e7d32" stroke-width="5" fill="none" stroke-linecap="round"/>'
-   +'<circle cx="100" cy="260" r="90" stroke="#2e7d32" stroke-width="5" fill="none"/>'
-   +'<circle cx="55" cy="300" r="60" stroke="#2e7d32" stroke-width="5" fill="none"/>'
-   +'<circle cx="145" cy="300" r="60" stroke="#2e7d32" stroke-width="5" fill="none"/>'
+   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.15;pointer-events:none">'
+   +'<path d="M88 600 L95 400 M112 600 L105 400" stroke="#2e7d32" stroke-width="6" fill="none" stroke-linecap="round"/>'
+   +'<circle cx="100" cy="270" r="130" stroke="#2e7d32" stroke-width="6" fill="none"/>'
    +'</svg>'
   ):type==='summit'?(
+   // Widened and the base run further down (Session BQ) per Cliff --
+   // peaks kept at the same height, just a broader, taller-looking
+   // silhouette overall. Two separate <svg> layers now, not one: the
+   // peaks stay very light (opacity .13, as asked), but the snow caps
+   // are their own layer at a higher opacity (.26) -- a CSS opacity on
+   // a parent caps everything inside it at that same ceiling, so as
+   // long as the caps lived inside the peaks' low-opacity svg they
+   // could never be more visible than the peaks themselves, no matter
+   // how bold the path was drawn. Splitting them out is what actually
+   // lets the caps read as a brighter highlight, same as snow does on
+   // a real mountain, without raising the mountain lines themselves.
    '<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
    +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.13;pointer-events:none">'
-   +'<path d="M20 520 L75 280 L130 520" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-   +'<path d="M85 520 L150 220 L200 520" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-   +'<path d="M128 290 L150 260 L172 290" stroke="#e65100" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'<path d="M0 580 L75 280 L160 580" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'<path d="M40 580 L150 220 L200 580" stroke="#e65100" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+   +'</svg>'
+   +'<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" '
+   +'style="position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;z-index:0;opacity:.26;pointer-events:none">'
+   // Sits well inside the front peak's own slope at this height (left
+   // edge ~135, right edge ~157 there), filled rather than just
+   // outlined so it reads as a solid highlight, not another thin line.
+   +'<path d="M150 228 L135 282 L165 282 Z" fill="#fff"/>'
+   +'<path d="M75 288 L62 332 L88 332 Z" fill="#fff"/>'
    +'</svg>'
   ):'';
   overlay.innerHTML=bgSvg+
