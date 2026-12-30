@@ -4851,15 +4851,15 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      }catch(e){/* no network, or the park wasn't found -- leave the boxes for the user to fill by hand */}
     },700);
    }
-   if(pnField){
-    inp.addEventListener('input',()=>{inp.dataset.auto='';maybeLookupPark();});
-    pnField.addEventListener('input',()=>{
-     if(inp.value.trim() && inp.dataset.auto!=='1')return;
-     const v=pnField.value.trim().toUpperCase();
-     if(/^[A-Z]{1,3}-\d{3,6}$/.test(v)){inp.value=v;inp.dataset.auto='1';maybeLookupPark();}
-     else if(inp.dataset.auto==='1'){inp.value='';}
-    });
-   }
+   inp.addEventListener('input',()=>{inp.dataset.auto='';maybeLookupPark();});
+   // Used to also mirror the Name field into this park-number box live,
+   // so naming a manual location "US-1256" auto-filled it as a park --
+   // but this card is deliberately for a location you add by hand now (a
+   // friend's house, a club station), not a park, and that auto-mirroring
+   // meant naming a plain location something that merely looked like a
+   // park reference would silently overwrite its grid/state/county with
+   // a real park's data. Dropped: the box stays blank unless typed into
+   // directly, same as everywhere else this box is already hidden.
   }
   // Move Save + message + delete + export/import into the same box as the
   // fields, so there's only one visual box for this whole section.
@@ -5698,7 +5698,18 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   let msg='Delete this session\u2019s '+list.length+' contact'+(list.length===1?'':'s')+'? This can\u2019t be undone.';
   if(warnings.length)msg='Heads up: '+warnings.join(', and ')+'.\n\n'+msg;
   if(!confirm(msg))return;
+  const deletedIds=list.map(q=>q.id);
   for(let idx=LOG.length-1;idx>=0;idx--){if((LOG[idx].ses||0)===key)LOG.splice(idx,1);}
+  // A deleted session's contacts are gone from LOG, so their park-to-park
+  // data (EXTRA) and any signed-but-not-yet-marked-sent flag (SIGNED) have
+  // nothing left to point at -- clean those up too instead of leaving them
+  // as inert leftover entries in localStorage forever.
+  let extraChanged=false;
+  for(const id of deletedIds){
+   if(window.EXTRA&&Object.prototype.hasOwnProperty.call(window.EXTRA,id)){delete window.EXTRA[id];extraChanged=true;}
+   if(typeof SIGNED!=='undefined')SIGNED.delete(id);
+  }
+  if(extraChanged){try{localStorage.setItem('logExtra',JSON.stringify(window.EXTRA));}catch(e){}}
   delete SESMETA[key];saveSesMeta();
   persist();
   closeSesPanel();
