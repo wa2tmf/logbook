@@ -6718,7 +6718,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   btn.style.cssText='width:auto;display:inline-block;margin:4px 4px 4px 0;padding:9px 14px';
   const label=document.createElement('span');
   label.textContent='No file chosen';
-  label.style.cssText='font-weight:700;color:#111;font-size:18px';
+  label.style.cssText='font-weight:700;color:#111;font-size:18px;margin-left:10px;display:inline-block';
   btn.onclick=()=>input.click();
   input.addEventListener('change',()=>{
    label.textContent=input.files&&input.files.length?input.files[0].name:'No file chosen';
@@ -6729,5 +6729,69 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
  makeCustom(document.getElementById('lrep'));
  makeCustom(document.getElementById('impf'));
+})();
+</script>
+<script>
+// Session CB: Settings tab gets the same box/button/text treatment as
+// Log and Sync -- an outer frame, each section (Certificates, QRZ,
+// Add a portable location, and any .card like Spot myself on POTA) in
+// its own bordered card, buttons with a visible border and shadow so
+// they read as tappable, and bold black field text. "Clear entire
+// logbook" (#clearlog) keeps its own red warning background/text --
+// only border/radius/shadow apply to it, same as Log's #save and
+// Sync's red Clear buttons were left alone before. Previewed and
+// approved before shipping.
+(function(){
+ const st=document.createElement('style');
+ st.textContent=
+  '#v-set-wrap{background:transparent;border:1px solid #c7d3e0;border-radius:10px;padding:14px;margin:10px 0}'+
+  '#v-set .card,#v-set [data-certboxed],#v-set [data-qrzboxed],#v-set [data-ulc-merged]{background:#f5f8fb!important;border:2px solid #8aa0b8!important;border-radius:10px!important}'+
+  '#v-set input,#v-set select,#v-set textarea{border:1.5px solid #8aa0b8!important;border-radius:6px!important;background:#fff!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.05);font-weight:700!important;color:#111!important;font-size:18px!important}'+
+  '#v-set button{border:1px solid #8aa0b8!important;border-radius:6px!important;box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}'+
+  '#v-set button:not(#clearlog){background:#eaf0f7!important;color:#12355b}';
+ document.head.appendChild(st);
+ const sec=document.getElementById('v-set');
+ if(sec&&!document.getElementById('v-set-wrap')){
+  const wrap=document.createElement('div');
+  wrap.id='v-set-wrap';
+  let n=sec.firstChild;
+  while(n){const next=n.nextSibling;wrap.appendChild(n);n=next;}
+  sec.appendChild(wrap);
+ }
+})();
+</script>
+<script>
+// Session CC: Spots tab gets the same box/button treatment as Log,
+// Sync, and Settings. One outer frame wraps Band plan (which keeps
+// its own existing navy collapsible box, untouched, per Cliff's own
+// request), Open Reverse Beacon Network, Open PSK Reporter, the
+// band/mode/POTA-and-SOTA dropdowns, and Refresh spots. The frame
+// stops right after #sref -- the status message, the spots table
+// itself, and the whole DX cluster section below all stay outside it,
+// exactly as Cliff described ("leaving the spots"). Verified the same
+// border color/thickness as the Sync and Settings frames before
+// shipping.
+(function(){
+ const st=document.createElement('style');
+ st.textContent=
+  '#v-spots-wrap{background:transparent;border:1px solid #c7d3e0;border-radius:10px;padding:14px;margin:10px 0}'+
+  '#v-spots-wrap select{border:1.5px solid #8aa0b8!important;border-radius:6px!important;background:#fff!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.05);font-weight:700!important;color:#111!important;font-size:18px!important}'+
+  '#v-spots-wrap button,#v-spots-wrap a.btn{border:1px solid #8aa0b8!important;border-radius:6px!important;background:#eaf0f7!important;color:#12355b!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.15);text-decoration:none!important;display:block!important;text-align:center!important}';
+ document.head.appendChild(st);
+ const sec=document.getElementById('v-spots');
+ const sref=document.getElementById('sref');
+ if(sec&&sref&&!document.getElementById('v-spots-wrap')){
+  const wrap=document.createElement('div');
+  wrap.id='v-spots-wrap';
+  let n=sec.firstChild;
+  while(n){
+   const next=n.nextSibling;
+   const isSref=(n.nodeType===1&&(n.id==='sref'||n.querySelector&&n.querySelector('#sref')));
+   wrap.appendChild(n);
+   if(isSref)break;
+   n=next;
+  }
+  sec.insertBefore(wrap,sec.firstChild);
+ }
 })();
 </script>
