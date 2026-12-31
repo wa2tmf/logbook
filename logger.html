@@ -1414,7 +1414,7 @@ function bkCustomName(){
 <script>
 (function(){
  const st=document.createElement('style');
- st.textContent='#bk4{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bk4 button{font-size:15px;padding:8px;margin:0}#bkmsg{grid-column:1/3}#bkname{grid-column:1/3;padding:8px;font-size:15px;box-sizing:border-box}';
+ st.textContent='#bk4{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bk4 button{font-size:16px;padding:8px;margin:0}#bkmsg{grid-column:1/3}#bkname{grid-column:1/3;padding:8px;font-size:15px;box-sizing:border-box}';
  document.head.appendChild(st);
  const n={bf1:'Full to Mac',bf2:'Full to iPhone',bs1:'Session to Mac',bs2:'Session to iPhone'};
  for(const id in n){const b=$(id);if(b)b.textContent=n[id];}
@@ -3630,7 +3630,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const redoBtn=document.createElement('button');
   redoBtn.id='bsredo';
   redoBtn.textContent='Redo last backup';
-  redoBtn.style.cssText='grid-column:1/3;font-size:13px;background:#f3f3f3;color:#555;border:1px solid #ccc;padding:6px;margin-top:4px';
+  redoBtn.style.cssText='grid-column:1/3;margin-top:4px';
   bk4.appendChild(redoBtn);
   redoBtn.onclick=function(){
    const prev=localStorage.getItem('logLastBackupPrev');
