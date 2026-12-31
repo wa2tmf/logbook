@@ -2256,7 +2256,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
   // these here, so only the other scripts ever touch their color, ends the
   // race instead of just hiding it.
-  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear Form','Delete all saved locations','Clear entire logbook'];
+  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear Form','Delete all saved locations','Clear entire logbook','Help'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
    if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
@@ -3629,7 +3629,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  if(bk4&&!document.getElementById('bsredo')){
   const redoBtn=document.createElement('button');
   redoBtn.id='bsredo';
-  redoBtn.textContent='Redo last backup';
+  redoBtn.textContent='Redo Last Backup';
   redoBtn.style.cssText='grid-column:1/3;margin-top:4px';
   bk4.appendChild(redoBtn);
   redoBtn.onclick=function(){
@@ -6816,6 +6816,61 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    const isSref=(n.nodeType===1&&(n.id==='sref'||n.querySelector&&n.querySelector('#sref')));
    wrap.appendChild(n);
    if(isSref)break;
+   n=next;
+  }
+  sec.insertBefore(wrap,sec.firstChild);
+ }
+})();
+</script>
+<script>
+// Audit fix (session CH): Map and Logbook pages never got the outer-frame
+// treatment the other tabs got. Appended here at the TRUE end of the file
+// (not via a "</body>" string match -- the file has a stray, vestigial
+// </body></html> much earlier that isn't the real document end; matching
+// it put a prior attempt before #v-map/#v-spots even existed, so it silently
+// did nothing on the Map page). #v-map and #v-spots are both built dynamically
+// by scripts that run well before this point, so by now they're guaranteed
+// to exist.
+(function(){
+ // Map page: same outer-frame treatment as Sync/Settings/Spots, wrapping
+ // everything (including the map canvas itself, which already has its own
+ // border, same as Log's inner field box nesting inside its outer frame).
+ const st=document.createElement('style');
+ st.textContent=
+  '#v-map-wrap{background:transparent;border:1px solid #c7d3e0;border-radius:10px;padding:14px;margin:10px 0}'+
+  '#v-map-wrap select{border:1.5px solid #8aa0b8!important;border-radius:6px!important;background:#fff!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.05);font-weight:700!important;color:#111!important;font-size:18px!important}'+
+  '#v-map-wrap button{border:1px solid #8aa0b8!important;border-radius:6px!important;background:#eaf0f7!important;color:#12355b!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.15)}';
+ document.head.appendChild(st);
+ const sec=document.getElementById('v-map');
+ if(sec&&!document.getElementById('v-map-wrap')){
+  const wrap=document.createElement('div');
+  wrap.id='v-map-wrap';
+  let n=sec.firstChild;
+  while(n){const next=n.nextSibling;wrap.appendChild(n);n=next;}
+  sec.appendChild(wrap);
+ }
+})();
+(function(){
+ // Logbook page: box only the controls (Start New Session, search box,
+ // match count) -- same principle as Spots, leaving the actual contact
+ // list (#list) outside the frame since it's the scrolling data table.
+ const st=document.createElement('style');
+ st.textContent=
+  '#v-book-wrap{background:transparent;border:1px solid #c7d3e0;border-radius:10px;padding:14px;margin:10px 0}'+
+  '#v-book-wrap input{border:1.5px solid #8aa0b8!important;border-radius:6px!important;background:#fff!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.05);font-weight:700!important;color:#111!important;font-size:18px!important}'+
+  '#v-book-wrap button{border:1px solid #8aa0b8!important;border-radius:6px!important;background:#eaf0f7!important;color:#12355b!important;font-weight:bold!important;box-shadow:0 1px 3px rgba(0,0,0,.15)}';
+ document.head.appendChild(st);
+ const sec=document.getElementById('v-book');
+ const qcount=document.getElementById('qcount');
+ if(sec&&qcount&&!document.getElementById('v-book-wrap')){
+  const wrap=document.createElement('div');
+  wrap.id='v-book-wrap';
+  let n=sec.firstChild;
+  while(n){
+   const next=n.nextSibling;
+   const isQcount=(n.id==='qcount');
+   wrap.appendChild(n);
+   if(isQcount)break;
    n=next;
   }
   sec.insertBefore(wrap,sec.firstChild);
