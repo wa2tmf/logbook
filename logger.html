@@ -4086,46 +4086,95 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const HELP_HTML=`
 <div class="help-sec">
 <h2>Quick start</h2>
-<p><b>What it's for:</b> Routine for almost every session: log the contact, sign it, send it to LoTW, back it up.</p>
-<p><b>How it's done:</b></p>
+<p>Every session starts at the opening screen's four buttons. Pick the one that matches what you're doing.</p>
+<div class="help-box">
+<h3>Activating a park</h3>
+<ol>
+<li>Tap <b>Activating a Park</b>.</li>
+<li>Enter the park reference, or tap <b>Use my location</b> and pick from the 5 nearest parks.</li>
+<li>Enter frequency and mode.</li>
+<li>Optional: add a comment, tap <b>Spot myself on POTA</b>.</li>
+<li>Tap <b>Start Logging</b>.</li>
+</ol>
+<p>Need to change frequency or respot later? Tap <b>Adjust park setup</b>, just above the station location on Log.</p>
+</div>
+<div class="help-box">
+<h3>Activating a summit</h3>
+<ol>
+<li>Tap <b>Activating a Summit</b>.</li>
+<li>Enter the summit reference (optional).</li>
+<li>Enter frequency and mode.</li>
+<li>Tap <b>Start Logging</b>.</li>
+</ol>
+<p><b>Adjust summit setup</b> appears on Log the same way, to change frequency or mode later.</p>
+</div>
+<div class="help-box">
+<h3>General operating</h3>
+<p>Tap <b>General Operating</b>. Fresh session, straight to Log, frequency/band cleared, station location back to your two home locations.</p>
+</div>
+<div class="help-box">
+<h3>Continue current session</h3>
+<p>Tap <b>Continue Current Session</b>. Goes right back to where you left off \u2014 nothing reset.</p>
+</div>
+<div class="help-box">
+<h3>Once you're logging</h3>
+<p>The routine you'll use almost every time, however you started:</p>
 <ol>
 <li>On <b>Log</b>, type the callsign. QRZ fills in the rest.</li>
-<li>Fill in frequency, mode, and signal reports. Tap <b>Log contact</b>.</li>
-<li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>.</li>
-<li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file.</li>
-<li>On <b>Sync</b>, under <b>Backup</b>, pick <b>Full backup</b> and your device, tap <b>Backup</b>. Do this once a session.</li>
-<li>Pick <b>Since last backup</b> and your device, tap <b>Backup</b> again. Marks this point as your new starting line. Do it every time.</li>
+<li>Fill in frequency, mode, signal reports. Tap <b>Log contact</b>.</li>
+<li>Done operating? Go to <b>Logbook</b>, tap the session's own header to open it.</li>
+<li>Tap <b>Sign this session for LoTW</b>. Downloads a signed file for each station location you used.</li>
+<li>Go to <b>Sync</b>, tap <b>Open The LOTW Upload Page</b>. Upload the file(s).</li>
+<li>A day or two later, once LoTW shows them accepted, tap <b>LOTW Accepted Them: Mark As Sent</b> on Sync.</li>
+<li>On <b>Sync</b>, under <b>Backup</b>, pick <b>Full Backup</b> and your device, tap <b>Backup</b>. Do this once a session.</li>
+<li>Pick <b>Since Last Backup</b> and your device, tap <b>Backup</b> again. Marks the end of one session, start of the next. Do it every time.</li>
 </ol>
-<p>That's the daily loop. Sections below cover each tab. Use the search box to jump to one, or tap the magnifying glass. Matches highlight in the text; Prev/Next step through them.</p>
+<p>Signing is per-session, from <b>Logbook</b> \u2014 not a single whole-logbook button on Sync. Each session's popup also has Export, POTA export (park sessions only, once a park reference is set), rename, and delete.</p>
+</div>
+<p>Use the search box to jump to a tab's section, or tap the magnifying glass. Matches highlight in the text; Prev/Next step through them.</p>
 </div>
 
 <div class="help-sec">
-<h2>Start to finish</h2>
-<p>Setup, then a full session, with the reason for each step. New? Start at the top. Know the flow? Quick start above is shorter; each tab's section below is for lookups.</p>
-<div class="help-box">
-<h3>One-time setup</h3>
-<p>Do once, before your first session.</p>
+<h2>Workflow: POTA</h2>
+<p>Start to finish, activating a park.</p>
 <ol>
-<li>In <b>Settings</b>, <b>Certificates</b> and <b>QRZ</b> start folded shut. Tap a heading to open it, tap again to close.</li>
-<li>In <b>Settings</b>, under <b>Certificates</b>, tap <b>Choose File</b>, pick your .p12, tap <b>Unlock certificate</b>. Required before LoTW can receive anything signed in your name.</li>
-<li>In <b>Settings</b>, under <b>QRZ</b>, enter your <b>QRZ username</b> and password. Lets Log auto-fill a station's name, grid, and address.</li>
-<li>In <b>Settings</b>, under <b>Add a portable location</b>, fill in each place you operate from, tap <b>Save location</b>. Makes callsign, grid, and county a dropdown pick instead of retyped.</li>
+<li>Opening screen \u2192 <b>Activating a Park</b>.</li>
+<li>Enter the reference, or <b>Use my location</b> \u2192 pick from the 5 nearest. Comma-separate two or three for a 2-fer/3-fer.</li>
+<li>Frequency, mode, optional comment \u2192 <b>Spot myself on POTA</b> \u2192 <b>Start Logging</b>.</li>
+<li>Log each contact on Log. Other station also activating? Under <b>More</b>, enter their park in <b>Park-to-park: other station's POTA park</b> before logging that contact.</li>
+<li>2\u20134 operators sharing the mic at this park? Turn on <b>Keep park for next contact (multi-op, same park)</b> so the park number doesn't clear between handoffs. Turn it off when done.</li>
+<li>Moving frequency, or need to respot? Tap <b>Adjust park setup</b> above the station location on Log.</li>
+<li>Done for the day \u2192 <b>Logbook</b> \u2192 tap this session's header \u2192 <b>Sign this session for LoTW</b>.</li>
+<li>Sync \u2192 <b>Open The LOTW Upload Page</b> \u2192 upload the signed file(s).</li>
+<li>Same session popup \u2192 <b>Export this session for POTA</b> (only appears once the session has a park reference) \u2192 <b>Open POTA website</b> on Sync \u2192 sign in \u2192 submit.</li>
+<li>A day or two later, once accepted \u2192 <b>LOTW Accepted Them: Mark As Sent</b>.</li>
+<li>Sync \u2192 Backup: <b>Full Backup</b> once a session, then <b>Since Last Backup</b> to mark the end of it.</li>
 </ol>
 </div>
-<div class="help-box">
-<h3>Each operating session</h3>
-<p>Do every time you get on the air.</p>
+
+<div class="help-sec">
+<h2>Workflow: SOTA</h2>
+<p>Start to finish, activating a summit. Same shape as POTA, with one real difference: <b>there's no automatic SOTA upload in this app.</b></p>
 <ol>
-<li>On <b>Log</b>, pick <b>Station location</b>, type the callsign. QRZ fills in the rest.</li>
-<li>Fill in frequency, mode, signal reports. Tap <b>Log contact</b>. Saves immediately.</li>
-<li>Done operating? Go to <b>Sync</b>, tap <b>Sign unsent contacts and save .tq8</b>. Signs everything logged since last time \u2014 LoTW requires this before crediting you.</li>
-<li>Tap <b>Open the LoTW upload page</b>. Upload the .tq8 file. This is what gets you into LoTW's system.</li>
-<li>A day or two later, once LoTW shows them accepted, tap <b>LoTW accepted them: mark as sent</b>. Keeps the count accurate.</li>
-<li>When you want to check who's confirmed you back, download your confirmations report from lotw.arrl.org yourself, then under <b>Import LOTW Confirmations</b>, choose that file and tap <b>Import report</b>. Confirmed contacts turn yellow in the Logbook.</li>
-<li>Tap <b>Since last backup to Mac</b> or <b>Since last backup to iPhone</b> under Backup. Saves everything since the last tap, and moves the marker. Do this every time.</li>
-<li>Tap <b>Full to Mac</b> or <b>Full to iPhone</b> the first time, and occasionally after. Your complete safety copy.</li>
+<li>Opening screen \u2192 <b>Activating a Summit</b>.</li>
+<li>Enter the summit reference (optional) \u2192 frequency, mode \u2192 <b>Start Logging</b>.</li>
+<li>Log each contact on Log the same way as POTA.</li>
+<li>Moving frequency? Tap <b>Adjust summit setup</b> above the station location on Log.</li>
+<li>Done \u2192 Logbook \u2192 session header \u2192 <b>Sign this session for LoTW</b> \u2192 Sync \u2192 <b>Open The LOTW Upload Page</b> \u2192 upload.</li>
+<li>Once accepted \u2192 <b>LOTW Accepted Them: Mark As Sent</b>.</li>
+<li>Back up the same way as any other session.</li>
 </ol>
+<p><b>SOTA credit is separate from LoTW.</b> A summit session's popup doesn't offer POTA export \u2014 there's no real SOTA export anywhere in this app. To claim SOTA activator points, log your activation directly on the SOTA Database (sotadata.org.uk) by hand, using your own logged contacts here as the source. LoTW confirms the contact; the SOTA Database is a separate, manual submission.</p>
 </div>
+
+<div class="help-sec">
+<h2>Workflow: General operating</h2>
+<p>No park, no summit \u2014 just logging.</p>
+<ol>
+<li>Opening screen \u2192 <b>General Operating</b>. Straight to Log, frequency/band cleared, station location back to your two home locations.</li>
+<li>Log contacts as usual.</li>
+<li>Sign, upload, back up \u2014 same as Once you're logging, above.</li>
+</ol>
 </div>
 
 <div class="help-sec">
@@ -4170,75 +4219,61 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
 <div class="help-sec">
 <h2>Sync</h2>
-<p><b>What it's for:</b> Gets contacts to LoTW, confirms credit, handles backup and ADIF import. Main one: Sign unsent contacts.</p>
+<p><b>What it's for:</b> Uploads to LoTW, confirms credit, handles backup and ADIF import. Signing itself happens in <b>Logbook</b>, not here \u2014 tap a session's own header, then <b>Sign this session for LoTW</b>.</p>
 
 <div class="help-box">
-<h3>Sign unsent contacts</h3>
-<p><b>What it's for:</b> Signs everything unsent. Do this each time you finish operating.</p>
-<p><b>How it's done:</b></p>
+<h3>LoTW upload</h3>
 <ol>
-<li>Tap <b>Sign unsent contacts and save .tq8</b>. Signs with your unlocked certificate, saves one file.</li>
-<li>Tap <b>Open the LoTW upload page</b>. Upload the file.</li>
-<li>A day or two later, once accepted, tap <b>LoTW accepted them: mark as sent</b>.</li>
-<li>Signing went wrong? Tap <b>Forget this signing (clear)</b> and redo. Nothing re-logged, just re-signed.</li>
+<li><b>Open The LOTW Upload Page</b> \u2014 opens ARRL's upload page in a new tab.</li>
+<li><b>LOTW Accepted Them: Mark As Sent</b> \u2014 tap after a successful upload.</li>
+<li><b>Forget This Signing (clear)</b> \u2014 undo the "unsent" tracking if something went wrong.</li>
 </ol>
 </div>
 
 <div class="help-box">
-<h3>Import LOTW Confirmations</h3>
+<h3>Import LoTW confirmations</h3>
 <p>Marks which contacts LoTW has confirmed, and turns those rows yellow in the Logbook.</p>
 <ol>
-<li>Sign and upload as usual (Sign unsent contacts, then Open the LoTW upload page).</li>
+<li>Sign and upload as usual (<b>Sign this session for LoTW</b> from Logbook, then <b>Open The LOTW Upload Page</b> here).</li>
 <li>Wait for the other station to upload their side \u2014 hours to weeks.</li>
 <li>Log into <b>lotw.arrl.org</b> \u2192 <b>Your QSOs</b> tab \u2192 pick your callsign \u2192 download the report (<b>lotwreport.adi</b>).</li>
 <li>Here, tap <b>Choose File</b>, pick it, tap <b>Import report</b>.</li>
 <li>Matched contacts (by call, band, date, mode) are marked confirmed and turn yellow in <b>Logbook</b>.</li>
-<li><b>Clear</b> to start over.</li>
 </ol>
 <p>Safe to re-run any time \u2014 only newly-confirmed contacts get marked.</p>
 </div>
 
 <div class="help-box">
 <h3>Backup</h3>
-<p><b>What it's for:</b> Keeps a copy of your log outside the app.</p>
-<p><b>How it's done:</b></p>
 <ol>
-<li>Optional <b>file name</b> box. Blank: automatic name with date and time. Typed name still gets date/time appended.</li>
-<li>Pick a <b>location</b>. <b>All locations</b> backs up everything; one location backs up only its own contacts.</li>
-<li>Pick <b>Full backup</b> or <b>Since last backup</b>, then <b>To Computer</b> or <b>To iPhone</b>. Tap <b>Backup</b>.</li>
-<li><b>Full backup</b>: saves everything, ignores the location filter. Do this the first time, and occasionally after.</li>
-<li><b>Since last backup</b>: saves only what changed since your last backup. <b>All locations</b> also moves that marker; one location doesn't.</li>
-<li>Picked the wrong one? Tap <b>Redo last backup</b> to undo the marker.</li>
-<li>Done: message confirms, like "Backed up 6 contacts."</li>
-<li>Copying to a thumb drive: back up to phone or Mac first, then copy that file. Don't tap <b>Backup</b> twice with <b>Since last backup</b> in one sitting \u2014 nothing new to save.</li>
-<li>Match the cable to your phone: Lightning for iPhone.</li>
-<li>Tap <b>Clear message</b> to dismiss the status note.</li>
+<li>Optional <b>file name</b> box. Blank: automatic name with date and time.</li>
+<li>Pick a <b>location</b>. <b>All Locations</b> backs up everything; one location backs up only its own contacts.</li>
+<li>Pick <b>Full Backup</b> or <b>Since Last Backup</b>, then your device. Tap <b>Backup</b>.</li>
+<li><b>Full Backup</b>: saves everything, ignores the location filter.</li>
+<li><b>Since Last Backup</b>: saves only what changed since your last backup. <b>All Locations</b> also moves that marker; one location doesn't.</li>
+<li>Picked the wrong one? Tap <b>Redo Last Backup</b> to undo the marker.</li>
+<li>Tap <b>Clear Message</b> to dismiss the status note.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>Import ADIF</h3>
-<p><b>What it's for:</b> Brings in contacts from another program.</p>
-<p><b>How it's done:</b></p>
 <ol>
 <li>Tap <b>Choose File</b>, pick the ADIF file.</li>
 <li>Pick a <b>Station location</b> for contacts that don't specify one.</li>
 <li>Check <b>Mark imported contacts as already sent to LoTW</b> if true. Leave unchecked otherwise.</li>
-<li>Tap <b>Import contacts</b>.</li>
-<li>Tap <b>Clear</b> to dismiss the status note.</li>
+<li>Tap <b>Import Contacts</b>.</li>
 </ol>
 </div>
 
 <div class="help-box">
 <h3>POTA export</h3>
-<p><b>What it's for:</b> Builds the file POTA wants, links to their upload page.</p>
-<p><b>How it's done:</b></p>
 <ol>
 <li>Pick the <b>day (UTC)</b>.</li>
 <li>Tap <b>Export POTA log for that day</b>.</li>
 <li>Tap <b>Open POTA website</b>. Sign in and submit yourself \u2014 the app doesn't store your POTA login.</li>
 </ol>
-<p>Mixed day is fine. Only contacts with a park number go in the export. DX contacts stay in your log and regular backup, just not in the POTA file.</p>
+<p>Mixed day is fine. Only contacts with a park number go in the export. DX contacts stay in your log and regular backup, just not in the POTA file. For a park/summit session's own export, use <b>Export this session for POTA</b> in that session's popup (Logbook) instead \u2014 park sessions only, see the SOTA workflow above.</p>
 </div>
 </div>
 
@@ -4278,24 +4313,22 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <ol>
 <li>Fill in name, callsign, grid, state, county. Name box forces capitals: <b>us1903</b> becomes <b>US1903</b>.</li>
 <li>Know the park reference? Type it (like <b>US-1903</b>) into the name or park-number box. App fills grid, state, county on its own.</li>
-<li>Or tap <b>Use my location</b>: fills grid/state/county from GPS, shows the <b>5 nearest POTA parks</b> with distance, city, and a <b>Directions</b> link. Tap a park to fill its reference and location.</li>
+<li>Or tap <b>Use My Location</b>: fills grid/state/county from GPS, shows the <b>5 nearest POTA parks</b> with distance, city, and a <b>Directions</b> link. Tap a park to fill its reference and location.</li>
 <li>After Directions, tap the back arrow top-left to return.</li>
 <li>Tap <b>Save location</b>.</li>
-<li>Mistake? Tap <b>Clear</b> to reset the box and the nearby-parks list.</li>
+<li>Mistake? Tap <b>Clear Form</b> to reset the box and the nearby-parks list.</li>
 </ol>
+<p><b>Call box:</b> a dropdown of your usual callsigns, plus <b>Other</b> for anything else.</p>
+<p><b>Visiting/guest operator:</b> pick <b>Other</b> and enter their callsign. You don't hold their LoTW certificate, so <b>Sign this session for LoTW</b> (Logbook) won't work for their contacts \u2014 it'll say "No unlocked certificate." Instead, export their session as plain ADIF (<b>Export this session (ADIF)</b> in the session popup) and give them the file to sign and upload on their own device.</p>
 </div>
 
 <div class="help-box">
-<h3>Save location (and manage saved ones)</h3>
-<p><b>What it's for:</b> Switch, remove, or move saved locations.</p>
-<p><b>How it's done:</b></p>
+<h3>Delete, export, and import locations</h3>
 <ol>
-<li>Tap <b>Save location</b> to store the form. The Log tab switches to it right away.</li>
-<li>Choose one under <b>Choose a location to delete</b>, then tap <b>Delete location</b> to remove it. Clears any park reference it had in Spot myself on POTA.</li>
-<li>Tap <b>Delete all saved locations</b> to clear them all.</li>
-<li>Tap <b>Export locations</b> to save your list as a file.</li>
-<li>Tap <b>Import locations</b> to bring it back.</li>
-<li>Tap <b>Clear</b> to reset the box.</li>
+<li>Choose one under <b>Choose a location to delete</b>, then tap <b>Delete Location</b> to remove it.</li>
+<li>Tap <b>Delete All Saved Locations</b> to clear them all.</li>
+<li>Tap <b>Export Locations</b> to save your list as a file.</li>
+<li>Tap <b>Import Locations</b> to bring it back.</li>
 </ol>
 <p><b>Deleting a location with logged contacts:</b> removed from Log, Edit, and Import ADIF lists only. Logbook unchanged. Retype the name in Add a portable location to restore it.</p>
 </div>
@@ -4303,21 +4336,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <div class="help-box">
 <h3>Clear entire logbook</h3>
 <p><b>What it's for:</b> Wipes every logged contact in the whole logbook. Doesn't touch saved locations, certificates, or your QRZ login.</p>
-<p><b>How it's done:</b> At the bottom of Settings, tap <b>Clear entire logbook</b>. A box asks <b>"Back up your log before clearing?"</b> with three choices: <b>Back up, then clear</b> (saves a full ADIF backup first \u2014 the safe default), <b>Clear without backup</b>, <b>Cancel</b>. After clearing, a message reads "Logbook cleared." with a \u2715 to dismiss it.</p>
+<p><b>How it's done:</b> At the bottom of Settings, tap <b>Clear Entire Logbook</b>. A box asks <b>"Back up your log before clearing?"</b> with three choices: <b>Back up, then clear</b> (saves a full ADIF backup first \u2014 the safe default), <b>Clear without backup</b>, <b>Cancel</b>. After clearing, a message reads "Logbook cleared." with a \u2715 to dismiss it.</p>
 <p><b>Cannot be undone.</b></p>
-</div>
-
-<div class="help-box">
-<h3>Spot myself on POTA</h3>
-<p><b>What it's for:</b> Posts your activation to the POTA spotting network.</p>
-<p><b>How it's done:</b></p>
-<ol>
-<li>Enter the <b>park reference</b>, like US-1234.</li>
-<li>Add an optional comment.</li>
-<li>Tap <b>Spot me on POTA</b>. Uses the frequency, mode, and location already set on Log \u2014 set those first.</li>
-<li>Tap <b>Clear</b> to reset the box.</li>
-</ol>
-<p><b>Important:</b> the park reference attaches to whichever location is selected on Log at the time, not to the park itself. Select the park's saved location on Log <i>first</i>, then type the reference here. Wrong location selected? Its regular contacts could get swept into the POTA export. Fix it: select that location, come back here, tap <b>Clear</b>.</p>
 </div>
 
 <div class="help-box">
@@ -4410,7 +4430,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 4 \u00b7 December 26, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.2 \u00b7 December 30, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
@@ -5621,12 +5641,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const curLoc=LOCATIONS[$('loc').value];
   const parkVal=meta.park||(curLoc&&curLoc.park)||'';
   panel.querySelector('#sesParkInp').value=parkVal;
-  // Park reference and POTA export only make sense for a park/summit
-  // session -- a general ("Just Operating") session shows neither, since
-  // there's no park to reference or export.
+  // Park reference box makes sense for a park/summit session -- a general
+  // ("Just Operating") session shows neither, since there's no park to
+  // reference or export. POTA export is narrower still: bug fix (version
+  // 1.1) -- this used to show for a summit session too, and its handler
+  // always tagged the file MY_SIG='POTA' regardless, so a SOTA activation
+  // with a reference entered would export a file mislabeled as a POTA
+  // activation. There's no real SOTA export anywhere in this app (SOTA
+  // credit is claimed by hand on the SOTA Database), so the button is now
+  // park-only; a summit session still gets the plain reference box, just
+  // not this button.
   const isParkType=meta.type==='park'||meta.type==='summit';
   panel.querySelector('#sesParkRow').style.display=isParkType?'':'none';
-  panel.querySelector('#sesPotaBtn').style.display=(isParkType&&parkVal)?'block':'none';
+  panel.querySelector('#sesPotaBtn').style.display=(meta.type==='park'&&parkVal)?'block':'none';
   sesSay('');
   backdrop.style.display='block';panel.style.display='flex';
  }
@@ -5635,9 +5662,12 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  panel.querySelector('#sesCloseBtn').onclick=closeSesPanel;
  // Show/hide the POTA button as soon as the box has something in it,
  // even before Save is tapped -- so the suggested park (or anything
- // typed over it) decides the button right away.
+ // typed over it) decides the button right away. Same version-1.1 fix:
+ // gated on the open session's own type, not just whether the box has
+ // text, so a summit session never shows this.
  panel.querySelector('#sesParkInp').addEventListener('input',e=>{
-  panel.querySelector('#sesPotaBtn').style.display=e.target.value.trim()?'block':'none';
+  const openMeta=(sesOpenKey!=null&&SESMETA[sesOpenKey])||{};
+  panel.querySelector('#sesPotaBtn').style.display=(openMeta.type==='park'&&e.target.value.trim())?'block':'none';
  });
 
  panel.querySelector('#sesNameSave').onclick=()=>{
@@ -5661,8 +5691,9 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   SESMETA[sesOpenKey]=SESMETA[sesOpenKey]||{};
   if(v)SESMETA[sesOpenKey].park=v;else delete SESMETA[sesOpenKey].park;
   saveSesMeta();
-  panel.querySelector('#sesPotaBtn').style.display=v?'block':'none';
-  sesSay(v?'Park saved. POTA export is now available for this session.':'Park cleared.',1);
+  const isParkSession=SESMETA[sesOpenKey]&&SESMETA[sesOpenKey].type==='park';
+  panel.querySelector('#sesPotaBtn').style.display=(isParkSession&&v)?'block':'none';
+  sesSay(v?(isParkSession?'Park saved. POTA export is now available for this session.':'Reference saved.'):'Park cleared.',1);
   render();
  };
  panel.querySelector('#sesParkClr').onclick=()=>{
@@ -6201,10 +6232,24 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    let locName=null;
    if(ref)locName=await ensureLocationFor(ref);
    const loc=document.getElementById('loc');
-   if(locName&&typeof window.setActiveParkOption==='function')window.setActiveParkOption(locName);
-   if(locName&&loc&&loc.value!==locName){
-    loc.value=locName;
-    loc.dispatchEvent(new Event('change',{bubbles:true}));
+   // Bug fix: this used to be guarded by "if(locName&&...)", so clearing the
+   // park reference back to blank (locName stays null) skipped this whole
+   // block -- the stale park option never got removed from the dropdown,
+   // and the Log tab's station location kept pointing at the now-deleted
+   // park. Call setActiveParkOption unconditionally -- it already knows
+   // how to clear (pass null/'') as well as set -- and if the dropdown's
+   // current value just got removed out from under it, fall back to
+   // whatever real location is now first in the list, same as a fresh
+   // session would show.
+   if(typeof window.setActiveParkOption==='function')window.setActiveParkOption(locName);
+   if(loc){
+    if(locName&&loc.value!==locName){
+     loc.value=locName;
+     loc.dispatchEvent(new Event('change',{bubbles:true}));
+    }else if(!ref&&!Array.from(loc.options).some(o=>o.value===loc.value)){
+     loc.selectedIndex=0;
+     loc.dispatchEvent(new Event('change',{bubbles:true}));
+    }
    }
    if(freqVal){
     const freqEl=document.getElementById('freq');
@@ -6218,10 +6263,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
    if(typeof window.getCurSession==='function'&&window.SESMETA){
     const key=window.getCurSession();
     window.SESMETA[key]=window.SESMETA[key]||{};
-    if(ref)window.SESMETA[key].park=ref;
+    // Same bug: clearing the park reference needs to clear the SAVED
+    // reference too, not just leave the old one sitting in SESMETA --
+    // otherwise reopening "Adjust park setup" later would still show the
+    // park Cliff just deleted.
+    if(ref)window.SESMETA[key].park=ref;else delete window.SESMETA[key].park;
     if(freqVal)window.SESMETA[key].freq=freqVal;
     if(modeVal)window.SESMETA[key].mode=modeVal;
-    if(locName)window.SESMETA[key].locName=locName;
+    if(locName)window.SESMETA[key].locName=locName;else if(!ref)delete window.SESMETA[key].locName;
     if(typeof window.saveSesMeta==='function')window.saveSesMeta();
    }
    overlay.remove();
