@@ -6877,3 +6877,11 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 })();
 </script>
+<script>(function(){
+ const st=document.createElement('style');
+ // A modest bump -- stronger than Save Location's normal size, but well
+ // short of Delete Location's heading-matched size, so it doesn't compete
+ // with the "Add A Portable Location" heading sitting right above it.
+ st.textContent='#v-set #pgeo{font-size:16px!important;font-weight:700!important}';
+ document.head.appendChild(st);
+})();</script>
