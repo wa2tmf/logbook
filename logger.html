@@ -30,7 +30,7 @@ a.btn{display:block;padding:12px;margin:8px 0;background:#eee;text-align:center;
 <div id='banner'></div>
 <label>Station location</label><select id='loc'></select>
 <div class='row'><div style='display:flex;flex-direction:column'><label>Date (UTC)</label><input id='date' type='date' style='flex:1;box-sizing:border-box'></div><div style='display:flex;flex-direction:column'><label>Time (UTC)</label><input id='time' type='time' step='1' style='flex:1;box-sizing:border-box;display:flex;align-items:center'></div></div>
-<button id='now'>Refresh time (UTC)</button>
+<button id='now'>Refresh Time (UTC)</button>
 <input id='call' autocapitalize='characters' autocorrect='off' placeholder='Callsign'>
 <div id='wb'></div>
 <button id='look'>Look up on QRZ</button>
@@ -413,7 +413,7 @@ $('markok').onclick=()=>{
  });
  obs.observe(document.body,{childList:true,subtree:true});
  const st=document.createElement('style');
- st.textContent='#pdb,#pdball b,#clearlog,#padd b,#addLocHdr,#plexp,#plimb{text-transform:capitalize}';
+ st.textContent='#pdb,#pdball b,#clearlog,#padd b,#addLocHdr,#plexp,#plimb,#save b{text-transform:capitalize}';
  document.head.appendChild(st);
 })();</script>
 </body></html>
@@ -476,7 +476,7 @@ $('markok').onclick=()=>{
  const old=document.getElementById('lchk');
  if(old&&old.parentElement)old.parentElement.remove();
  const d=document.createElement('div');d.className='card';
- d.innerHTML='<b style="color:#1a5fb4">Import LOTW Confirmations</b><input type=file id=lrep><button id=limp><b>Import report</b></button><div id=lmsg2></div>';
+ d.innerHTML='<b style="color:#1a5fb4">Import LOTW Confirmations</b><input type=file id=lrep><button id=limp><b>Import Report</b></button><div id=lmsg2></div>';
  $('v-up').appendChild(d);
  function recs(text){
   const body=text.split(/<eoh>/i).pop(),out=[];
@@ -654,7 +654,7 @@ $('markok').onclick=()=>{
  for(const b of BANDS)fh+='<option>'+b[0]+'</option>';
  fh+='</select><select id=smode><option value="">All Modes</option>';
  for(const m of MODES)fh+='<option>'+m+'</option>';
- fh+='</select><select id=ssrc><option value="">POTA and SOTA</option><option>POTA</option><option>SOTA</option></select></div><button id=sref>Refresh spots</button><div id=smsg></div><div class=tw id=stable></div>';
+ fh+='</select><select id=ssrc><option value="">POTA and SOTA</option><option>POTA</option><option>SOTA</option></select></div><button id=sref>Refresh Spots</button><div id=smsg></div><div class=tw id=stable></div>';
  sec.innerHTML=fh;
  document.querySelector('main').appendChild(sec);
  let SP=[];
@@ -687,7 +687,7 @@ $('markok').onclick=()=>{
  function show(){
   const b=$('sband').value,md=$('smode').value,sr=$('ssrc').value;
   const list=SP.filter(s=>(!b||bandOf(s.mhz)===b)&&(!md||s.mode===md)&&(!sr||s.src===sr)).slice(0,60);
-  let h='<table><tr><th>Src</th><th>Call</th><th>MHz</th><th>Mode</th><th>Ref</th><th>Name</th><th>Age</th></tr>';
+  let h='<table><tr><th>Source</th><th>Call</th><th>MHz</th><th>Mode</th><th>Ref</th><th>Name</th><th>Age</th></tr>';
   for(const s of list){
    h+='<tr data-k='+SP.indexOf(s)+'><td>'+s.src+'</td><td><b>'+esc(s.call)+'</b></td><td>'+s.mhz.toFixed(3)+'</td><td>'+esc(s.mode)+'</td><td>'+esc(s.ref)+'</td><td>'+esc(s.name.slice(0,22))+'</td><td>'+s.age+'m</td></tr>';
   }
@@ -734,7 +734,7 @@ $('markok').onclick=()=>{
  let manual=false;
  const btn=$('now');
  function stamp(){const d=new Date().toISOString();$('date').value=d.slice(0,10);$('time').value=d.slice(11,19);}
- function label(){btn.textContent=manual?'Time set by hand. Tap for live time':'Refresh time (UTC)';}
+ function label(){btn.textContent=manual?'Time set by hand. Tap for live time':'Refresh Time (UTC)';}
  function tick(){
   if(manual)return;
   if(document.activeElement===$('time')||document.activeElement===$('date'))return;
@@ -1610,7 +1610,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <script>
 (function(){
  const card=document.createElement('div');card.className='card';
- card.innerHTML='<b>Import ADIF</b><br><input type=file id=impf><label>Station location for contacts that do not say</label><select id=impl></select><label><input type=checkbox id=imps style="width:auto"> Mark imported contacts as already sent to LoTW</label><button id=impb><b>Import contacts</b></button><div id=impm></div>';
+ card.innerHTML='<b>Import ADIF</b><br><input type=file id=impf><label>Station location for contacts that do not say</label><select id=impl></select><label><input type=checkbox id=imps style="width:auto"> Mark imported contacts as already sent to LoTW</label><button id=impb><b>Import Contacts</b></button><div id=impm></div>';
  $('v-set').appendChild(card);
  function fillLocs(){
   const keep=$('impl').value;
@@ -3682,7 +3682,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   const bkmsg=document.getElementById('bkmsg');
   if(bkmsg&&!document.getElementById('bkclr')){
    const clr=document.createElement('button');
-   clr.id='bkclr';clr.textContent='Clear message';
+   clr.id='bkclr';clr.textContent='Clear Message';
    // Red, bold, same size as the Backup card's heading text, per Cliff's request.
    clr.style.cssText='color:#b00020;font-weight:bold;font-size:17px';
    bkmsg.before(clr);
@@ -3708,7 +3708,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const impm=document.getElementById('impm');
  if(impm&&!document.getElementById('impmclr')){
   const clr=document.createElement('button');
-  clr.id='impmclr';clr.textContent='Clear message';
+  clr.id='impmclr';clr.textContent='Clear Message';
   // Red, bold, same size as the Import ADIF card's "Import contacts" text, per Cliff's request.
   clr.style.cssText='color:#b00020;font-weight:bold;font-size:17px';
   impm.before(clr);
@@ -3790,7 +3790,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const box=document.createElement('div');
  box.id='bpBox';
  box.innerHTML=
-  '<button id="bpToggle" type="button">Band plan \u25be</button>'+
+  '<button id="bpToggle" type="button">Band Plan \u25be</button>'+
   '<div id="bpBody">'+
    '<p class="bp-sub">Extra Class privileges, HF + 6 m.</p>'+
    '<div class="bp-legend">'+
@@ -3808,7 +3808,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  toggle.onclick=()=>{
   const open=body.style.display==='block';
   body.style.display=open?'none':'block';
-  toggle.textContent='Band plan '+(open?'\u25be':'\u25b4');
+  toggle.textContent='Band Plan '+(open?'\u25be':'\u25b4');
   // The tick labels can only be measured for overlap once they're actually
   // visible, so do that the first time the box is opened, not at page load.
   if(!open && !measured){measured=true;layOutTicks();}
