@@ -4518,7 +4518,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.4 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.5 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
@@ -6225,10 +6225,14 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      }catch(e){geoList.textContent='Could not look up nearby parks (no network, or the POTA site is unreachable).';return;}
      if(!top.length){geoList.textContent='No POTA parks found within about 35 miles.';return;}
      geoList.innerHTML='';
-     const hdrRow=document.createElement('div');hdrRow.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0';
-     const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap to add, tap again to remove \u2014 tap more than one for a 2-fer/3-fer spot):';hdr.style.fontWeight='bold';
+     const hdrRow=document.createElement('div');hdrRow.style.cssText='display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:4px 0';
+     const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap to add, tap again to remove \u2014 tap more than one for a 2-fer/3-fer spot):';hdr.style.cssText='flex:1;min-width:0;font-weight:bold';
      const clearAll=document.createElement('button');clearAll.type='button';clearAll.textContent='\u2715 Clear all';
-     clearAll.style.cssText='flex:0 0 auto;padding:4px 8px;font-size:0.85em;border:1px solid #c62b44;border-radius:4px;background:#fff;color:#c62b44;font:inherit';
+     // width:auto overrides this file's global button{width:100%} rule --
+     // without it, flex-basis:auto falls back to that 100% width, the
+     // button claims the whole row, and the header text (which needs the
+     // leftover space) collapses to nothing.
+     clearAll.style.cssText='flex:0 0 auto;width:auto;align-self:flex-start;padding:4px 8px;font-size:0.85em;border:1px solid #c62b44;border-radius:4px;background:#fff;color:#c62b44;font:inherit';
      hdrRow.append(hdr,clearAll);
      geoList.appendChild(hdrRow);
      const rows=[];
