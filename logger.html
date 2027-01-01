@@ -4085,6 +4085,23 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 (function(){
  const HELP_HTML=`
 <div class="help-sec">
+<h2>Overview</h2>
+<p>WA2TMF Log is your personal logbook app. It runs in a web page, nothing to install, on phone or laptop. It tracks every contact, plus POTA tools: nearest parks, directions, and the activation file.</p>
+<p>The app always opens on a choice screen: <b>Activating a Park</b>, <b>Activating a Summit</b>, <b>General Operating</b>, or <b>Continue Current Session</b>.</p>
+<p>Six tabs run along the bottom: Log, Logbook, Sync, Settings, Map, and Spots.</p>
+<div class="help-box">
+<p><b>A few terms used in this manual:</b></p>
+<ul>
+<li><b>LoTW</b> \u2014 ARRL's Logbook of the World, the official way two stations confirm they made contact.</li>
+<li><b>ADIF</b> \u2014 the standard file format logbooks use to save or exchange contacts.</li>
+<li><b>POTA</b> \u2014 Parks on the Air, the program for activating (operating from) and hunting (contacting) parks.</li>
+<li><b>QRZ</b> \u2014 a callsign lookup website; logging into it here lets the app fill in a station's details for you.</li>
+<li><b>Grid square</b> \u2014 a short code (like <code>FN20QF</code>) that stands in for a location.</li>
+</ul>
+</div>
+</div>
+
+<div class="help-sec">
 <h2>Quick start</h2>
 <p>Every session starts at the opening screen's four buttons. Pick the one that matches what you're doing.</p>
 <div class="help-box">
@@ -4096,7 +4113,6 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Optional: add a comment, tap <b>Spot myself on POTA</b>.</li>
 <li>Tap <b>Start Logging</b>.</li>
 </ol>
-<p>Need to change frequency or respot later? Tap <b>Adjust park setup</b>, just above the station location on Log.</p>
 </div>
 <div class="help-box">
 <h3>Activating a summit</h3>
@@ -4106,15 +4122,19 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <li>Enter frequency and mode.</li>
 <li>Tap <b>Start Logging</b>.</li>
 </ol>
-<p><b>Adjust summit setup</b> appears on Log the same way, to change frequency or mode later.</p>
 </div>
 <div class="help-box">
 <h3>General operating</h3>
-<p>Tap <b>General Operating</b>. Fresh session, straight to Log, frequency/band cleared, station location back to your two home locations.</p>
+<ol>
+<li>Tap <b>General Operating</b> to start a fresh session.</li>
+<li>You land on the Log page with the frequency and band cleared.</li>
+<li>Choose your station location.</li>
+<li>Enter the frequency and mode, then log your first contact.</li>
+</ol>
 </div>
 <div class="help-box">
 <h3>Continue current session</h3>
-<p>Tap <b>Continue Current Session</b>. Goes right back to where you left off \u2014 nothing reset.</p>
+<p>Tap <b>Continue Current Session</b> to pick up where you left off. Your station location, frequency, band, and mode stay just as they were, and nothing is reset.</p>
 </div>
 <div class="help-box">
 <h3>Once you're logging</h3>
@@ -4171,7 +4191,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <h2>Workflow: General operating</h2>
 <p>No park, no summit \u2014 just logging.</p>
 <ol>
-<li>Opening screen \u2192 <b>General Operating</b>. Straight to Log, frequency/band cleared, station location back to your two home locations.</li>
+<li>Opening screen \u2192 <b>General Operating</b>. Straight to Log, frequency and band cleared, station location back to your saved locations.</li>
 <li>Log contacts as usual.</li>
 <li>Sign, upload, back up \u2014 same as Once you're logging, above.</li>
 </ol>
@@ -4308,94 +4328,162 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 
 <div class="help-box">
 <h3>Add a portable location</h3>
-<p><b>What it's for:</b> Saves each place you operate from, with its own grid, state, county.</p>
+<p><b>What it's for:</b> Saves each place you operate from, with its own grid, state, and county.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Fill in name, callsign, grid, state, county. Name box forces capitals: <b>us1903</b> becomes <b>US1903</b>.</li>
-<li>Know the park reference? Type it (like <b>US-1903</b>) into the name or park-number box. App fills grid, state, county on its own.</li>
-<li>Or tap <b>Use My Location</b>: fills grid/state/county from GPS, shows the <b>5 nearest POTA parks</b> with distance, city, and a <b>Directions</b> link. Tap a park to fill its reference and location.</li>
-<li>After Directions, tap the back arrow top-left to return.</li>
-<li>Tap <b>Save location</b>.</li>
-<li>Mistake? Tap <b>Clear Form</b> to reset the box and the nearby-parks list.</li>
+<li>Tap <b>Use My Location</b> to fill Grid, State, and County from GPS, or type them in by hand.</li>
+<li>Type a <b>Name</b>, like <code>Beach House QTH</code>.</li>
+<li>Pick your <b>Callsign</b>.</li>
+<li>Tap <b>Save Location</b>.</li>
 </ol>
-<p><b>Call box:</b> a dropdown of your usual callsigns, plus <b>Other</b> for anything else.</p>
-<p><b>Visiting/guest operator:</b> pick <b>Other</b> and enter their callsign. You don't hold their LoTW certificate, so <b>Sign this session for LoTW</b> (Logbook) won't work for their contacts \u2014 it'll say "No unlocked certificate." Instead, export their session as plain ADIF (<b>Export this session (ADIF)</b> in the session popup) and give them the file to sign and upload on their own device.</p>
+<p>Made a mistake? Tap <b>Clear Form</b> to start over.</p>
+<p><b>Callsign:</b> pick the call you're operating under. Choose <b>Other</b> to type a different one.</p>
+<p><b>Guest operator, as steps:</b></p>
+<ol>
+<li>Pick <b>Other</b> in the Callsign box.</li>
+<li>The guest types their own callsign.</li>
+<li>Open the session popup and tap <b>Export This Session (ADIF)</b>.</li>
+<li>Give them the file to sign and upload on their own device.</li>
+</ol>
+<p>Note: you can't sign for them, since you don't hold their LoTW certificate.</p>
 </div>
 
 <div class="help-box">
 <h3>Delete, export, and import locations</h3>
 <ol>
-<li>Choose one under <b>Choose a location to delete</b>, then tap <b>Delete Location</b> to remove it.</li>
-<li>Tap <b>Delete All Saved Locations</b> to clear them all.</li>
-<li>Tap <b>Export Locations</b> to save your list as a file.</li>
-<li>Tap <b>Import Locations</b> to bring it back.</li>
+<li>Pick a location under <b>Choose a Location to Delete</b>.</li>
+<li>Tap <b>Delete Location</b>.</li>
 </ol>
-<p><b>Deleting a location with logged contacts:</b> removed from Log, Edit, and Import ADIF lists only. Logbook unchanged. Retype the name in Add a portable location to restore it.</p>
+<p>Note: a location with contacts already logged stays in your logbook unchanged \u2014 it's just removed from every picker. Add it again with the same name to bring it back.</p>
+<ol>
+<li>Tap <b>Delete All Saved Locations</b> to clear every location at once, the same way.</li>
+<li>Tap <b>Export Locations</b> to save your saved locations to a file.</li>
+<li>Tap <b>Import Locations</b> to bring a previously exported file back in.</li>
+</ol>
 </div>
 
 <div class="help-box">
 <h3>Clear entire logbook</h3>
-<p><b>What it's for:</b> Wipes every logged contact in the whole logbook. Doesn't touch saved locations, certificates, or your QRZ login.</p>
-<p><b>How it's done:</b> At the bottom of Settings, tap <b>Clear Entire Logbook</b>. A box asks <b>"Back up your log before clearing?"</b> with three choices: <b>Back up, then clear</b> (saves a full ADIF backup first \u2014 the safe default), <b>Clear without backup</b>, <b>Cancel</b>. After clearing, a message reads "Logbook cleared." with a \u2715 to dismiss it.</p>
-<p><b>Cannot be undone.</b></p>
+<p><b>What it does:</b> Wipes every contact, and leaves locations, certificates, and your QRZ login alone.</p>
+<ol>
+<li>At the bottom of Settings, tap <b>Clear Entire Logbook</b>.</li>
+<li>Pick <b>Back Up, Then Clear</b> (the safe default \u2014 saves a full ADIF backup first), <b>Clear Without Backup</b>, or <b>Cancel</b>.</li>
+<li>Tap the \u2715 to dismiss the "Logbook cleared" message.</li>
+</ol>
+<p><b>Warning: it cannot be undone.</b></p>
 </div>
 
 <div class="help-box">
 <h3>Help</h3>
 <p><b>What it's for:</b> Opens this manual offline.</p>
-<p><b>How it's done:</b> Tap <b>Help</b> at the top. Type a word in the search box, or tap the magnifying glass to search directly.</p>
+<ol>
+<li>In Settings, tap the blue <b>Help</b> button.</li>
+<li>Type a word in the search box, or tap the magnifying glass to search directly.</li>
+<li>Tap <b>Next</b> or <b>Prev</b> to jump between matches.</li>
+<li>Tap <b>Close</b> to leave Help.</li>
+</ol>
 </div>
 </div>
 
 <div class="help-sec">
 <h2>Map</h2>
-<p><b>What it's for:</b> One pin per station worked, however many times.</p>
+<p><b>What it's for:</b> Shows where your contacts are on a map, one pin per station worked, however many times you worked them.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Pick a session from <b>Show contacts from session</b>, or <b>All sessions</b> for everything. Opens on your current session by default.</li>
-<li><b>Zoom in</b>, <b>Zoom out</b>, or <b>Fit all</b> to frame the pins.</li>
-<li>Tap <b>Clear map</b> to hide pins without deleting contacts. Picking a session, or <b>Fit all</b>, brings them back.</li>
+<li>Pick a session from <b>Show Contacts From</b>, or choose <b>All Sessions</b>. It opens on your current session.</li>
+<li>Tap <b>Zoom In</b> or <b>Zoom Out</b>.</li>
+<li>Tap <b>Fit All</b> to frame every pin.</li>
+<li>Tap <b>Clear Map</b> to hide the pins. Your contacts aren't deleted, and picking a session or <b>Fit All</b> brings the pins back.</li>
 </ol>
 </div>
 
 <div class="help-sec">
 <h2>Spots</h2>
-<p><b>What it's for:</b> Find stations to work, check your signal.</p>
+<p><b>What it's for:</b> Two things. One, find stations to work. Two, see who heard you.</p>
+<p><b>Find stations to work:</b> POTA, SOTA, and DX cluster spots show who's on the air now.</p>
+<p><b>See who heard you:</b> RBN and PSK Reporter show where your own signal landed.</p>
 
 <div class="help-box">
 <h3>Band plan</h3>
-<p><b>What it's for:</b> Quick reference for CW/Phone/FM by band, Extra Class.</p>
-<p><b>How it's done:</b> Tap <b>Band plan</b> to open; tap again to close.</p>
+<p><b>What it's for:</b> A quick reference showing which parts of each band are for CW, phone, and FM, based on Extra Class privileges.</p>
+<ol>
+<li>Tap <b>Band Plan</b> to open it.</li>
+<li>Tap it again to close.</li>
+</ol>
 </div>
 
 <div class="help-box">
 <h3>Signal reports</h3>
 <p><b>What it's for:</b> Shows where your signal is actually heard.</p>
-<p><b>How it's done:</b> Tap <b>Open Reverse Beacon Network</b> or <b>Open PSK Reporter</b>.</p>
+<ol>
+<li>Tap <b>Open Reverse Beacon Network</b> or <b>Open PSK Reporter</b>.</li>
+<li>Follow that site's prompts to enter your callsign.</li>
+</ol>
+<p>Note: they only show CW and digital signals, not voice.</p>
 </div>
 
 <div class="help-box">
 <h3>POTA and SOTA spots</h3>
-<p><b>What it's for:</b> Shows who's activating a park or summit, and where.</p>
-<p><b>How it's done:</b></p>
+<p><b>What it's for:</b> Shows who's activating a park or summit right now, and where.</p>
 <ol>
-<li>Set filters for <b>band</b>, <b>mode</b>, <b>POTA and SOTA</b>.</li>
-<li>Tap <b>Refresh spots</b>.</li>
-<li>Tap a spot to fill in the callsign on Log and look it up on QRZ.</li>
+<li>Set filters for band, mode, and POTA or SOTA.</li>
+<li>Tap <b>Refresh Spots</b> for an immediate update, or just wait \u2014 spots refresh automatically while you're on this tab.</li>
+<li>Tap a spot. Its callsign fills in on the Log tab.</li>
 </ol>
+<p>QRZ looks it up too, if your QRZ login is saved in Settings.</p>
 </div>
 
 <div class="help-box">
 <h3>DX cluster</h3>
-<p><b>What it's for:</b> Live feed of stations other operators are spotting.</p>
-<p><b>How it's done:</b></p>
+<p><b>What it's for:</b> A live feed of stations spotted by other operators.</p>
 <ol>
-<li>Set the <b>band</b> and <b>mode</b> filters.</li>
-<li>Tap <b>Refresh DX spots</b>.</li>
-<li>The <b>Mode</b> column shows what the app could read from each spot's comment (CW, FT8, SSB, and so on), when it could find one.</li>
-<li>Tap a spot to fill in callsign, frequency, band, and mode on Log. No mode found for that spot? Defaults to SSB \u2014 change it by hand if needed.</li>
+<li>Set the Band and Mode filters.</li>
+<li>Tap <b>Refresh DX Spots</b> for an immediate update, or just wait \u2014 spots refresh automatically while you're on this tab.</li>
+<li>Tap a spot to fill in callsign, frequency, band, and mode on Log.</li>
 </ol>
+<p>The Mode column shows the mode read from each spot's comment, like CW, FT8, or SSB \u2014 it stays blank if none is found. If no mode was found for a spot, Log defaults to SSB; change it by hand if needed.</p>
 </div>
+</div>
+
+<div class="help-sec">
+<h2>Tips &amp; troubleshooting</h2>
+<div class="help-box">
+<h3>Returning from Apple Maps after tapping Directions</h3>
+<p>Tap the small back arrow, top-left of the Maps screen. Most reliable way back; the app-switcher also works but can be fiddly.</p>
+</div>
+<div class="help-box">
+<h3>After reloading the app</h3>
+<p>After uploading to GitHub, wait a minute, then reload with a version number like <code>?v=22</code>, bumping it each time so your phone doesn't show a cached copy.</p>
+</div>
+<div class="help-box">
+<h3>"Fill in every box" message when saving a location</h3>
+<p>A required field \u2014 Callsign, State, or County \u2014 is empty. <b>Use My Location</b> fills State and County from GPS; fill in the rest by hand.</p>
+</div>
+</div>
+
+<div class="help-sec">
+<h2>Field glossary</h2>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>Station location</td><td>Which callsign, grid, state, and county you're operating as right now. Set by the start screen, the park/summit setup screen, or Settings.</td></tr>
+<tr><td>Callsign you operate under</td><td>The callsign tied to a saved location. Usually WA2TMF or WA2TMF/4; "Other" for a visiting operator's own callsign.</td></tr>
+<tr><td>Date / Time</td><td>UTC, not local. Tap Refresh Time (UTC) for the current moment, or edit by hand.</td></tr>
+<tr><td>Callsign (contact)</td><td>The other station's callsign. QRZ (if logged in) fills in Name, QTH, and Grid automatically.</td></tr>
+<tr><td>Frequency</td><td>In MHz. Type digits only and the decimal fills in for your current band \u2014 except 160m, type the decimal yourself.</td></tr>
+<tr><td>Band</td><td>Fills in from frequency automatically.</td></tr>
+<tr><td>Mode</td><td>SSB, CW, FM, FT8, and so on.</td></tr>
+<tr><td>RST sent / RST received</td><td>Signal reports, each station's own.</td></tr>
+<tr><td>Name</td><td>The other station's name, if known.</td></tr>
+<tr><td>QTH</td><td>The other station's location or city, in their own words \u2014 not a formal field like State or County.</td></tr>
+<tr><td>State</td><td>US state (or equivalent) of the station being logged.</td></tr>
+<tr><td>County</td><td>Spelled exactly as TQSL expects, for LoTW county award credit.</td></tr>
+<tr><td>Grid square</td><td>6-character locator, e.g. <code>FN20QF</code>.</td></tr>
+<tr><td>DXCC</td><td>The DXCC entity (country) number.</td></tr>
+<tr><td>Power (TX_PWR)</td><td>Transmit power in watts.</td></tr>
+<tr><td>Park reference</td><td>A POTA park's ID, like <code>US-1234</code>.</td></tr>
+<tr><td>Summit reference</td><td>A SOTA summit's ID, like <code>W2/GC-001</code>.</td></tr>
+<tr><td>Park-to-park</td><td>The other station's park reference, when they're also activating.</td></tr>
+</table>
 </div>
 `;
 
@@ -4430,7 +4518,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.2 \u00b7 December 30, 2026</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.3 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
