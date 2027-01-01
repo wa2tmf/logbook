@@ -4108,7 +4108,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <h3>Activating a park</h3>
 <ol>
 <li>Tap <b>Activating a Park</b>.</li>
-<li>Enter the park reference, or tap <b>Use my location</b> and pick from the 5 nearest parks.</li>
+<li>Enter the park reference, or tap <b>Use my location</b> and pick from the 5 nearest parks (tap one again to remove it).</li>
 <li>Enter frequency and mode.</li>
 <li>Optional: add a comment, tap <b>Spot myself on POTA</b>.</li>
 <li>Tap <b>Start Logging</b>.</li>
@@ -4159,7 +4159,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p>Start to finish, activating a park.</p>
 <ol>
 <li>Opening screen \u2192 <b>Activating a Park</b>.</li>
-<li>Enter the reference, or <b>Use my location</b> \u2192 pick from the 5 nearest. Comma-separate two or three for a 2-fer/3-fer.</li>
+<li>Enter the reference, or <b>Use my location</b> \u2192 pick from the 5 nearest. Comma-separate two or three for a 2-fer/3-fer, or tap a picked park again to remove it. Tap <b>\u2715 Clear all</b> to empty the list at once.</li>
 <li>Frequency, mode, optional comment \u2192 <b>Spot myself on POTA</b> \u2192 <b>Start Logging</b>.</li>
 <li>Log each contact on Log. Other station also activating? Under <b>More</b>, enter their park in <b>Park-to-park: other station's POTA park</b> before logging that contact.</li>
 <li>2\u20134 operators sharing the mic at this park? Turn on <b>Keep park for next contact (multi-op, same park)</b> so the park number doesn't clear between handoffs. Turn it off when done.</li>
@@ -4518,7 +4518,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.3 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.4 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
@@ -6225,21 +6225,47 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
      }catch(e){geoList.textContent='Could not look up nearby parks (no network, or the POTA site is unreachable).';return;}
      if(!top.length){geoList.textContent='No POTA parks found within about 35 miles.';return;}
      geoList.innerHTML='';
-     const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap to add \u2014 tap more than one for a 2-fer/3-fer spot):';hdr.style.fontWeight='bold';hdr.style.margin='4px 0';
-     geoList.appendChild(hdr);
+     const hdrRow=document.createElement('div');hdrRow.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0';
+     const hdr=document.createElement('div');hdr.textContent='Nearest parks (tap to add, tap again to remove \u2014 tap more than one for a 2-fer/3-fer spot):';hdr.style.fontWeight='bold';
+     const clearAll=document.createElement('button');clearAll.type='button';clearAll.textContent='\u2715 Clear all';
+     clearAll.style.cssText='flex:0 0 auto;padding:4px 8px;font-size:0.85em;border:1px solid #c62b44;border-radius:4px;background:#fff;color:#c62b44;font:inherit';
+     hdrRow.append(hdr,clearAll);
+     geoList.appendChild(hdrRow);
+     const rows=[];
+     // Reflects each row's button to match what's actually in the field right
+     // now -- so a park added or removed by hand (typed directly into the
+     // field) still shows the right highlight, not just ones toggled by tap.
+     function refreshRows(){
+      const f=document.getElementById('actPark');
+      const have=f.value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+      for(const{row,ref}of rows){
+       const on=have.indexOf(ref.toUpperCase())>=0;
+       row.style.background=on?'#dbe9fb':'#fff';
+       row.setAttribute('aria-pressed',on?'true':'false');
+      }
+     }
+     clearAll.onclick=()=>{
+      document.getElementById('actPark').value='';
+      refreshRows();
+     };
      top.forEach(pk=>{
       const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:4px;margin:3px 0';
       const row=document.createElement('button');row.type='button';
       row.style.cssText='flex:1;min-width:0;text-align:left;padding:8px;border:1px solid #1a5fb4;border-radius:4px;background:#fff;color:#222;font:inherit';
       row.textContent=pk.ref+' \u2014 '+pk.name+' \u2014 '+pk.mi.toFixed(1)+' mi';
-      // Appends rather than replaces -- the same physical spot can sit in
-      // more than one park boundary, so tapping a second nearby park adds
-      // it to the list instead of overwriting the first.
+      rows.push({row:row,ref:pk.ref});
+      // Toggle, not just add -- tapping an already-added park removes it
+      // again, so fixing a wrong tap (or dropping one park of a 2-fer)
+      // doesn't mean retyping the whole field by hand. Still appends
+      // rather than replaces when adding, since the same physical spot can
+      // sit in more than one park boundary.
       row.onclick=()=>{
        const f=document.getElementById('actPark');
        const have=f.value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
-       if(have.indexOf(pk.ref.toUpperCase())<0)have.push(pk.ref);
+       const i=have.indexOf(pk.ref.toUpperCase());
+       if(i>=0)have.splice(i,1);else have.push(pk.ref);
        f.value=have.join(', ');
+       refreshRows();
       };
       // Same Directions link Settings' own nearest-parks list has always
       // had -- opens turn-by-turn to the park in the phone's map app.
@@ -6251,6 +6277,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
       wrap.append(row,dir);
       geoList.appendChild(wrap);
      });
+     refreshRows();
     },e=>{
      geoList.textContent=e.code===1?'Location permission was refused.':'Could not get your position. Try again outdoors.';
     },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
@@ -6623,9 +6650,44 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  }
 
  // Manually-entered contacts store a numeric DXCC entity code in q.dxcc
- // (see the "DXCC entity" field on the Log tab); only the ones confirmed
- // against ADIF's own US_STATE-to-DXCC table are included here.
- const ENTITY_NUM_CODE={'291':'US','1':'CA','6':'US'};
+ // (see the "DXCC entity" field on the Log tab). Covers all 340 entities
+ // on the ARRL's current DXCC list (checked against the k0swe/dxcc-json
+ // reference table, itself built from ARRL's own Country Lists & Prefixes
+ // page), minus 3 with no real national flag -- Market Island, the
+ // Sovereign Military Order of Malta, and the Spratly Islands -- which
+ // fall through to showing the plain entity number, same as anything else
+ // not in this table, rather than guessing at a flag for them.
+ const ENTITY_NUM_CODE={
+ '1':'CA','3':'AF','4':'MU','5':'AX','6':'US','7':'AL','9':'AS','10':'TF','11':'IN','12':'AI','13':'AQ','14':'AM',
+ '15':'RU','16':'NZ','17':'VE','18':'AZ','20':'UM','21':'ES','22':'PW','24':'BV','27':'BY','29':'ES','31':'KI','32':'ES',
+ '33':'IO','34':'NZ','35':'CX','36':'PF','37':'CR','38':'CC','40':'GR','41':'TF','43':'PR','45':'GR','46':'MY','47':'CL',
+ '48':'KI','49':'GQ','50':'MX','51':'ER','52':'EE','53':'ET','54':'RU','56':'BR','60':'BS','61':'RU','62':'BB','63':'GF',
+ '64':'BM','65':'VG','66':'BZ','69':'KY','70':'CU','71':'EC','72':'DO','74':'SV','75':'GE','76':'GT','77':'GD','78':'HT',
+ '79':'GP','80':'HN','82':'JM','84':'MQ','86':'NI','88':'PA','89':'TC','90':'TT','91':'AW','94':'AG','95':'DM','96':'MS',
+ '97':'LC','98':'VC','99':'TF','100':'AR','103':'GU','104':'BO','105':'US','106':'GG','107':'GN','108':'BR','109':'GW','110':'US',
+ '111':'HM','112':'CL','114':'IM','116':'CO','117':'UN','118':'SJ','120':'EC','122':'JE','123':'US','124':'TF','125':'CL','126':'RU',
+ '129':'GY','130':'KZ','131':'TF','132':'PY','133':'NZ','135':'KG','136':'PE','137':'KR','138':'US','140':'SR','141':'FK','142':'IN',
+ '143':'LA','144':'UY','145':'LV','146':'LT','147':'AU','148':'VE','149':'PT','150':'AU','152':'MO','153':'AU','157':'NR','158':'VU',
+ '159':'MV','160':'TO','161':'CO','162':'NC','163':'PG','165':'MU','166':'MP','168':'MH','169':'YT','170':'NZ','171':'AU','172':'PN',
+ '173':'FM','174':'US','175':'PF','176':'FJ','177':'JP','179':'MD','180':'GR','181':'MZ','182':'US','185':'SB','187':'NE','188':'NU',
+ '189':'AU','190':'WS','191':'CK','192':'JP','195':'GQ','197':'US','199':'BV','201':'ZA','202':'PR','203':'AD','204':'MX','205':'SH',
+ '206':'AT','207':'MU','209':'BE','211':'CA','212':'BG','213':'MF','214':'FR','215':'CY','216':'CO','217':'CL','219':'ST','221':'DK',
+ '222':'FO','223':'GB','224':'FI','225':'IT','227':'FR','230':'DE','232':'SO','233':'GI','234':'CK','235':'GB','236':'GR','237':'GL',
+ '238':'AQ','239':'HU','240':'GB','241':'AQ','242':'IS','245':'IE','248':'IT','249':'KN','250':'SH','251':'LI','252':'CA','253':'BR',
+ '254':'LU','256':'PT','257':'MT','259':'SJ','260':'MC','262':'TJ','263':'NL','265':'XI','266':'NO','269':'PL','270':'TK','272':'PT',
+ '273':'BR','274':'SH','275':'RO','276':'TF','277':'PM','278':'SM','279':'GB','280':'TM','281':'ES','282':'TV','283':'GB','284':'SE',
+ '285':'VI','286':'UG','287':'CH','288':'UA','289':'UN','291':'US','292':'UZ','293':'VN','294':'GB','295':'VA','296':'RS','297':'US',
+ '298':'WF','299':'MY','301':'KI','302':'EH','303':'AU','304':'BH','305':'BD','306':'BT','308':'CR','309':'MM','312':'KH','315':'LK',
+ '318':'CN','321':'HK','324':'IN','327':'ID','330':'IR','333':'IQ','336':'IL','339':'JP','342':'JO','344':'KP','345':'BN','348':'KW',
+ '354':'LB','363':'MN','369':'NP','370':'OM','372':'PK','375':'PH','376':'QA','378':'SA','379':'SC','381':'SG','382':'DJ','384':'SY',
+ '386':'TW','387':'TH','390':'TR','391':'AE','400':'DZ','401':'AO','402':'BW','404':'BI','406':'CM','408':'CF','409':'CV','410':'TD',
+ '411':'KM','412':'CG','414':'CD','416':'BJ','420':'GA','422':'GM','424':'GH','428':'CI','430':'KE','432':'LS','434':'LR','436':'LY',
+ '438':'MG','440':'MW','442':'ML','444':'MR','446':'MA','450':'NG','452':'ZW','453':'RE','454':'RW','456':'SN','458':'SL','460':'FJ',
+ '462':'ZA','464':'NA','466':'SD','468':'SZ','470':'TZ','474':'TN','478':'EG','480':'BF','482':'ZM','483':'TG','489':'FJ','490':'KI',
+ '492':'YE','497':'HR','499':'SI','501':'BA','502':'MK','503':'CZ','504':'SK','505':'TW','506':'CN','507':'SB','508':'PF','509':'PF',
+ '510':'PS','511':'TL','512':'NC','513':'PN','514':'ME','515':'AS','516':'BL','517':'CW','518':'SX','519':'BQ','520':'BQ','521':'SS',
+ '522':'XK'
+ };
 
  // ADIF-imported contacts store a full country name in q.dxcc instead
  // (from the import file's COUNTRY field) -- matched case-insensitively.
