@@ -1028,8 +1028,34 @@ $('markok').onclick=()=>{
  const sel=$('loc');
  const o=document.createElement('option');o.value='__new';o.textContent='+ Add new location...';
  sel.appendChild(o);
+ // "Clear Park Location" -- only ever in the list while a park/summit
+ // option (tagged data-park-opt by setActiveParkOption, further down the
+ // file) is currently one of the dropdown's choices. A one-tap way back
+ // to the home locations, separate from "Adjust park setup" which is
+ // about frequency/mode, not the location itself.
+ const oc=document.createElement('option');oc.value='__clearpark';oc.textContent='\u2212 Clear Park Location';
+ // Figures out the one correct trailing order (o alone, or o then oc) and
+ // only touches the DOM when the tail doesn't already match it. Each of
+ // the two earlier drafts of this function applied fixes independently
+ // (keep o last; separately, keep oc last when present) -- with both
+ // present those two goals fight: forcing o to the end pushes oc off it,
+ // which made the very next check force oc back, which pushed o off
+ // again, forever. A MutationObserver re-invokes its callback for every
+ // mutation it sees, including ones the callback itself just made, so
+ // that fight becomes an infinite microtask loop that freezes the page
+ // solid -- comparing against a single target array first, and making no
+ // move at all once it already matches, is what lets this ever go quiet.
+ function ensureTailOrder(){
+  const hasPark=!!sel.querySelector('option[data-park-opt]');
+  if(!hasPark&&oc.parentNode===sel)oc.remove();
+  const want=hasPark?[o,oc]:[o];
+  const tail=Array.from(sel.children).slice(-want.length);
+  let matches=tail.length===want.length;
+  if(matches)for(let i=0;i<want.length;i++)if(tail[i]!==want[i]){matches=false;break;}
+  if(!matches)for(const el of want)sel.appendChild(el);
+ }
  let prev=sel.value;
- sel.addEventListener('focus',()=>{if(sel.value!=='__new')prev=sel.value;});
+ sel.addEventListener('focus',()=>{if(sel.value!=='__new'&&sel.value!=='__clearpark')prev=sel.value;});
  const old=sel.onchange;
  sel.onchange=function(){
   if(sel.value==='__new'){
@@ -1038,10 +1064,31 @@ $('markok').onclick=()=>{
    const n=$('pn');n.scrollIntoView();n.focus();
    return;
   }
+  if(sel.value==='__clearpark'){
+   // Back onto the park option first -- setActiveParkOption is about to
+   // remove exactly that option, and the browser's own fallback (first
+   // remaining option becomes selected) is the same one Adjust Park
+   // Setup's own Clear button already relies on.
+   sel.value=prev;
+   if(typeof window.setActiveParkOption==='function')window.setActiveParkOption(null);
+   if(typeof window.getCurSession==='function'&&window.SESMETA){
+    const key=window.getCurSession();
+    if(window.SESMETA[key]){
+     delete window.SESMETA[key].park;
+     delete window.SESMETA[key].locName;
+     if(typeof window.saveSesMeta==='function')window.saveSesMeta();
+    }
+   }
+   if(typeof window.__refreshAdjustLink==='function')window.__refreshAdjustLink();
+   prev=sel.value;
+   if(old)old();
+   return;
+  }
   prev=sel.value;
   if(old)old();
  };
- new MutationObserver(()=>{if(sel.lastElementChild!==o)sel.appendChild(o);}).observe(sel,{childList:true});
+ new MutationObserver(ensureTailOrder).observe(sel,{childList:true});
+ ensureTailOrder();
 })();
 </script>
 <script>
@@ -4202,7 +4249,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p><b>What it's for:</b> Every contact entered as it happens. QRZ lookups save you from typing it in.</p>
 <p><b>How it's done:</b></p>
 <ol>
-<li>Pick <b>Station location</b>. Sets the callsign, grid, and county for the contact.</li>
+<li>Pick <b>Station location</b>. Sets the callsign, grid, and county for the contact. Active park or summit: an extra <b>\u2212 Clear Park Location</b> choice appears at the bottom of the list \u2014 tap it to drop that location and go back to your saved locations, without opening Adjust park/summit setup.</li>
 <li>Date/time fill in automatically. Tap <b>Refresh time (UTC)</b> if drifted.</li>
 <li>Type the <b>Callsign</b>. QRZ looks it up after a pause and fills Name, QTH, State, County, Grid. Tap <b>Look up on QRZ</b> to trigger it yourself.</li>
 <li>Worked that station before? A note shows when, band, mode.</li>
@@ -4518,7 +4565,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style.textContent.replace('#helpOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:0 0 70px}','#wrap{background:#fff;position:absolute;inset:0;overflow-y:auto;padding:0 0 70px}').replace('#helpOverlay.show{display:block}','')+'</style>'+
   '<div id="wrap"><div id="helpTop"><div id="helpTopRow"><b>Operating manual</b><button id="helpClose">Close</button></div><div id="helpNavRow"><button id="helpPrev" type="button">\u2039 Prev</button><span id="helpHitStatus"></span><button id="helpNext" type="button">Next \u203a</button></div></div>'+
-  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.5 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
+  '<div id="helpBody"><p style="color:#555;margin:2px 0 10px">Version 1.6 \u00b7 January 1, 2027</p><div id="helpSearchRow"><input id="helpSearch" type="search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Search the manual, e.g. backup, POTA"><button id="helpSearchBtn" type="button" aria-label="Search">\ud83d\udd0d</button></div></div></div>';
  style.remove();
  const body=root.querySelector('#helpBody');
  body.insertAdjacentHTML('beforeend',HELP_HTML);
