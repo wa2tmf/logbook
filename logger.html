@@ -812,7 +812,7 @@ $('markok').onclick=()=>{
  $('padd').onclick=()=>{
   const n=$('pn').value.trim();
   const L={call:$('pc').value.trim().toUpperCase(),grid:$('pg').value.trim().toUpperCase(),state:$('ps').value.trim().toUpperCase(),county:$('py').value.trim(),cq:$('pq').value.trim(),itu:$('pi').value.trim(),dxcc:$('pd').value.trim()};
-  if(!n||!L.call||!L.state||!L.county||!L.cq||!L.itu||!L.dxcc)return say('Name, Callsign, State, and County are required (marked with *).');
+  if(!n||!L.call||!L.state||!L.county)return say('Name, Callsign, State, and County are required (marked with *).');
   if(L.grid&&!/^[A-R]{2}[0-9]{2}[A-X]{2}$/.test(L.grid))return say('The grid must be 6 characters, like EL96DH.');
   if(LOCATIONS[n]&&!CUSTOM[n])return say('That name is already used by a built-in location.');
   if(!CUSTOM[n]||ARCHIVED[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}
@@ -2304,7 +2304,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   // "blinking blue" Cliff saw: the two colors racing every ~150ms. Skipping
   // these here, so only the other scripts ever touch their color, ends the
   // race instead of just hiding it.
-  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear Form','Delete all saved locations','Clear entire logbook','Help','*','* Required','* Required fields'];
+  const blueLabels=['Save location','Delete location','Export locations','Import locations','Spot me on POTA','Spot myself on POTA','Clear Form','Delete all saved locations','Clear entire logbook','Help','*','* Required fields'];
   const all=vset.querySelectorAll('*');
   for(const el of all){
    if(headTags[el.tagName]){el.style.setProperty('color','#1a5fb4','important');continue;}
