@@ -14,6 +14,7 @@ nav button.on{font-weight:bold;color:#12355b}
 .card{border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0}
 #save{background:#12355b;color:#fff;border:0;font-weight:bold}
 .bad{color:#b00020}.ok{color:#0a7d2c}.hide{display:none}
+#pmsg.bad{font-weight:bold;font-size:15px}
 label{font-size:15px;color:#333}
 #banner{background:#fff3cd;padding:8px;font-weight:bold;border-radius:6px}
 .wbx{background:#e8f1fb;padding:8px;border-radius:6px;margin:6px 0;font-size:14px}
@@ -802,7 +803,7 @@ $('markok').onclick=()=>{
  // phone. An id-selector inline !important beats that tag-selector
  // !important on specificity, so these two buttons get real spacing
  // while every other button on the page is untouched.
- d.innerHTML='<b>Add a portable location</b><label>Name, for example: Beach House QTH</label><input id=pn autocapitalize=characters><label>Callsign you operate under</label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State</label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL)</label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Choose a location to delete</label><select id=pdel></select><button id=pdb style="margin-bottom:16px!important">Delete location</button> <button id=pdball style="margin-top:16px!important"><b>Delete all saved locations</b></button>';
+ d.innerHTML='<b>Add a portable location</b> <span style="color:#b00020;font-size:12px">* Required</span><label>Name, for example: Beach House QTH</label><input id=pn autocapitalize=characters><label>Callsign you operate under <span style="color:#b00020">*</span></label><input id=pc autocapitalize=characters value=WA2TMF><div class=row><div><label>Grid (6 characters)</label><input id=pg autocapitalize=characters></div><div><label>State <span style="color:#b00020">*</span></label><input id=ps autocapitalize=characters></div></div><label>County (spelled as in TQSL) <span style="color:#b00020">*</span></label><input id=py><div class=row><div><label>CQ zone</label><input id=pq value=5></div><div><label>ITU zone</label><input id=pi value=8></div><div><label>DXCC</label><input id=pd value=291></div></div><button id=padd><b>Save location</b></button><div id=pmsg></div><label>Choose a location to delete</label><select id=pdel></select><button id=pdb style="margin-bottom:16px!important">Delete location</button> <button id=pdball style="margin-top:16px!important"><b>Delete all saved locations</b></button>';
  $('v-set').appendChild(d);
  function fillDel(){$('pdel').innerHTML='';for(const n in CUSTOM)if(!ARCHIVED[n])addOpt($('pdel'),n);}
  fillDel();
@@ -811,8 +812,8 @@ $('markok').onclick=()=>{
  $('padd').onclick=()=>{
   const n=$('pn').value.trim();
   const L={call:$('pc').value.trim().toUpperCase(),grid:$('pg').value.trim().toUpperCase(),state:$('ps').value.trim().toUpperCase(),county:$('py').value.trim(),cq:$('pq').value.trim(),itu:$('pi').value.trim(),dxcc:$('pd').value.trim()};
-  if(!n||!L.call||!L.state||!L.county||!L.cq||!L.itu||!L.dxcc)return say('Fill in every box.');
-  if(!/^[A-R]{2}[0-9]{2}[A-X]{2}$/.test(L.grid))return say('The grid must be 6 characters, like EL96DH.');
+  if(!n||!L.call||!L.state||!L.county||!L.cq||!L.itu||!L.dxcc)return say('Name, Callsign, State, and County are required (marked with *).');
+  if(L.grid&&!/^[A-R]{2}[0-9]{2}[A-X]{2}$/.test(L.grid))return say('The grid must be 6 characters, like EL96DH.');
   if(LOCATIONS[n]&&!CUSTOM[n])return say('That name is already used by a built-in location.');
   if(!CUSTOM[n]||ARCHIVED[n]){addOpt($('loc'),n);addOpt($('e_loc'),n);}
   if(ARCHIVED[n]){delete ARCHIVED[n];storeArchived();}
@@ -4504,8 +4505,8 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 <p>After uploading to GitHub, wait a minute, then reload with a version number like <code>?v=22</code>, bumping it each time so your phone doesn't show a cached copy.</p>
 </div>
 <div class="help-box">
-<h3>"Fill in every box" message when saving a location</h3>
-<p>A required field \u2014 Callsign, State, or County \u2014 is empty. <b>Use My Location</b> fills State and County from GPS; fill in the rest by hand.</p>
+<h3>"Name, Callsign, State, and County are required" message when saving a location</h3>
+<p>One of the fields marked with a red * is still empty. <b>Use My Location</b> fills State and County from GPS; fill in the rest by hand. Grid is optional.</p>
 </div>
 </div>
 
